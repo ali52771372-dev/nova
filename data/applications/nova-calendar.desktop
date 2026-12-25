@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Calendar
+Comment=NOVA calendar and agenda
+Exec=nova-apps calendar
+Icon=nova-calendar
+Categories=Office;Calendar;
+Terminal=false
+StartupWMClass=nova-calendar
+X-Nova-SingleEntry=true

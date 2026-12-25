@@ -1,0 +1,127 @@
+#!/bin/sh
+# nova-start - start NOVA Shell on a Linux system WITHOUT a desktop.
+#
+#   from a text console (TTY):   nova-start
+#   inside X11 / Wayland (test): nova-start        (runs in a window)
+#
+# It picks the right Qt backend, makes sure XDG_RUNTIME_DIR and a D-Bus
+# session exist, and logs to ~/.cache/nova-shell.log on a bare console.
+#
+# Overrides (environment):
+#   NOVA_BIN=/path/to/nova-shell   binary to run
+#   NOVA_PLATFORM=eglfs|linuxfb    console backend (default eglfs = GPU/KMS;
+#                                  linuxfb = no GPU, slow, software render)
+#   NOVA_DRY_RUN=1                 print what would run, do not start
+# Extra arguments are passed to nova-shell (e.g. --wallpaper img.jpg).
+
+set -eu
+
+# ---- locate the binary: override, next to this script, install prefix, PATH
+here=$(cd "$(dirname "$0")" && pwd)
+if [ -n "${NOVA_BIN:-}" ]; then
+    BIN=$NOVA_BIN
+elif [ -x "$here/nova-shell" ]; then
+    BIN=$here/nova-shell
+elif [ -x "@BINDIR@/nova-shell" ]; then
+    BIN=@BINDIR@/nova-shell
+else
+    BIN=$(command -v nova-shell || true)
+fi
+[ -n "$BIN" ] && [ -x "$BIN" ] || { echo "nova-start: nova-shell not found (set NOVA_BIN)" >&2; exit 1; }
+
+# ---- runtime dir (clients and the compositor socket live here)
+uid=$(id -u)
+if [ -z "${XDG_RUNTIME_DIR:-}" ] || [ ! -w "$XDG_RUNTIME_DIR" ]; then
+    if [ -d "/run/user/$uid" ] && [ -w "/run/user/$uid" ]; then
+        XDG_RUNTIME_DIR=/run/user/$uid
+    else
+        XDG_RUNTIME_DIR=/tmp/nova-runtime-$uid
+        mkdir -p "$XDG_RUNTIME_DIR"
+        chmod 700 "$XDG_RUNTIME_DIR"
+    fi
+    export XDG_RUNTIME_DIR
+fi
+
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=nova-shell
+
+# ---- decide: nested in a window, or owning the screen?
+mode=console
+if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    mode=nested-wayland
+elif [ -n "${DISPLAY:-}" ]; then
+    mode=nested-x11
+fi
+
+args=""
+case "$mode" in
+nested-wayland)
+    export QT_QPA_PLATFORM=wayland
+    # the outer compositor already owns wayland-0: use our own socket name
+    args="--socket nova-0"
+    ;;
+nested-x11)
+    export QT_QPA_PLATFORM=xcb
+    args="--socket nova-0"
+    ;;
+console)
+    plat=${NOVA_PLATFORM:-eglfs}
+    export QT_QPA_PLATFORM=$plat
+    if [ "$plat" = linuxfb ]; then
+        export QT_QUICK_BACKEND=software
+    else
+        # some drivers keep the old mode otherwise (black screen)
+        export QT_QPA_EGLFS_ALWAYS_SET_MODE=1
+    fi
+    # touchscreen / mouse / keyboard come straight from libinput
+    if ! ls /dev/dri/card* >/dev/null 2>&1 && [ "$plat" = eglfs ]; then
+        echo "nova-start: no /dev/dri/card* (no GPU driver). Try NOVA_PLATFORM=linuxfb" >&2
+    fi
+    for d in /dev/dri/card0 /dev/input/event0; do
+        if [ -e "$d" ] && [ ! -r "$d" ]; then
+            echo "nova-start: cannot read $d - add your user to the 'video' and 'input' groups," >&2
+            echo "            or log in on the console through logind (it grants access)." >&2
+        fi
+    done
+    ;;
+esac
+
+# ---- D-Bus session bus for apps launched from the shell
+runner=""
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && command -v dbus-run-session >/dev/null 2>&1; then
+    runner=dbus-run-session
+fi
+
+# ---- sound server: without systemd (Alpine/OpenRC) nobody else starts it.
+# Runs inside the D-Bus session, so PipeWire and the apps share one bus.
+if [ "$mode" = console ] && [ ! -d /run/systemd/system ] && [ -x "@LIBEXECDIR@/nova-audio-session" ]; then
+    BIN_ARGS_PREFIX=$BIN
+    BIN=@LIBEXECDIR@/nova-audio-session
+    set -- "$BIN_ARGS_PREFIX" $args "$@"
+    args=""
+fi
+
+if [ "${NOVA_DRY_RUN:-0}" = 1 ]; then
+    echo "mode=$mode"
+    echo "QT_QPA_PLATFORM=$QT_QPA_PLATFORM"
+    echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR"
+    echo "cmd=$runner ${runner:+-- }$BIN $args $*"
+    exit 0
+fi
+
+if [ "$mode" = console ]; then
+    LOG=${XDG_CACHE_HOME:-$HOME/.cache}/nova-shell.log
+    mkdir -p "$(dirname "$LOG")"
+    echo "nova-start: console mode, log: $LOG" >&2
+    # shellcheck disable=SC2086
+    if [ -n "$runner" ]; then
+        exec "$runner" -- "$BIN" $args "$@" >>"$LOG" 2>&1
+    fi
+    exec "$BIN" $args "$@" >>"$LOG" 2>&1
+fi
+
+# shellcheck disable=SC2086
+if [ -n "$runner" ]; then
+    exec "$runner" -- "$BIN" $args "$@"
+fi
+exec "$BIN" $args "$@"

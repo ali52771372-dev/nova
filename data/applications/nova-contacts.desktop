@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Contacts
+Comment=NOVA contacts
+Exec=nova-apps contacts
+Icon=nova-contacts
+Categories=Office;ContactManagement;
+Terminal=false
+StartupWMClass=nova-contacts
+X-Nova-SingleEntry=true

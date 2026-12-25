@@ -1,0 +1,13 @@
+#!/bin/sh
+# Start PipeWire (if not already running), then run the given command.
+uid=$(id -u)
+start() {
+    command -v "$1" >/dev/null 2>&1 || return 0
+    pgrep -u "$uid" -x "$1" >/dev/null 2>&1 && return 0
+    "$1" &
+    sleep 1
+}
+start pipewire
+start wireplumber
+start pipewire-pulse
+exec "$@"

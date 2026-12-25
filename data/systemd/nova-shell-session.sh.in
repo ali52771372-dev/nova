@@ -1,0 +1,41 @@
+#!/bin/sh
+# nova-shell-session.sh - session wrapper run by the systemd user unit.
+#
+# 1. starts the compositor
+# 2. waits for it to publish its environment
+# 3. imports WAYLAND_DISPLAY/XDG_CURRENT_DESKTOP into systemd + dbus
+# 4. waits for the shell; when it dies, stop the graphical session target
+
+set -eu
+
+XDG_CURRENT_DESKTOP=nova-shell
+export XDG_CURRENT_DESKTOP
+
+ENV_FILE="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/nova.env"
+rm -f "$ENV_FILE"
+
+@BINDIR@/nova-shell &
+SHELL_PID=$!
+
+# The shell writes WAYLAND_DISPLAY=<socket> into $ENV_FILE once its
+# WaylandCompositor QML object finished creation (see Main.qml).
+for _ in $(seq 1 100); do
+    [ -f "$ENV_FILE" ] && break
+    kill -0 "$SHELL_PID" 2>/dev/null || exit 1
+    sleep 0.1
+done
+
+if [ -f "$ENV_FILE" ]; then
+    # shellcheck disable=SC1090
+    . "$ENV_FILE"
+    export WAYLAND_DISPLAY
+    systemctl --user import-environment WAYLAND_DISPLAY \
+        XDG_RUNTIME_DIR XDG_CURRENT_DESKTOP
+    if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+        dbus-update-activation-environment --systemd WAYLAND_DISPLAY \
+            XDG_CURRENT_DESKTOP
+    fi
+fi
+
+trap 'systemctl --user stop graphical-session.target' TERM INT
+wait "$SHELL_PID"

@@ -1,0 +1,16 @@
+[Unit]
+Description=NOVA shared system state daemon (org.nova.State)
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+
+[Service]
+Type=dbus
+BusName=org.nova.State
+ExecStart=@LIBEXECDIR@/novad
+# Tight cap: this daemon only reads /proc and answers D-Bus queries.
+MemoryMax=32M
+OOMScoreAdjust=-500
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

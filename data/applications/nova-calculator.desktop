@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Calculator
+Comment=NOVA calculator
+Exec=nova-apps calc
+Icon=nova-calculator
+Categories=Utility;Calculator;
+Terminal=false
+StartupWMClass=nova-calculator
+X-Nova-SingleEntry=true

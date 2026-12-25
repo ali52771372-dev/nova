@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+Comment=NOVA file manager
+Exec=nova-apps files
+Icon=nova-files
+Categories=Utility;FileManager;
+Terminal=false
+StartupWMClass=nova-files
+X-Nova-SingleEntry=true

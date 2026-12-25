@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Clock
+Comment=NOVA alarm clock, timer and stopwatch
+Exec=nova-apps clock
+Icon=nova-clock
+Categories=Utility;Clock;
+Terminal=false
+StartupWMClass=nova-clock
+X-Nova-SingleEntry=true

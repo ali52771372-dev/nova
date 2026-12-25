@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Video
+Comment=NOVA video player
+Exec=nova-apps video
+Icon=nova-video
+Categories=AudioVideo;Player;
+Terminal=false
+StartupWMClass=nova-video
+X-Nova-SingleEntry=true

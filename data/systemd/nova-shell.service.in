@@ -1,0 +1,23 @@
+[Unit]
+Description=NOVA Shell - Nova style Wayland session
+Documentation=file:///usr/share/doc/nova-shell/README.md
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+
+[Service]
+Type=simple
+# The session script exports WAYLAND_DISPLAY/XDG_CURRENT_DESKTOP for
+# systemd and dbus after the compositor socket exists, then waits for the
+# shell process. Killing the unit kills the whole graphical session.
+ExecStart=@LIBEXECDIR@/nova-shell-session.sh
+Restart=on-failure
+RestartSec=2
+
+# Hard memory ceiling for the 512 MB device: the shell itself is counted
+# by the kernel cgroup; runaway QML allocation gets the shell restarted
+# instead of OOM-killing random apps.
+MemoryMax=160M
+OOMScoreAdjust=-400
+
+[Install]
+WantedBy=graphical-session.target

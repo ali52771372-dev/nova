@@ -1,0 +1,41 @@
+# Contributor: nova
+pkgname=nova-shell
+pkgver=2.0.0
+pkgrel=0
+pkgdesc="NOVA Shell - Qt6 Wayland shell"
+url="https://localhost/nova"
+arch="aarch64 armv7 x86_64"
+license="custom"
+# Runtime packages: apk installs all of these together with nova-shell.
+depends="
+	qt6-qtbase-x11 qt6-qtdeclarative qt6-qtwayland qt6-qtsvg
+	qt6-qtmultimedia qt6-qtmultimedia-ffmpeg
+	pipewire wireplumber pipewire-pulse pipewire-alsa alsa-utils
+	mesa-dri-gallium mesa-egl mesa-gles dbus eudev font-dejavu
+	"
+makedepends="
+	cmake samurai pkgconf
+	qt6-qtbase-dev qt6-qtdeclarative-dev qt6-qtmultimedia-dev
+	libvterm-dev libxcb-dev
+	"
+options="!check"
+source="$pkgname-$pkgver.tar.gz"
+builddir="$srcdir/$pkgname-$pkgver"
+
+build() {
+	cmake -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DCMAKE_INSTALL_LIBEXECDIR=libexec \
+		-DNOVA_WITH_KIRIGAMI=OFF \
+		-DNOVA_BUILD_TESTS=OFF \
+		-DNOVA_REQUIRE_MULTIMEDIA=ON
+	cmake --build build
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+	# systemd-only files are useless on OpenRC
+	rm -rf "$pkgdir"/usr/lib/systemd "$pkgdir"/usr/libexec/nova-shell-session.sh
+}

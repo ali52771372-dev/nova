@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Messages
+Comment=NOVA SMS messages
+Exec=nova-apps sms
+Icon=nova-messages
+Categories=Network;Chat;
+Terminal=false
+StartupWMClass=nova-messages
+X-Nova-SingleEntry=true

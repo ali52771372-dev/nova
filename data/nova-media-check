@@ -1,0 +1,23 @@
+#!/bin/sh
+# nova-media-check - shows why audio/video does not play. Run inside nova (nova terminal).
+ok()  { echo "  OK    $*"; }
+bad() { echo "  FAIL  $*"; }
+
+echo "== packages / plugin"
+if ls /usr/lib/qt6/plugins/multimedia/*ffmpeg* >/dev/null 2>&1; then ok "Qt FFmpeg backend"
+else bad "Qt FFmpeg backend missing: apk add qt6-qtmultimedia-ffmpeg"; fi
+
+echo "== permissions"
+for g in audio video input; do
+    if id -nG | grep -qw "$g"; then ok "group $g"; else bad "not in group $g (run setup-pi.sh, then log in again)"; fi
+done
+
+echo "== kernel devices"
+if ls /dev/snd/pcm* >/dev/null 2>&1; then ok "sound card"; else bad "no sound card: check dtparam=audio=on, then reboot"; fi
+if ls /dev/dri/card* >/dev/null 2>&1; then ok "GPU (KMS)"; else bad "no /dev/dri: video needs dtoverlay=vc4-kms-v3d"; fi
+
+echo "== sound server"
+for p in pipewire wireplumber pipewire-pulse; do
+    if pgrep -x "$p" >/dev/null 2>&1; then ok "$p running"; else bad "$p not running"; fi
+done
+command -v wpctl >/dev/null 2>&1 && wpctl status 2>/dev/null | sed -n '/^Audio/,/^Video/p'

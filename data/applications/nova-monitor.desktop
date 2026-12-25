@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=System Monitor
+Comment=NOVA system monitor
+Exec=nova-apps monitor
+Icon=nova-monitor
+Categories=System;Monitor;
+Terminal=false
+StartupWMClass=nova-monitor
+X-Nova-SingleEntry=true
