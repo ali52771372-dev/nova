@@ -17,7 +17,9 @@ cd "$work/recipe"
 tar czf nova-shell-2.0.0.tar.gz nova-shell-2.0.0
 rm -rf nova-shell-2.0.0
 
-ls "$HOME"/.abuild/*.rsa >/dev/null 2>&1 || abuild-keygen -a -i -n
+# No -i: it needs doas/sudo. We are root, so install the public key ourselves.
+abuild-keygen -a -n
+cp "$HOME"/.config/abuild/*.rsa.pub "$HOME"/.abuild/*.rsa.pub /etc/apk/keys/ 2>/dev/null || true
 abuild -F checksum
 REPODEST="$work/repo" abuild -F -r
 find "$work/repo" -name '*.apk' -exec cp {} "$here/out/" \;
