@@ -72,9 +72,8 @@ mknod -m 666 "$R/dev/null" c 1 3 2>/dev/null || true
 mknod -m 666 "$R/dev/zero" c 1 5 2>/dev/null || true
 mknod -m 666 "$R/dev/urandom" c 1 9 2>/dev/null || true
 add() { apk --root "$R" add "$@"; }
-retry apk --root "$R" --initdb update || die "cannot read package index"
 
-retry add alpine-base linux-rpi raspberrypi-bootloader mkinitfs eudev \
+retry apk add --root "$R" --initdb --update-cache alpine-base linux-rpi raspberrypi-bootloader mkinitfs eudev \
     udev-init-scripts udev-init-scripts-openrc dbus e2fsprogs || die "base system failed"
 retry add --allow-untrusted "$(apkfile)" || die "installing NOVA failed"
 
