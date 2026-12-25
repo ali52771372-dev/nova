@@ -21,3 +21,8 @@ jobs:
           if-no-files-found: error
           path: out/*
           compression-level: 0
+      - name: Test image
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q qemu-system-arm
+          sudo sh pi3/verify.sh
+          [ ! -f shot.png ] || { echo SHOT-BEGIN; base64 -w 4000 shot.png; echo SHOT-END; }
