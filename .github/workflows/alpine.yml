@@ -2,14 +2,23 @@ name: alpine-apk
 on: [push, workflow_dispatch]
 jobs:
   build:
-    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
       - name: Build apk inside Alpine
         run: docker run --rm -v "$PWD:/src" alpine:3.25 sh /src/packaging/alpine/build-apk.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: nova-apk-aarch64
+          name: nova-apk-${{ matrix.arch }}
+          if-no-files-found: error
           path: |
             packaging/alpine/out/*.apk
             packaging/alpine/setup-pi.sh
