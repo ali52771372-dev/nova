@@ -1,5 +1,5 @@
 #!/bin/sh
-# NOVA on Pi 3: smoother audio and faster app opening.
+# NOVA on Pi 3: smoother audio and full-speed CPU.
 #   doas sh tune.sh          apply (then reboot)
 #   doas sh tune.sh undo     remove the changes
 #   doas sh tune.sh report   only show diagnostics
@@ -79,7 +79,7 @@ C
 chmod 755 /etc/local.d/30-performance.start
 /etc/local.d/30-performance.start
 
-# no decorative animations (use 0.4 instead of 0 for short ones)
+# keep every animation, at full length (also removes the old "off" setting)
 sed -i '/^export NOVA_ANIM_SCALE=/d' "$prof"
-sed -i '1i export NOVA_ANIM_SCALE=0' "$prof"
+sed -i '1i export NOVA_ANIM_SCALE=1' "$prof"
 echo "done. now run: doas reboot"
