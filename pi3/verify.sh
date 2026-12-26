@@ -14,11 +14,15 @@ chroot "$m" su nova -c 'cd; XDG_RUNTIME_DIR=/tmp QT_QPA_PLATFORM=offscreen QT_QU
 [ -s "$m/tmp/shot.png" ] && { echo "SHELL-OK"; cp "$m/tmp/shot.png" shot.png; } || echo "SHELL-FAIL"
 echo "== browser"
 ls -l "$m/usr/bin/nova-browser" "$m/usr/bin/nova-audio-output"
-chroot "$m" su nova -c 'cd; export XDG_RUNTIME_DIR=/tmp
-  if command -v gtk4-broadwayd >/dev/null; then
-    gtk4-broadwayd :5 >/dev/null 2>&1 & p=$!; sleep 2
-    export GDK_BACKEND=broadway BROADWAY_DISPLAY=:5; for u in "" about:blank; do timeout 20 nova-browser $u; echo "browser [$u] exit=$? (124 = still running, good)"; done; kill $p
-  else echo "no broadwayd: library check only"; ldd /usr/bin/nova-browser | grep -i "not found" || echo "libs ok"; fi' 2>&1 | head -30
+# a container, not chroot: WebKit's sandbox cannot be created inside a chroot
+sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null
+tar -C "$m" --exclude=./proc -c . | docker import - nova-test >/dev/null
+docker run --rm --privileged nova-test /bin/su nova -c 'cd; mkdir -p /tmp/rt; chmod 700 /tmp/rt; export XDG_RUNTIME_DIR=/tmp/rt
+  gtk4-broadwayd :5 >/dev/null 2>&1 & sleep 2
+  export GDK_BACKEND=broadway BROADWAY_DISPLAY=:5
+  for u in about:blank https://example.com; do
+    timeout 30 dbus-run-session nova-browser $u >/tmp/b.log 2>&1; echo "browser [$u] exit=$? (124/143 = still running)"; tail -6 /tmp/b.log
+  done'
 rm -f "$m/tmp/shot.png"; pkill -f dbus-daemon.*nova 2>/dev/null; sleep 2
 cp "$m/boot/vmlinuz-rpi" "$m/boot/initramfs-rpi" "$m/boot/bcm2710-rpi-3-b.dtb" "$b/"
 pkill -f "nova-shell" 2>/dev/null; sync; umount -l "$m/proc"; umount "$m/boot" "$m" || umount -R -l "$m"; losetup -d "$loop"; sync
