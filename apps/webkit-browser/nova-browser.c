@@ -333,6 +333,13 @@ int main(int argc, char **argv)
 {
     GtkApplication *app = gtk_application_new("org.nova.browser", G_APPLICATION_DEFAULT_FLAGS);
     g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
+    /* "nova-browser URL" (links, %u): GApplication would refuse the argument */
+    if (argc > 1 && argv[1][0] != '-') {
+        char *uri = to_uri(argv[1]);
+        if (uri) g_setenv("NOVA_START_URL", uri, TRUE);
+        g_free(uri);
+        argc = 1;
+    }
     int rc = g_application_run(G_APPLICATION(app), argc, argv);
     g_object_unref(app);
     return rc;
