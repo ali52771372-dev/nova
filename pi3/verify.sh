@@ -17,7 +17,7 @@ ls -l "$m/usr/bin/nova-browser" "$m/usr/bin/nova-audio-output"
 chroot "$m" su nova -c 'cd; export XDG_RUNTIME_DIR=/tmp
   if command -v gtk4-broadwayd >/dev/null; then
     gtk4-broadwayd :5 >/dev/null 2>&1 & p=$!; sleep 2
-    GDK_BACKEND=broadway BROADWAY_DISPLAY=:5 for u in "" about:blank; do timeout 20 nova-browser $u; echo "browser [$u] exit=$? (124 = still running, good)"; done; kill $p
+    export GDK_BACKEND=broadway BROADWAY_DISPLAY=:5; for u in "" about:blank; do timeout 20 nova-browser $u; echo "browser [$u] exit=$? (124 = still running, good)"; done; kill $p
   else echo "no broadwayd: library check only"; ldd /usr/bin/nova-browser | grep -i "not found" || echo "libs ok"; fi' 2>&1 | head -30
 rm -f "$m/tmp/shot.png"; pkill -f dbus-daemon.*nova 2>/dev/null; sleep 2
 cp "$m/boot/vmlinuz-rpi" "$m/boot/initramfs-rpi" "$m/boot/bcm2710-rpi-3-b.dtb" "$b/"
