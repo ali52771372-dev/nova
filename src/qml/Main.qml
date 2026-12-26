@@ -168,17 +168,22 @@ Window {
         // unregisters the pid; refreshTasks updates the switcher.
     }
     // Remember what an app looked like when the user left it.
-    function captureThumb(item) {
-        if (!item || !item.visible || item.width < 1 || item.height < 1)
+    function captureThumb(item, done) {
+        if (!item || !item.visible || item.width < 1 || item.height < 1) {
+            if (done) done()
             return
-        item.grabToImage(function (res) {
+        }
+        const started = item.grabToImage(function (res) {
             if (res && res.image) {
                 ThumbStore.put(item.taskId, res.image)
                 item.thumbVersion += 1
                 root.refreshTasks()
             }
+            if (done) done()
         }, Qt.size(Math.max(1, Math.round(item.width / 3)),
                    Math.max(1, Math.round(item.height / 3))))
+        if (!started && done)
+            done()
     }
     // Home is a real background transition. Keep clients alive for Task View,
     // but detach them from the visible app stack. The active surface gets a
@@ -187,8 +192,8 @@ Window {
     function suspendAppsForStart() {
         const active = currentApp
         if (active && active.visible) {
-            captureThumb(active)
             hideLater.target = active
+            hideLater.needsThumb = true
             hideLater.restart()
         } else {
             hideLater.stop()
@@ -206,12 +211,24 @@ Window {
     // Bring one window to the front, hide the others, give it the keyboard.
     Timer {
         id: hideLater
-        interval: 250
+        // after Start's entrance has finished: reading the picture of the app
+        // back from the GPU stalls a small machine, so never during motion
+        interval: 600
         property var target: null
+        property bool needsThumb: false
         onTriggered: {
-            if (target && target !== root.currentApp)
-                target.visible = false
+            const item = target
             target = null
+            if (!item || item === root.currentApp)
+                return
+            if (!needsThumb) {
+                item.visible = false
+                return
+            }
+            root.captureThumb(item, function () {
+                if (item !== root.currentApp)
+                    item.visible = false
+            })
         }
     }
     function activate(item) {
@@ -228,6 +245,7 @@ Window {
                 continue
             if (it === prev && grabPrev) {
                 hideLater.target = it
+                hideLater.needsThumb = false
                 hideLater.restart()
             } else {
                 it.visible = false

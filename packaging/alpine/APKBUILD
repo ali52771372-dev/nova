@@ -1,7 +1,7 @@
 # Contributor: caspian
 pkgname=caspian-shell
 pkgver=2.0.0
-pkgrel=1
+pkgrel=2
 pkgdesc="CASPIAN Shell - Qt6 Wayland shell"
 url="https://localhost/caspian"
 arch="aarch64 armv7 x86_64"
