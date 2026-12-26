@@ -10,4 +10,6 @@ start() {
 start pipewire
 start wireplumber
 start pipewire-pulse
+# The 3.5 mm jack usually wins as default output on a Pi: prefer HDMI.
+command -v nova-audio-output >/dev/null 2>&1 && nova-audio-output auto &
 exec "$@"

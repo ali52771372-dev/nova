@@ -546,7 +546,9 @@ Item {
         Item {
             anchors.bottom: parent.bottom
             width: parent.width
-            height: Theme.touchTarget * 0.9
+            // must stay below the Expand / All Settings buttons: a taller strip
+            // covered them, so every tap also closed the whole panel
+            height: Theme.touchTarget * 0.5
             z: 5
             DragHandler {
                 target: null

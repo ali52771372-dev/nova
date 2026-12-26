@@ -15,9 +15,9 @@
 خروجی در `packaging/alpine/out/` است.
 
 ## ۲) نصب روی پای
-فایل `.apk` اصلی (`nova-shell-2.0.0-r0.apk`) و `setup-pi.sh` را روی پای کپی کنید:
+فایل `.apk` اصلی (`nova-shell-2.0.0-r1.apk`) و `setup-pi.sh` را روی پای کپی کنید:
 
-    sh setup-pi.sh نام_کاربر nova-shell-2.0.0-r0.apk
+    sh setup-pi.sh نام_کاربر nova-shell-2.0.0-r1.apk
     reboot
 
 بعد با همان کاربر در کنسول وارد شوید و `nova-start` را اجرا کنید.
@@ -26,5 +26,5 @@
 ## اگر صدا یا فیلم پخش نشد
 داخل ترمینال Nova اجرا کنید: `nova-media-check`
 - فیلم فقط با `eglfs` و GPU کار می‌کند؛ با `NOVA_PLATFORM=linuxfb` منتظر تصویر ویدیو نباشید.
-- خروجی صدا (HDMI یا جک): `wpctl status` و بعد `wpctl set-default شماره`
+- خروجی صدا: هنگام ورود، HDMI خودکار انتخاب می‌شود. تغییر دستی: `nova-audio-output hdmi` یا `nova-audio-output jack`. برای جک دائمی، `export NOVA_AUDIO_OUTPUT=jack` را در `~/.profile` بگذارید.
 - در نصب diskless برای ماندن تغییرات `lbu commit` بزنید.

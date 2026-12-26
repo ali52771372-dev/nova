@@ -1,0 +1,39 @@
+#!/bin/sh
+# nova-audio-output [hdmi|jack|auto] - choose where the sound goes.
+# "auto" (used at login) waits for the sound server and picks HDMI, unless
+# NOVA_AUDIO_OUTPUT=jack is set.
+want=${1:-auto}
+tries=1
+if [ "$want" = auto ]; then
+    want=${NOVA_AUDIO_OUTPUT:-hdmi}
+    tries=15
+fi
+command -v wpctl >/dev/null 2>&1 || { echo "wpctl not found" >&2; exit 1; }
+
+# "id name" of every audio sink
+sinks() {
+    wpctl status 2>/dev/null | awk '
+        /^Audio/ { a = 1; next }
+        /^(Video|Settings)/ { a = 0 }
+        a && /Sinks:/ { s = 1; next }
+        a && /(Sources|Filters|Streams|Devices|Sink endpoints):/ { s = 0 }
+        a && s && match($0, /[0-9]+\. .*/) { line = substr($0, RSTART); sub(/\./, "", line); print line }'
+}
+
+while [ "$tries" -gt 0 ]; do
+    case $want in
+        hdmi) id=$(sinks | grep -i hdmi | head -n1 | awk '{print $1}') ;;
+        jack) id=$(sinks | grep -vi hdmi | head -n1 | awk '{print $1}') ;;
+        *) echo "usage: nova-audio-output [hdmi|jack|auto]" >&2; exit 2 ;;
+    esac
+    if [ -n "$id" ]; then
+        wpctl set-default "$id" && wpctl set-mute "$id" 0
+        echo "nova-audio-output: $want is sink $id"
+        exit 0
+    fi
+    tries=$((tries - 1))
+    [ "$tries" -gt 0 ] && sleep 1
+done
+echo "nova-audio-output: no $want output found. Sinks:" >&2
+sinks >&2
+exit 1

@@ -20,4 +20,5 @@ echo "== sound server"
 for p in pipewire wireplumber pipewire-pulse; do
     if pgrep -x "$p" >/dev/null 2>&1; then ok "$p running"; else bad "$p not running"; fi
 done
+echo "  (no sound on the TV? run: nova-audio-output hdmi)"
 command -v wpctl >/dev/null 2>&1 && wpctl status 2>/dev/null | sed -n '/^Audio/,/^Video/p'

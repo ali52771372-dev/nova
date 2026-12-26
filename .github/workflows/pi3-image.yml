@@ -1,7 +1,7 @@
 name: nova-pi3-image
 on:
   push:
-    branches: [nova-pi3-image]
+    branches: [nova-pi3-image, nova-3.3]
   workflow_dispatch:
 jobs:
   image:

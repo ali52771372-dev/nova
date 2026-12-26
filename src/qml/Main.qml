@@ -133,6 +133,8 @@ Window {
                 delete xRegistered[wid]
             }
         }
+        if (t.length > xWindows.length)
+            endLaunch()
         xWindows = t
         if (focused)
             currentXWin = focused
@@ -145,6 +147,7 @@ Window {
     function activateX(winId) {
         if (!winId)
             return
+        endLaunch()
         currentXWin = winId
         // hide Wayland apps while an X window is front
         for (const it of appItems)
@@ -230,6 +233,8 @@ Window {
                 it.visible = false
             }
         }
+        if (item.ready)
+            endLaunch()
         thaw(item)
         item.lastActive = Date.now()
         item.visible = true
@@ -292,6 +297,12 @@ Window {
             }
         }
     }
+    function sendBackToApp() {
+        if (!comp.defaultSeat)
+            return
+        comp.defaultSeat.sendKeyEvent(Qt.Key_Escape, true)
+        comp.defaultSeat.sendKeyEvent(Qt.Key_Escape, false)
+    }
     function killApp(it) {
         const appId = it.toplevel ? it.toplevel.appId : ""
         console.log("appmgr: ending", appId, "pid", it.pid,
@@ -352,6 +363,53 @@ Window {
         onTriggered: root.manageApps()
     }
 
+    // ---------------------------------- launch splash
+    // A static cover from the tap until the app has drawn its first full-size
+    // frame. The process is started only after the Start transition finished:
+    // forking blocks this thread, which froze the animation half way.
+    property string launchingId: ""
+    property string launchingName: ""
+    property string launchingIcon: ""
+
+    function beginLaunch(desktopId) {
+        launchingName = ""
+        launchingIcon = ""
+        for (const a of AppLauncher.apps)
+            if (a.appId === desktopId) {
+                launchingName = a.name
+                launchingIcon = a.icon
+                break
+            }
+        launchingId = desktopId
+        launchDelay.restart()
+        launchTimeout.restart()
+    }
+    function endLaunch() {
+        launchDelay.stop()
+        launchTimeout.stop()
+        launchingId = ""
+    }
+    Timer {
+        id: launchDelay
+        interval: Math.round(260 * Theme.animationScale) + 50
+        onTriggered: {
+            if (!AppLauncher.launch(root.launchingId)) {
+                root.endLaunch()
+                shell.startVisible = true
+            }
+        }
+    }
+    // nothing appeared (crash, or the app opened no window): go home
+    Timer {
+        id: launchTimeout
+        interval: 20000
+        onTriggered: {
+            root.endLaunch()
+            if (!root.currentApp && !root.currentXWin)
+                shell.startVisible = true
+        }
+    }
+
     function configureApp(item) {
         if (item && item.toplevel)
             item.toplevel.sendMaximized(Qt.size(appArea.width, appArea.height))
@@ -398,6 +456,37 @@ Window {
                     if (appItem.surface && appItem.surface.client)
                         appItem.surface.client.close()
                 }
+            }
+
+            // anchors.fill stretches whatever buffer the client has sent. The
+            // first one still has the app's own small default size, which on a
+            // TV showed up huge for a moment and then snapped back. Keep the
+            // item transparent until the client redrew at the maximized size.
+            // (opacity, not visible: an invisible client gets no frame
+            // callbacks and would never redraw.)
+            property bool ready: false
+            opacity: ready ? 1 : 0
+            function checkReady() {
+                if (ready || !surface || !surface.hasContent)
+                    return
+                const s = surface.destinationSize
+                if (Math.abs(s.width - appArea.width) <= 2
+                        && Math.abs(s.height - appArea.height) <= 2)
+                    ready = true
+                else
+                    readyFallback.start()
+            }
+            onReadyChanged: if (ready) root.endLaunch()
+            Connections {
+                target: appItem.surface
+                function onHasContentChanged() { appItem.checkReady() }
+                function onDestinationSizeChanged() { appItem.checkReady() }
+            }
+            // fixed-size windows never match: show them anyway
+            Timer {
+                id: readyFallback
+                interval: 2500
+                onTriggered: appItem.ready = true
             }
 
             anchors.fill: parent
@@ -599,6 +688,34 @@ Window {
         }
     }
 
+    Rectangle {
+        anchors.fill: appArea
+        z: 400
+        visible: root.launchingId !== ""
+        color: visible ? shell.appTileColor(root.launchingId) : "transparent"
+
+        Column {
+            anchors.centerIn: parent
+            spacing: Theme.largeSpacing
+            AppIcon {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Theme.touchTarget * 2
+                height: width
+                iconName: root.launchingIcon
+                fallbackText: root.launchingName
+                mono: true
+            }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: root.launchingName
+                color: "#ffffff"
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontLarge
+            }
+        }
+        MouseArea { anchors.fill: parent }
+    }
+
     // ---------------------------------- shell UI
     // "Shell" clashes with QtWayland.Compositor's own wl_shell type;
     // qualify our module.
@@ -610,10 +727,14 @@ Window {
         z: 500
 
         onBackButtonClicked: {
-            if (root.currentApp) {
-                // Phone-style "back": politely ask the focused client to
-                // close itself via the xdg toplevel close event.
-                root.closeTask(root.currentApp.taskId, false)
+            if (root.launchingId !== "") {
+                root.endLaunch()
+                shell.startVisible = true
+            } else if (root.currentApp) {
+                // Back is one step back *inside* the app (close a menu or
+                // dialog, leave a sub-page). The app gets an Escape key, which
+                // Qt and GTK apps use for exactly that. Start is what leaves.
+                root.sendBackToApp()
             } else if (root.currentXWin) {
                 root.closeX(root.currentXWin)
             }
@@ -634,8 +755,7 @@ Window {
             // Shell already hid the Start screen; bring it back if the
             // process could not be started so the user is not left on an
             // empty screen.
-            if (!AppLauncher.launch(desktopId))
-                shell.startVisible = true
+            root.beginLaunch(desktopId)
         }
         onTaskViewOpened: {
             // refresh the picture of the app being left
@@ -662,8 +782,10 @@ Window {
                 root.closeX(x.winId)
         }
         onStartVisibleChanged: {
-            if (startVisible)
+            if (startVisible) {
+                root.endLaunch()
                 root.suspendAppsForStart()
+            }
         }
     }
 

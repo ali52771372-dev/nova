@@ -1,8 +1,8 @@
 // TaskView.qml - Nova "running apps" switcher (long-press Back).
 //
-// Cards show the last picture of each open app. Tap = switch to it,
-// the X on a card = close that app. Apps that stay open keep their RAM, so
-// this is where you get rid of them.
+// Small, even cards in a grid: each shows the last picture of an open app,
+// its name underneath, and a small X to close it. Tap = switch to the app,
+// tap on empty space = leave the switcher.
 //
 // Input: `tasks` = [{ id, title, appId, thumb (image url or ""), current }]
 import QtQuick
@@ -17,24 +17,29 @@ Rectangle {
     signal closeAll()
     signal dismissed()
 
-    color: Qt.alpha(Theme.background, 0.97)
+    color: Theme.background
 
-    // swallow touches; tap on empty space leaves the switcher
+    // tap on empty space leaves the switcher
     MouseArea { anchors.fill: parent; onClicked: view.dismissed() }
 
-    readonly property real gap: Theme.largeSpacing
-    readonly property real cardW: Math.floor((width - gap * 3) / 2)
-    readonly property real cardH: Math.round(cardW * Math.max(1.2, Math.min(1.9, height / Math.max(1, width))))
+    readonly property real margin: Theme.smallSpacing * 2
+    readonly property real gap: Theme.smallSpacing
+    // 3 columns on a phone, 4 on a wide screen (TV)
+    readonly property int cols: width >= 900 ? 4 : 3
+    readonly property real cardW: Math.floor((width - margin * 2 - gap * (cols - 1)) / cols)
+    // compact picture: a bit taller than wide, never the full screen shape
+    readonly property real thumbH: Math.round(cardW * 1.3)
+    readonly property real labelH: Math.round(Theme.fontSmall * 2.2)
 
     Text {
-        x: Theme.largeSpacing
-        y: Theme.smallSpacing
         id: heading
-        text: qsTr("running apps · %1").arg(view.tasks.length)
+        x: view.margin
+        y: Theme.smallSpacing
+        text: qsTr("Running apps") + (view.tasks.length > 0 ? "  ·  " + view.tasks.length : "")
         color: Theme.text
         font.family: Theme.fontFamily
-        font.weight: Font.Light
-        font.pixelSize: Theme.fontLarge * 1.3
+        font.weight: Font.DemiBold
+        font.pixelSize: Math.round(Theme.fontMedium * 1.1)
     }
 
     Flickable {
@@ -45,15 +50,15 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         contentWidth: width
-        contentHeight: grid.height + closeAllLabel.height + Theme.largeSpacing * 4
+        contentHeight: grid.height + closeAllLabel.height + Theme.largeSpacing * 3
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
         Grid {
             id: grid
-            x: view.gap
-            y: view.gap / 2
-            columns: 2
+            x: view.margin
+            y: Theme.smallSpacing
+            columns: view.cols
             spacing: view.gap
 
             Repeater {
@@ -61,20 +66,17 @@ Rectangle {
                 delegate: Item {
                     id: card
                     width: view.cardW
-                    height: view.cardH + Theme.touchTarget * 0.8
+                    height: view.thumbH + view.labelH
                     opacity: 0
-                    scale: 0.92
-                    Component.onCompleted: { opacity = 1; scale = 1 }
-                    Behavior on opacity { NumberAnimation { duration: 180 } }
-                    Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                    Component.onCompleted: opacity = 1
+                    Behavior on opacity { NumberAnimation { duration: 150 } }
 
+                    // the picture (or the app's initial when there is none)
                     Rectangle {
                         id: thumb
                         width: parent.width
-                        height: view.cardH
+                        height: view.thumbH
                         color: Theme.panel
-                        border.width: modelData.current ? 3 : 0
-                        border.color: Theme.accent
                         clip: true
 
                         Image {
@@ -86,59 +88,60 @@ Rectangle {
                             asynchronous: false
                             cache: true
                         }
-                        Text {      // no picture yet: big initial on the accent colour
+                        Text {
                             anchors.centerIn: parent
                             visible: modelData.thumb === ""
                             text: modelData.title.length ? modelData.title[0].toUpperCase() : "?"
                             color: Theme.accent
                             font.family: Theme.fontFamily
                             font.weight: Font.Light
-                            font.pixelSize: view.cardW * 0.4
+                            font.pixelSize: Math.round(view.cardW * 0.35)
                         }
-                        Rectangle { anchors.fill: parent; color: "#000000"
-                                    opacity: cardTap.pressed ? 0.25 : 0 }
+                        // press feedback
+                        Rectangle {
+                            anchors.fill: parent
+                            color: "#000000"
+                            opacity: cardTap.pressed ? 0.25 : 0
+                        }
+                        // the app that is in front now
+                        Rectangle {
+                            visible: modelData.current
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            height: 3
+                            color: Theme.accent
+                        }
                         TapHandler { id: cardTap; onTapped: view.activated(modelData.id) }
                     }
 
-                    Column {
+                    // name, one line, under the picture
+                    Text {
+                        x: 2
                         anchors.top: thumb.bottom
-                        anchors.topMargin: 4
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        spacing: 1
-                        Text {
-                            width: parent.width
-                            text: modelData.title
-                            color: Theme.text
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSmall
-                            font.weight: modelData.current ? Font.DemiBold : Font.Normal
-                            elide: Text.ElideRight
-                        }
-                        Text {
-                            width: parent.width
-                            visible: modelData.appId !== ""
-                            text: modelData.appId
-                            color: Theme.textMuted
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Math.max(9, Theme.fontSmall * 0.82)
-                            elide: Text.ElideRight
-                        }
+                        anchors.topMargin: Math.round(Theme.smallSpacing * 0.8)
+                        width: parent.width - 4
+                        text: modelData.title
+                        color: modelData.current ? Theme.accent : Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Math.round(Theme.fontSmall * 0.9)
+                        font.weight: modelData.current ? Font.DemiBold : Font.Normal
+                        elide: Text.ElideRight
                     }
 
-                    Rectangle {     // close button
-                        width: Math.round(Theme.touchTarget * 0.75)
+                    // small close button in the corner
+                    Rectangle {
+                        width: Math.round(Theme.touchTarget * 0.6)
                         height: width
                         anchors.top: thumb.top
                         anchors.right: thumb.right
-                        color: closeTap.pressed ? Theme.accent : Qt.alpha(Theme.background, 0.8)
-                        border.width: 2
-                        border.color: Theme.text
+                        color: closeTap.pressed ? Theme.accent : Qt.alpha("#000000", 0.6)
                         Text {
                             anchors.centerIn: parent
                             text: "✕"
-                            color: Theme.text
-                            font.pixelSize: Theme.fontMedium
+                            color: "#ffffff"
+                            font.family: "DejaVu Sans"
+                            font.pixelSize: Math.round(Theme.fontSmall * 0.9)
                         }
                         TapHandler { id: closeTap; onTapped: view.closed(modelData.id) }
                     }
@@ -154,7 +157,7 @@ Rectangle {
             text: qsTr("Close all apps")
             color: Theme.accent
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontMedium
+            font.pixelSize: Math.round(Theme.fontSmall * 1.05)
             TapHandler { onTapped: view.closeAll() }
         }
     }

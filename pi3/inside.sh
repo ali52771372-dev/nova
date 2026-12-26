@@ -76,12 +76,19 @@ add() { apk --root "$R" add "$@"; }
 retry apk add --root "$R" --initdb --update-cache alpine-base linux-rpi raspberrypi-bootloader mkinitfs eudev \
     udev-init-scripts udev-init-scripts-openrc dbus e2fsprogs || die "base system failed"
 retry add --allow-untrusted "$(apkfile)" || die "installing NOVA failed"
+# the browser is a separate package built from the same sources
+browser=$(ls "$src"/packaging/alpine/out/nova-shell-browser-*.apk 2>/dev/null | head -n1)
+if [ -n "$browser" ]; then
+    retry add --allow-untrusted "$(apkfile)" "$browser" || die "installing the browser failed"
+else
+    die "browser package was not built"
+fi
 
 # Extras: one by one, so a single missing package never stops the build
 : >"$out/skipped-packages.txt"
 for p in linux-firmware-brcm wireless-regdb networkmanager networkmanager-cli \
     networkmanager-wifi wpa_supplicant polkit bluez brightnessctl pulseaudio-utils \
-    chrony openssh doas cloud-utils-growpart e2fsprogs-extra sfdisk tzdata; do
+    chrony openssh doas ca-certificates cloud-utils-growpart e2fsprogs-extra sfdisk tzdata; do
     add "$p" || retry add "$p" || { echo "$p" >>"$out/skipped-packages.txt"; log "skipped: $p"; }
 done
 
@@ -162,6 +169,7 @@ if [ "$(tty)" = /dev/tty1 ]; then
     echo "NOVA stopped. Log: ~/.cache/nova-shell.log"
 fi
 C
+mkdir -p "$R/home/nova/Music" "$R/home/nova/Videos" "$R/home/nova/Pictures" "$R/home/nova/Downloads"
 chroot "$R" chown -R nova:nova /home/nova
 
 # ---- 4) kernel, firmware, boot files
@@ -192,6 +200,7 @@ for f in bootcode.bin start.elf fixup.dat vmlinuz-rpi initramfs-rpi \
     [ -s "$R/boot/$f" ] || die "missing boot file: $f"
 done
 [ -x "$R/usr/bin/nova-shell" ] || die "nova-shell missing from image"
+[ -x "$R/usr/bin/nova-browser" ] || die "nova-browser missing from image"
 
 sh "$src/pi3/mkimage.sh" "$R" "$out/nova-pi3.img"
 rm -rf "$R"

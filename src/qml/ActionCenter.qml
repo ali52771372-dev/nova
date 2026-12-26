@@ -365,8 +365,8 @@ Rectangle {
             anchors.bottom: parent.bottom
             anchors.leftMargin: 12
             anchors.rightMargin: 12
-            anchors.topMargin: 4
-            anchors.bottomMargin: 9
+            anchors.topMargin: 0
+            anchors.bottomMargin: 6
             clip: true
 
             Column {
@@ -472,361 +472,373 @@ Rectangle {
         }
     }
 
-    // --------------------------------------------------
-    // QUICK ACTIONS: ROW 1 (2 WIDE TILES)
-    // --------------------------------------------------
-
-    Row {
-        id: topRow
-        x: ac.sidePad
-        y: header.y + header.height + Theme.smallSpacing + 4
-        width: ac.contentWidth
-        spacing: ac.gap
-
-        QuickTile {
-            width: (topRow.width - ac.gap) / 2
-            height: Math.round(Theme.touchTarget * 1.72)
-            wide: true
-            tileName: actions.get(0).name
-            tileGlyph: actions.get(0).glyph
-            tileActive: actions.get(0).active
-            tileCommand: actions.get(0).command
-            tileSubtitle: tileActive ? qsTr("Connected") : qsTr("Off")
-        }
-
-        QuickTile {
-            width: (topRow.width - ac.gap) / 2
-            height: Math.round(Theme.touchTarget * 1.72)
-            wide: true
-            tileName: actions.get(1).name
-            tileGlyph: actions.get(1).glyph
-            tileActive: actions.get(1).active
-            tileCommand: actions.get(1).command
-            tileSubtitle: tileActive ? qsTr("On") : qsTr("Off")
-        }
-    }
-
-    // --------------------------------------------------
-    // QUICK ACTIONS: GRID (3 COLUMNS)
-    // --------------------------------------------------
-
-    Grid {
-        id: grid
-        x: ac.sidePad
-        y: topRow.y + topRow.height + ac.gap
-        width: ac.contentWidth
-        columns: 3
-        spacing: ac.gap
-
-        Repeater {
-            model: actions
-
-            delegate: QuickTile {
-                visible: index >= 2 && index < ac.shown
-                width: (grid.width - ac.gap * 2) / 3
-                height: Math.round(Theme.touchTarget * 1.66)
-                tileName: model.name
-                tileGlyph: model.glyph
-                tileActive: model.active
-                tileCommand: model.command
-                tileSubtitle: (model.command === "airplane" ||
-                               model.command === "dnd" ||
-                               model.command === "torch")
-                              ? (model.active ? qsTr("On") : qsTr("Off"))
-                              : ""
-            }
-        }
-    }
-
-    // --------------------------------------------------
-    // SPLIT SLIDER CARDS (BRIGHTNESS & VOLUME)
-    // --------------------------------------------------
-
-    Row {
-        id: slidersRow
-        x: ac.sidePad
-        y: grid.y + grid.height + ac.gap + 2
-        width: ac.contentWidth
-        spacing: ac.gap
-
-        Rectangle {
-            width: (slidersRow.width - ac.gap) / 2
-            height: Math.round(Theme.touchTarget * 1.56)
-            radius: ac.cardRadius
-            color: ac.cardFill
-            border.width: 1
-            border.color: ac.cardEdge
-
-            Column {
-                anchors.fill: parent
-                anchors.leftMargin: 12
-                anchors.rightMargin: 12
-                anchors.topMargin: 9
-                anchors.bottomMargin: 6
-                spacing: 2
-
-                Item {
-                    width: parent.width
-                    height: 18
-
-                    Text {
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("☼  Brightness")
-                        color: Theme.text
-                        font.family: Theme.fontFamily
-                        font.weight: Font.DemiBold
-                        font.pixelSize: Math.round(Theme.fontSmall * 0.88)
-                    }
-
-                    Text {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: Math.round(brightnessSlider.value) + "%"
-                        color: Theme.textMuted
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Math.round(Theme.fontSmall * 0.82)
-                    }
-                }
-
-                HybridSlider {
-                    id: brightnessSlider
-                    width: parent.width
-                    from: 1
-                    to: 100
-                    value: SystemControl.brightness
-                    enabled: SystemControl.brightnessAvailable
-
-                    onPressedChanged: {
-                        if (!pressed && enabled)
-                            SystemControl.setBrightness(value)
-                    }
-                }
-            }
-        }
-
-        Rectangle {
-            width: (slidersRow.width - ac.gap) / 2
-            height: Math.round(Theme.touchTarget * 1.56)
-            radius: ac.cardRadius
-            color: ac.cardFill
-            border.width: 1
-            border.color: ac.cardEdge
-
-            Column {
-                anchors.fill: parent
-                anchors.leftMargin: 12
-                anchors.rightMargin: 12
-                anchors.topMargin: 9
-                anchors.bottomMargin: 6
-                spacing: 2
-
-                Item {
-                    width: parent.width
-                    height: 18
-
-                    Text {
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("♫  Volume")
-                        color: Theme.text
-                        font.family: Theme.fontFamily
-                        font.weight: Font.DemiBold
-                        font.pixelSize: Math.round(Theme.fontSmall * 0.88)
-                    }
-
-                    Text {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: Math.round(volumeSlider.value) + "%"
-                        color: Theme.textMuted
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Math.round(Theme.fontSmall * 0.82)
-                    }
-                }
-
-                HybridSlider {
-                    id: volumeSlider
-                    width: parent.width
-                    from: 0
-                    to: 150
-                    value: SystemControl.volume
-                    enabled: SystemControl.volumeAvailable
-
-                    onPressedChanged: {
-                        if (!pressed && enabled)
-                            SystemControl.setVolume(value)
-                    }
-                }
-            }
-        }
-    }
-
-    // --------------------------------------------------
-    // NOTIFICATIONS HEADER
-    // --------------------------------------------------
-
-    Item {
-        id: notifHeader
-        x: ac.sidePad
-        y: slidersRow.y + slidersRow.height + Theme.largeSpacing
-        width: ac.contentWidth
-        height: 26
-
-        Text {
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            text: notifications.count > 0
-                  ? qsTr("NOTIFICATIONS (%1)").arg(notifications.count)
-                  : qsTr("NOTIFICATIONS")
-            color: Theme.text
-            font.family: Theme.fontFamily
-            font.weight: Font.Bold
-            font.pixelSize: Math.round(Theme.fontSmall * 0.90)
-            font.letterSpacing: 0.4
-        }
-
-        Text {
-            visible: notifications.count > 0
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            text: qsTr("Clear All")
-            color: clearTap.pressed ? Qt.lighter(Theme.accent, 1.3) : Theme.accent
-            font.family: Theme.fontFamily
-            font.weight: Font.DemiBold
-            font.pixelSize: Math.round(Theme.fontSmall * 0.90)
-
-            TapHandler {
-                id: clearTap
-                onTapped: ac.clearNotifications()
-            }
-        }
-    }
-
-    // --------------------------------------------------
-    // NOTIFICATIONS LIST (BLADE CARDS)
-    // --------------------------------------------------
-
-    ListView {
-        id: list
-        anchors.top: notifHeader.bottom
-        anchors.topMargin: Theme.smallSpacing
+    // Everything between header and footer scrolls: expanded, the tiles are
+    // taller than a TV screen and used to run underneath the footer buttons.
+    Flickable {
+        id: scroller
+        anchors.top: header.bottom
+        anchors.topMargin: Theme.smallSpacing + 4
         anchors.bottom: footerBar.top
-        anchors.bottomMargin: Theme.smallSpacing
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.leftMargin: ac.sidePad
-        anchors.rightMargin: ac.sidePad
-
+        width: parent.width
         clip: true
-        spacing: ac.gap
-        model: notifications
-        reuseItems: true
+        boundsBehavior: Flickable.StopAtBounds
+        contentWidth: width
+        contentHeight: list.y + Math.max(list.height,
+                       notifications.count === 0 ? Theme.touchTarget : 0) + Theme.smallSpacing
 
-        delegate: Rectangle {
-            width: ListView.view.width
-            height: Math.round(Theme.touchTarget * 1.65)
-            radius: ac.tileRadius
-            color: notifTap.pressed
-                   ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22)
-                   : ac.cardFill
-            border.width: 1
-            border.color: ac.cardEdge
-            clip: true
+        // --------------------------------------------------
+        // QUICK ACTIONS: ROW 1 (2 WIDE TILES)
+        // --------------------------------------------------
 
-            Behavior on color { ColorAnimation { duration: 100 } }
+        Row {
+            id: topRow
+            x: ac.sidePad
+            y: 0
+            width: ac.contentWidth
+            spacing: ac.gap
 
-            Rectangle {
-                anchors.left: parent.left
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                width: 3
-                color: Theme.accent
+            QuickTile {
+                width: (topRow.width - ac.gap) / 2
+                height: Math.round(Theme.touchTarget * 1.72)
+                wide: true
+                tileName: actions.get(0).name
+                tileGlyph: actions.get(0).glyph
+                tileActive: actions.get(0).active
+                tileCommand: actions.get(0).command
+                tileSubtitle: tileActive ? qsTr("Connected") : qsTr("Off")
             }
 
-            TapHandler {
-                id: notifTap
-                onTapped: ac.removeNotification(index)
+            QuickTile {
+                width: (topRow.width - ac.gap) / 2
+                height: Math.round(Theme.touchTarget * 1.72)
+                wide: true
+                tileName: actions.get(1).name
+                tileGlyph: actions.get(1).glyph
+                tileActive: actions.get(1).active
+                tileCommand: actions.get(1).command
+                tileSubtitle: tileActive ? qsTr("On") : qsTr("Off")
             }
+        }
 
-            Rectangle {
-                id: badge
-                x: 14
-                y: 12
-                width: 28
-                height: 28
-                radius: 4
-                color: Theme.accent
-                Text {
-                    anchors.centerIn: parent
-                    text: (model.app || "?").charAt(0).toUpperCase()
-                    color: "#ffffff"
-                    font.family: Theme.fontFamily
-                    font.weight: Font.Bold
-                    font.pixelSize: Math.round(Theme.fontSmall * 0.92)
-                }
-            }
+        // --------------------------------------------------
+        // QUICK ACTIONS: GRID (3 COLUMNS)
+        // --------------------------------------------------
 
-            Column {
-                anchors.left: badge.right
-                anchors.leftMargin: 10
-                anchors.right: parent.right
-                anchors.rightMargin: 12
-                y: 10
-                spacing: 2
+        Grid {
+            id: grid
+            x: ac.sidePad
+            y: topRow.y + topRow.height + ac.gap
+            width: ac.contentWidth
+            columns: 3
+            spacing: ac.gap
 
-                Row {
-                    width: parent.width
+            Repeater {
+                model: actions
 
-                    Text {
-                        width: parent.width - timeLabel.width
-                        text: model.title || model.app
-                        color: Theme.text
-                        font.family: Theme.fontFamily
-                        font.weight: Font.DemiBold
-                        font.pixelSize: Math.round(Theme.fontSmall * 0.95)
-                        elide: Text.ElideRight
-                    }
-
-                    Text {
-                        id: timeLabel
-                        text: model.time
-                        color: Theme.textMuted
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Math.round(Theme.fontSmall * 0.80)
-                    }
-                }
-
-                Text {
-                    width: parent.width
-                    text: model.body
-                    color: Theme.textMuted
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Math.round(Theme.fontSmall * 0.84)
-                    elide: Text.ElideRight
-                }
-
-                Text {
-                    text: qsTr("[ Dismiss ]")
-                    color: Theme.accent
-                    font.family: Theme.fontFamily
-                    font.weight: Font.DemiBold
-                    font.pixelSize: Math.round(Theme.fontSmall * 0.78)
-                    topPadding: 3
+                delegate: QuickTile {
+                    visible: index >= 2 && index < ac.shown
+                    width: (grid.width - ac.gap * 2) / 3
+                    height: Math.round(Theme.touchTarget * 1.66)
+                    tileName: model.name
+                    tileGlyph: model.glyph
+                    tileActive: model.active
+                    tileCommand: model.command
+                    tileSubtitle: (model.command === "airplane" ||
+                                   model.command === "dnd" ||
+                                   model.command === "torch")
+                                  ? (model.active ? qsTr("On") : qsTr("Off"))
+                                  : ""
                 }
             }
         }
+
+        // --------------------------------------------------
+        // SPLIT SLIDER CARDS (BRIGHTNESS & VOLUME)
+        // --------------------------------------------------
+
+        Row {
+            id: slidersRow
+            x: ac.sidePad
+            y: grid.y + grid.height + ac.gap + 2
+            width: ac.contentWidth
+            spacing: ac.gap
+
+            Rectangle {
+                width: (slidersRow.width - ac.gap) / 2
+                height: Math.round(Theme.touchTarget * 1.56)
+                radius: ac.cardRadius
+                color: ac.cardFill
+                border.width: 1
+                border.color: ac.cardEdge
+
+                Column {
+                    anchors.fill: parent
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 12
+                    anchors.topMargin: 9
+                    anchors.bottomMargin: 6
+                    spacing: 2
+
+                    Item {
+                        width: parent.width
+                        height: 18
+
+                        Text {
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qsTr("☼  Brightness")
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.weight: Font.DemiBold
+                            font.pixelSize: Math.round(Theme.fontSmall * 0.88)
+                        }
+
+                        Text {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: Math.round(brightnessSlider.value) + "%"
+                            color: Theme.textMuted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Math.round(Theme.fontSmall * 0.82)
+                        }
+                    }
+
+                    HybridSlider {
+                        id: brightnessSlider
+                        width: parent.width
+                        from: 1
+                        to: 100
+                        value: SystemControl.brightness
+                        enabled: SystemControl.brightnessAvailable
+
+                        onPressedChanged: {
+                            if (!pressed && enabled)
+                                SystemControl.setBrightness(value)
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                width: (slidersRow.width - ac.gap) / 2
+                height: Math.round(Theme.touchTarget * 1.56)
+                radius: ac.cardRadius
+                color: ac.cardFill
+                border.width: 1
+                border.color: ac.cardEdge
+
+                Column {
+                    anchors.fill: parent
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 12
+                    anchors.topMargin: 9
+                    anchors.bottomMargin: 6
+                    spacing: 2
+
+                    Item {
+                        width: parent.width
+                        height: 18
+
+                        Text {
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qsTr("♫  Volume")
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.weight: Font.DemiBold
+                            font.pixelSize: Math.round(Theme.fontSmall * 0.88)
+                        }
+
+                        Text {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: Math.round(volumeSlider.value) + "%"
+                            color: Theme.textMuted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Math.round(Theme.fontSmall * 0.82)
+                        }
+                    }
+
+                    HybridSlider {
+                        id: volumeSlider
+                        width: parent.width
+                        from: 0
+                        to: 150
+                        value: SystemControl.volume
+                        enabled: SystemControl.volumeAvailable
+
+                        onPressedChanged: {
+                            if (!pressed && enabled)
+                                SystemControl.setVolume(value)
+                        }
+                    }
+                }
+            }
+        }
+
+        // --------------------------------------------------
+        // NOTIFICATIONS HEADER
+        // --------------------------------------------------
+
+        Item {
+            id: notifHeader
+            x: ac.sidePad
+            y: slidersRow.y + slidersRow.height + Theme.largeSpacing
+            width: ac.contentWidth
+            height: 26
+
+            Text {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: notifications.count > 0
+                      ? qsTr("NOTIFICATIONS (%1)").arg(notifications.count)
+                      : qsTr("NOTIFICATIONS")
+                color: Theme.text
+                font.family: Theme.fontFamily
+                font.weight: Font.Bold
+                font.pixelSize: Math.round(Theme.fontSmall * 0.90)
+                font.letterSpacing: 0.4
+            }
+
+            Text {
+                visible: notifications.count > 0
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Clear All")
+                color: clearTap.pressed ? Qt.lighter(Theme.accent, 1.3) : Theme.accent
+                font.family: Theme.fontFamily
+                font.weight: Font.DemiBold
+                font.pixelSize: Math.round(Theme.fontSmall * 0.90)
+
+                TapHandler {
+                    id: clearTap
+                    onTapped: ac.clearNotifications()
+                }
+            }
+        }
+
+        // --------------------------------------------------
+        // NOTIFICATIONS LIST (BLADE CARDS)
+        // --------------------------------------------------
+
+        Column {
+            id: list
+            x: ac.sidePad
+            y: notifHeader.y + notifHeader.height + Theme.smallSpacing
+            width: ac.contentWidth
+            spacing: ac.gap
+
+            Repeater {
+                model: notifications
+
+                delegate: Rectangle {
+                    width: list.width
+                    height: Math.round(Theme.touchTarget * 1.65)
+                    radius: ac.tileRadius
+                    color: notifTap.pressed
+                           ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22)
+                           : ac.cardFill
+                    border.width: 1
+                    border.color: ac.cardEdge
+                    clip: true
+
+                    Behavior on color { ColorAnimation { duration: 100 } }
+
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        width: 3
+                        color: Theme.accent
+                    }
+
+                    TapHandler {
+                        id: notifTap
+                        onTapped: ac.removeNotification(index)
+                    }
+
+                    Rectangle {
+                        id: badge
+                        x: 14
+                        y: 12
+                        width: 28
+                        height: 28
+                        radius: 4
+                        color: Theme.accent
+                        Text {
+                            anchors.centerIn: parent
+                            text: (model.app || "?").charAt(0).toUpperCase()
+                            color: "#ffffff"
+                            font.family: Theme.fontFamily
+                            font.weight: Font.Bold
+                            font.pixelSize: Math.round(Theme.fontSmall * 0.92)
+                        }
+                    }
+
+                    Column {
+                        anchors.left: badge.right
+                        anchors.leftMargin: 10
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        y: 10
+                        spacing: 2
+
+                        Row {
+                            width: parent.width
+
+                            Text {
+                                width: parent.width - timeLabel.width
+                                text: model.title || model.app
+                                color: Theme.text
+                                font.family: Theme.fontFamily
+                                font.weight: Font.DemiBold
+                                font.pixelSize: Math.round(Theme.fontSmall * 0.95)
+                                elide: Text.ElideRight
+                            }
+
+                            Text {
+                                id: timeLabel
+                                text: model.time
+                                color: Theme.textMuted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Math.round(Theme.fontSmall * 0.80)
+                            }
+                        }
+
+                        Text {
+                            width: parent.width
+                            text: model.body
+                            color: Theme.textMuted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Math.round(Theme.fontSmall * 0.84)
+                            elide: Text.ElideRight
+                        }
+
+                        Text {
+                            text: qsTr("[ Dismiss ]")
+                            color: Theme.accent
+                            font.family: Theme.fontFamily
+                            font.weight: Font.DemiBold
+                            font.pixelSize: Math.round(Theme.fontSmall * 0.78)
+                            topPadding: 3
+                        }
+                    }
+                }
+            }
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: notifHeader.y + notifHeader.height + Theme.largeSpacing
+            visible: notifications.count === 0
+            text: qsTr("No new notifications")
+            color: Theme.textMuted
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontMedium
+        }
     }
 
-    Text {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: notifHeader.y + notifHeader.height + Theme.largeSpacing * 1.8
-        visible: notifications.count === 0
-        text: qsTr("No new notifications")
-        color: Theme.textMuted
-        font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontMedium
-    }
+    onExpandedChanged: scroller.contentY = 0
 
     // --------------------------------------------------
     // FOOTER (EDIT / EXPAND · ALL SETTINGS + GRABBER)
@@ -836,7 +848,7 @@ Rectangle {
         id: footerBar
         anchors.bottom: parent.bottom
         width: parent.width
-        height: Theme.touchTarget * 1.05
+        height: Math.round(Theme.touchTarget * 1.5)
 
         Row {
             anchors.left: parent.left
@@ -846,7 +858,7 @@ Rectangle {
             spacing: 14
 
             Text {
-                text: ac.expanded ? qsTr("⚙  Collapse") : qsTr("⚙  Edit")
+                text: ac.expanded ? qsTr("▲  Collapse") : qsTr("▼  Expand")
                 color: editTap.pressed ? Theme.accent : Theme.text
                 font.family: Theme.fontFamily
                 font.weight: Font.DemiBold
@@ -854,6 +866,7 @@ Rectangle {
 
                 TapHandler {
                     id: editTap
+                    margin: 10
                     onTapped: ac.expanded = !ac.expanded
                 }
             }
@@ -873,6 +886,7 @@ Rectangle {
 
                 TapHandler {
                     id: settingsTap
+                    margin: 10
                     onTapped: ac.settingsRequested()
                 }
             }

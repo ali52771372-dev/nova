@@ -522,7 +522,7 @@ install(
     DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}
 )
 install(
-    PROGRAMS data/nova-media-check
+    PROGRAMS data/nova-media-check data/nova-audio-output
     DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
@@ -541,3 +541,28 @@ install(
     DESTINATION ${CMAKE_INSTALL_DATADIR}/wayland-sessions
 )
 
+
+# --------------------------------------------------
+# nova-browser: GTK 4 + WebKitGTK 6 browser (apps/webkit-browser).
+# Built only when both libraries are found; -DNOVA_WITH_BROWSER=OFF skips it.
+# On Alpine it is the separate "nova-shell-browser" subpackage (APKBUILD).
+# --------------------------------------------------
+option(NOVA_WITH_BROWSER "Build nova-browser (GTK 4 + WebKitGTK 6)" ON)
+enable_language(C)
+if(NOVA_WITH_BROWSER)
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(NOVA_GTK4 QUIET IMPORTED_TARGET gtk4)
+        pkg_check_modules(NOVA_WEBKIT6 QUIET IMPORTED_TARGET webkitgtk-6.0)
+    endif()
+endif()
+if(NOVA_WITH_BROWSER AND TARGET PkgConfig::NOVA_GTK4 AND TARGET PkgConfig::NOVA_WEBKIT6)
+    message(STATUS "GTK4 + WebKitGTK 6 found: building nova-browser")
+    add_executable(nova-browser apps/webkit-browser/nova-browser.c)
+    target_link_libraries(nova-browser PRIVATE PkgConfig::NOVA_GTK4 PkgConfig::NOVA_WEBKIT6)
+    install(TARGETS nova-browser RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(FILES data/applications/org.nova.browser.desktop
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+elseif(NOVA_WITH_BROWSER)
+    message(STATUS "GTK4 or WebKitGTK 6 missing: nova-browser is not built")
+endif()

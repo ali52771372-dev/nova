@@ -1,7 +1,7 @@
 # Contributor: nova
 pkgname=nova-shell
 pkgver=2.0.0
-pkgrel=0
+pkgrel=1
 pkgdesc="NOVA Shell - Qt6 Wayland shell"
 url="https://localhost/nova"
 arch="aarch64 armv7 x86_64"
@@ -17,7 +17,9 @@ makedepends="
 	cmake samurai pkgconf
 	qt6-qtbase-dev qt6-qtdeclarative-dev qt6-qtmultimedia-dev
 	libvterm-dev libxcb-dev
+	gtk4.0-dev webkit2gtk-6.0-dev
 	"
+subpackages="$pkgname-browser:_browser"
 options="!check"
 source="$pkgname-$pkgver.tar.gz"
 builddir="$srcdir/$pkgname-$pkgver"
@@ -38,4 +40,11 @@ package() {
 	DESTDIR="$pkgdir" cmake --install build
 	# systemd-only files are useless on OpenRC
 	rm -rf "$pkgdir"/usr/lib/systemd "$pkgdir"/usr/libexec/nova-shell-session.sh
+}
+
+# The browser is its own package: the shell installs and runs without it.
+_browser() {
+	pkgdesc="NOVA browser (GTK 4 + WebKitGTK 6)"
+	depends="$pkgname gtk4.0 webkit2gtk-6.0"
+	amove usr/bin/nova-browser usr/share/applications/org.nova.browser.desktop
 }
