@@ -74,7 +74,10 @@ fi
 # run the CPU at full speed
 cat >/etc/local.d/30-performance.start <<'C'
 #!/bin/sh
-for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo performance >"$g"; done
+for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+    [ ! -w "$g" ] || echo performance >"$g"
+done
+exit 0
 C
 chmod 755 /etc/local.d/30-performance.start
 /etc/local.d/30-performance.start

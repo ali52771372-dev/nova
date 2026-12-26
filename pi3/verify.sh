@@ -58,9 +58,18 @@ cp "$m/boot/vmlinuz-rpi" "$m/boot/initramfs-rpi" "$m/boot/bcm2710-rpi-3-b.dtb" "
 pkill -f "caspian-shell" 2>/dev/null; sync; umount -l "$m/proc"; umount "$m/boot" "$m" || umount -R -l "$m"; losetup -d "$loop"; sync
 echo "== QEMU raspi3b boot"
 truncate -s 4G "$img"
+# test copy only: show which boot script fails and what swap exists afterwards
+loop=$(losetup -fP --show "$img"); mount "${loop}p2" "$m"
+echo 'rc_verbose=yes' >>"$m/etc/conf.d/local"
+printf '#!/bin/sh\n{ echo SWAPS-BEGIN; cat /proc/swaps /sys/block/zram0/comp_algorithm; echo SWAPS-END; } >/dev/console 2>&1\n' >"$m/etc/local.d/99-report.start"
+chmod 755 "$m/etc/local.d/99-report.start"
+umount "$m"; losetup -d "$loop"
 timeout 300 qemu-system-aarch64 -M raspi3b -display none -serial stdio -no-reboot \
     -kernel "$b/vmlinuz-rpi" -initrd "$b/initramfs-rpi" -dtb "$b/bcm2710-rpi-3-b.dtb" \
     -drive file="$img",format=raw,if=sd \
     -append "root=/dev/mmcblk0p2 rootfstype=ext4 rootwait modules=ext4,mmc_block earlycon=pl011,0x3f201000 console=ttyAMA1" >serial.log 2>&1
 grep -aE 'OpenRC|Starting|ERROR|error|fail|panic|login|Mounting|resiz|mmcblk0' serial.log | head -60
+echo "== boot scripts and swap"
+grep -aE 'Executing|local\.d|\.start|zram|mkswap|swapon|sysctl:' serial.log | head -30
+sed -n '/SWAPS-BEGIN/,/SWAPS-END/p' serial.log
 echo "== last lines"; tail -15 serial.log
