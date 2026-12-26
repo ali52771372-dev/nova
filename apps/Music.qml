@@ -1,4 +1,4 @@
-// Music.qml - nova-apps music: library, search, now-playing bar.
+// Music.qml - caspian-apps music: library, search, now-playing bar.
 //
 // Playback goes through MediaPlayerCore.qml (QtMultimedia) when the build has
 // it. Without it the window still browses the library and hands a track to

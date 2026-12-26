@@ -1,6 +1,6 @@
 // ShellSettings.h - theme (dark/light), accent color, persisted settings
 //
-// Backing store: ~/.config/nova-shell/settings.json. Written atomically and
+// Backing store: ~/.config/caspian-shell/settings.json. Written atomically and
 // debounced - the QML color picker changes accentColor on every drag tick.
 #pragma once
 
@@ -18,11 +18,11 @@ class ShellSettings : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    // "dark" or "light". NOVA shipped dark as default; dark also saves OLED
+    // "dark" or "light". CASPIAN shipped dark as default; dark also saves OLED
     // power and looks correct on the near-black tile background.
     Q_PROPERTY(QString theme READ theme WRITE setTheme NOTIFY themeChanged FINAL)
     Q_PROPERTY(bool dark READ isDark WRITE setDark NOTIFY themeChanged FINAL)
-    // Default accent (default #0078d7, NOVA "phone blue").
+    // Default accent (default #0078d7, CASPIAN "phone blue").
     Q_PROPERTY(QColor accentColor READ accentColor WRITE setAccentColor
                NOTIFY accentColorChanged FINAL)
     // Start-screen wallpaper: absolute image path ("" = none) and how much
@@ -33,7 +33,7 @@ class ShellSettings : public QObject
     Q_PROPERTY(bool hasWallpaper READ hasWallpaper NOTIFY wallpaperChanged FINAL)
     Q_PROPERTY(qreal wallpaperDim READ wallpaperDim WRITE setWallpaperDim
                NOTIFY wallpaperDimChanged FINAL)
-    // Start options (same names as Nova's Settings > Start)
+    // Start options (same names as Caspian's Settings > Start)
     Q_PROPERTY(bool moreTiles READ moreTiles WRITE setMoreTiles
                NOTIFY moreTilesChanged FINAL)
     Q_PROPERTY(bool transparentTiles READ transparentTiles WRITE setTransparentTiles

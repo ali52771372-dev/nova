@@ -1,6 +1,6 @@
 # cmake/toolchain-aarch64.cmake
 #
-# Cross-compiling nova-shell from an x86_64 host to aarch64.
+# Cross-compiling caspian-shell from an x86_64 host to aarch64.
 #
 # Prerequisites:
 #   - an aarch64 cross toolchain with a sysroot that already contains

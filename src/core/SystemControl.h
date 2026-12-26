@@ -47,7 +47,7 @@ public:
     Q_INVOKABLE bool toggleFlashlight();
     // Backlight off/on around the black "screen off" overlay (brightnessctl -s / -r)
     Q_INVOKABLE void screenPower(bool on);
-    // ~/Pictures/Screenshots/nova-<date>.png (directory is created)
+    // ~/Pictures/Screenshots/caspian-<date>.png (directory is created)
     Q_INVOKABLE QString screenshotPath() const;
 
 signals:

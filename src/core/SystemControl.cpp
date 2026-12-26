@@ -269,7 +269,7 @@ QString SystemControl::screenshotPath() const
         dir = QDir::homePath();
     dir += QStringLiteral("/Screenshots");
     QDir().mkpath(dir);
-    return dir + QStringLiteral("/nova-")
+    return dir + QStringLiteral("/caspian-")
            + QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"))
            + QStringLiteral(".png");
 }

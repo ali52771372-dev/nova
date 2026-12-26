@@ -6,7 +6,7 @@
 // same UI testable in a plain window.
 import QtQuick
 import QtQuick.Controls
-import nova.shell
+import caspian.shell
 
 
 Item {
@@ -70,25 +70,25 @@ Item {
     // --no-lock on the command line (see main.cpp) disables the lock screen
     readonly property bool noLock: typeof startupNoLock !== "undefined" && startupNoLock
 
-    // Nova-style brand colours for the built-in applications.
+    // Caspian-style brand colours for the built-in applications.
     // Third-party applications use the current system accent as a fallback.
     function appTileColor(appId) {
         const palette = {
-            "nova-calculator.desktop": "#F5A623",
-            "nova-clock.desktop": "#0078D7",
-            "nova-contacts.desktop": "#00A6A6",
-            "nova-files.desktop": "#D6A500",
-            "nova-gallery.desktop": "#8755B5",
-            "nova-messages.desktop": "#107C10",
-            "nova-monitor.desktop": "#52677D",
-            "nova-notes.desktop": "#498A45",
-            "nova-music.desktop": "#D80073",
-            "nova-video.desktop": "#6A00FF",
-            "nova-calendar.desktop": "#FA6800",
-            "nova-terminal.desktop": "#1F1F1F",
-            "nova:phone": "#0078D7",
-            "nova:settings": "#52677D",
-            "nova:wifi": "#00ABA9"
+            "caspian-calculator.desktop": "#F5A623",
+            "caspian-clock.desktop": "#0078D7",
+            "caspian-contacts.desktop": "#00A6A6",
+            "caspian-files.desktop": "#D6A500",
+            "caspian-gallery.desktop": "#8755B5",
+            "caspian-messages.desktop": "#107C10",
+            "caspian-monitor.desktop": "#52677D",
+            "caspian-notes.desktop": "#498A45",
+            "caspian-music.desktop": "#D80073",
+            "caspian-video.desktop": "#6A00FF",
+            "caspian-calendar.desktop": "#FA6800",
+            "caspian-terminal.desktop": "#1F1F1F",
+            "caspian:phone": "#0078D7",
+            "caspian:settings": "#52677D",
+            "caspian:wifi": "#00ABA9"
         }
         return palette[appId] || Theme.accent
     }
@@ -125,14 +125,14 @@ Item {
     }
     // Start-screen entries that are not .desktop files
     function builtinApps() {
-        return [ { appId: "nova:phone", name: qsTr("Phone"), icon: "nova-phone" },
-                 { appId: "nova:settings", name: qsTr("Settings"), icon: "nova-settings" },
-                 { appId: "nova:wifi", name: qsTr("Wi-Fi"), icon: "nova-wifi" } ]
+        return [ { appId: "caspian:phone", name: qsTr("Phone"), icon: "caspian-phone" },
+                 { appId: "caspian:settings", name: qsTr("Settings"), icon: "caspian-settings" },
+                 { appId: "caspian:wifi", name: qsTr("Wi-Fi"), icon: "caspian-wifi" } ]
     }
     function openBuiltin(id) {
-        if (id === "nova:phone") openDialer()
-        else if (id === "nova:settings") openSettings()
-        else if (id === "nova:wifi") openWifi()
+        if (id === "caspian:phone") openDialer()
+        else if (id === "caspian:settings") openSettings()
+        else if (id === "caspian:wifi") openWifi()
     }
     function takeScreenshot() {
         closeActionCenter()
@@ -195,7 +195,7 @@ Item {
     }
 
     // ---- Start "turnstile": the page swings away around its left edge when
-    // an app opens and swings back in when Start returns (Nova).
+    // an app opens and swings back in when Start returns (Caspian).
     property real startProgress: startVisible ? 1 : 0
     // Scaled by Theme.animationScale so weak GPUs can reduce motion to instant.
     Behavior on startProgress { NumberAnimation { duration: Math.round(260 * Theme.animationScale); easing.type: Easing.OutCubic } }
@@ -243,17 +243,17 @@ Item {
     // Existing Start layouts predate the system apps: pin them once.
     function offerSystemApps() {
         if (ShellSettings.appsOffered >= 1 || allApps.count === 0) return
-        const ids = ["nova:phone", "nova-messages.desktop", "nova-contacts.desktop",
-                     "nova-gallery.desktop", "nova-music.desktop", "nova-video.desktop",
-                     "nova-calculator.desktop", "nova-notes.desktop", "nova-files.desktop",
-                     "nova-clock.desktop", "nova-calendar.desktop", "nova-monitor.desktop"]
+        const ids = ["caspian:phone", "caspian-messages.desktop", "caspian-contacts.desktop",
+                     "caspian-gallery.desktop", "caspian-music.desktop", "caspian-video.desktop",
+                     "caspian-calculator.desktop", "caspian-notes.desktop", "caspian-files.desktop",
+                     "caspian-clock.desktop", "caspian-calendar.desktop", "caspian-monitor.desktop"]
         const found = {}
         for (let i = 0; i < allApps.count; ++i) found[allApps.get(i).appId] = allApps.get(i)
         let sawApps = false
         for (const id of ids) {
             const a = found[id]
             if (!a) continue
-            sawApps = sawApps || id.indexOf("nova-") === 0
+            sawApps = sawApps || id.indexOf("caspian-") === 0
             if (!tiles.isPinned(a.appId))
                 tiles.addTile(a.appId, a.name, a.icon, TileModel.Medium, appTileColor(a.appId), "Pinned")
         }
@@ -261,7 +261,7 @@ Item {
     }
 
     function seedDefaultTiles() {
-        const wanted = ["nova:phone", "nova:settings", "nova-messages.desktop", "nova-contacts.desktop", "nova-gallery.desktop", "nova-music.desktop", "nova-video.desktop", "nova-calculator.desktop", "nova-notes.desktop", "nova-files.desktop", "nova-clock.desktop", "nova-calendar.desktop", "nova-monitor.desktop", "foot.desktop", "konsole.desktop", "gnome-calculator.desktop",
+        const wanted = ["caspian:phone", "caspian:settings", "caspian-messages.desktop", "caspian-contacts.desktop", "caspian-gallery.desktop", "caspian-music.desktop", "caspian-video.desktop", "caspian-calculator.desktop", "caspian-notes.desktop", "caspian-files.desktop", "caspian-clock.desktop", "caspian-calendar.desktop", "caspian-monitor.desktop", "foot.desktop", "konsole.desktop", "gnome-calculator.desktop",
                         "firefox.desktop", "kwrite.desktop", "io.elementary.files.desktop"]
         const found = {}
         for (let i = 0; i < allApps.count; ++i) {
@@ -332,7 +332,7 @@ Item {
         }
 
         onLaunchRequested: (desktopId) => {
-            if (desktopId.indexOf("nova:") === 0) {
+            if (desktopId.indexOf("caspian:") === 0) {
                 shellRoot.openBuiltin(desktopId)
                 return
             }

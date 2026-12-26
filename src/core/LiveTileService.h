@@ -1,4 +1,4 @@
-// LiveTileService.h - lightweight, real system data for Nova tiles.
+// LiveTileService.h - lightweight, real system data for Caspian tiles.
 #pragma once
 
 #include <QObject>
@@ -41,7 +41,7 @@ public:
     QString temperatureText() const { return m_tempText; }
     QString networkText() const { return m_netText; }
 
-    // Quick-note widget: one plain text file under ~/.local/share/nova/
+    // Quick-note widget: one plain text file under ~/.local/share/caspian/
     Q_INVOKABLE QString loadQuickNote() const;
     Q_INVOKABLE bool saveQuickNote(const QString &text) const;
 
@@ -49,7 +49,7 @@ public:
     // categories are clock/calendar, battery/power, network and system.
     Q_INVOKABLE QVariantMap tileInfo(const QString &appId, const QString &name) const;
 
-    // Per-app live content channel (Phase 4): apps (or the novad daemon) push a
+    // Per-app live content channel (Phase 4): apps (or the caspiand daemon) push a
     // {value, subtitle, heading, kind} map for their tile; tileInfo() returns
     // it in preference to the built-in system kinds, so third-party app tiles
     // can show live content (message counts, weather, now-playing, ...).

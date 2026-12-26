@@ -115,7 +115,7 @@ Xwm::~Xwm()
     stop();
 }
 
-#if !defined(NOVA_HAVE_XCB)
+#if !defined(CASPIAN_HAVE_XCB)
 
 bool Xwm::start(const QString &) { return false; }
 void Xwm::stop() {}
@@ -316,7 +316,7 @@ bool Xwm::start(const QString &display)
                         x->net_supporting_wm_check, XCB_ATOM_WINDOW, 32, 1, &x->wmWin);
     xcb_change_property(x->conn, XCB_PROP_MODE_REPLACE, x->wmWin,
                         x->net_supporting_wm_check, XCB_ATOM_WINDOW, 32, 1, &x->wmWin);
-    const QByteArray wmName = QStringLiteral("nova").toUtf8();
+    const QByteArray wmName = QStringLiteral("caspian").toUtf8();
     xcb_change_property(x->conn, XCB_PROP_MODE_REPLACE, x->wmWin, x->net_wm_name,
                         x->utf8_string, 8, uint16_t(wmName.size()), wmName.constData());
     xcb_atom_t supported[] = {
@@ -828,7 +828,7 @@ void Xwm::sendKey(quint32 wnd, int qtKey, bool pressed)
     xcb_flush(m_x->conn);
 }
 
-#endif // NOVA_HAVE_XCB
+#endif // CASPIAN_HAVE_XCB
 
 // ---------------------------------------------------------------------------
 // XIconProvider  (always compiled; model-only, no xcb)

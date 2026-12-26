@@ -1,4 +1,4 @@
-// Tile.qml - one live tile, Nova style.
+// Tile.qml - one live tile, Caspian style.
 //
 // * flat accent rectangle, white glyph centred, small name bottom-left
 // * press feedback: the tile tilts away from the finger (3D) and shrinks
@@ -8,7 +8,7 @@
 // Sizes are set by the caller (widthUnits x heightUnits from the model).
 import QtQuick
 import QtQuick.Controls
-import nova.shell
+import caspian.shell
 
 Item {
     id: tileRoot
@@ -26,12 +26,12 @@ Item {
     property var liveInfo: ({})
     // Per-tile monochrome opt-in. Default false: the tile shows the app's
     // REAL full-color icon (PNG/SVG) with original colors and transparency
-    // preserved — Nova tiles are colored brand glyphs on an accent
+    // preserved — Caspian tiles are colored brand glyphs on an accent
     // background, NOT white silhouettes. Only set true for tiles that
     // intentionally use a monochrome glyph (system tiles drawn by us).
-    // NOVA's own icons are coloured squares with a white glyph; on a coloured
-    // tile the glyph alone is the Nova look (and it recolours with the theme).
-    property bool monoIcon: String(tileIcon).indexOf("nova-") === 0
+    // CASPIAN's own icons are coloured squares with a white glyph; on a coloured
+    // tile the glyph alone is the Caspian look (and it recolours with the theme).
+    property bool monoIcon: String(tileIcon).indexOf("caspian-") === 0
 
     // Live data is supplied by a small C++ service reading standard Linux
     // procfs/sysfs interfaces. Unknown app tiles remain ordinary static tiles.

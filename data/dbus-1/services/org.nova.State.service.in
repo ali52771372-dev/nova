@@ -1,4 +1,0 @@
-[D-BUS Service]
-Name=org.nova.State
-Exec=@LIBEXECDIR@/novad
-SystemdService=novad.service

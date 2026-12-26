@@ -4,7 +4,7 @@
 // Registered as the `XSurfaceItem` QML type via qmlRegisterType() in main.cpp
 // (NOT QML_ELEMENT): a QQuickItem subclass declared with QML_ELEMENT was
 // tripping Qt6's AUTOMOC JSON-extraction step with a shell syntax error,
-// whereas runtime registration into the same `nova.shell` URI is robust and
+// whereas runtime registration into the same `caspian.shell` URI is robust and
 // avoids that step entirely. Used by Main.qml to embed an X11 toplevel inside
 // appArea exactly like a Wayland WaylandQuickItem, so X11 apps share the task
 // switcher, focus, and RAM manager with native apps.

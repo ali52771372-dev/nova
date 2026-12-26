@@ -11,10 +11,10 @@ used=$(du -sm "$R" | cut -f1)
 root_mb=$((used + used / 4 + 400))
 
 truncate -s ${boot_mb}M "$w/boot.fat"
-mkfs.vfat -F 32 -n NOVABOOT "$w/boot.fat" >/dev/null
+mkfs.vfat -F 32 -n CASPIANBOOT "$w/boot.fat" >/dev/null
 mcopy -i "$w/boot.fat" -s "$w"/boot/* ::/
 truncate -s ${root_mb}M "$w/root.ext4"
-mkfs.ext4 -q -F -L novaroot -d "$R" "$w/root.ext4"
+mkfs.ext4 -q -F -L caspianroot -d "$R" "$w/root.ext4"
 e2fsck -fn "$w/root.ext4" >/dev/null
 
 rm -f "$img" "$img.gz"

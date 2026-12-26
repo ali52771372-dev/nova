@@ -1,9 +1,9 @@
-// main.cpp - entry point for the NOVA shell
+// main.cpp - entry point for the CASPIAN shell
 //
 // Two run modes:
-//   nova-shell          -> compositor mode: this process IS the Wayland
+//   caspian-shell          -> compositor mode: this process IS the Wayland
 //                          display server (loads src/qml/Main.qml)
-//   nova-shell --demo   -> demo mode: the shell UI runs inside an ordinary
+//   caspian-shell --demo   -> demo mode: the shell UI runs inside an ordinary
 //                          window (loads src/qml/Demo.qml). Used for
 //                          development on a desktop and in headless CI.
 //
@@ -48,10 +48,10 @@
 // UI can drop the expensive parts instead of guessing from a screen size.
 static int totalRamMb()
 {
-    const nova::lifecycle::ProcFs::MemInfo m = nova::lifecycle::ProcFs::readMemInfo();
+    const caspian::lifecycle::ProcFs::MemInfo m = caspian::lifecycle::ProcFs::readMemInfo();
     if (!m.valid)
         return 0;
-    return int(nova::lifecycle::ProcFs::totalKb(m) / 1024);
+    return int(caspian::lifecycle::ProcFs::totalKb(m) / 1024);
 }
 
 // ---------------------------------------------------------------------------
@@ -78,7 +78,7 @@ static void dumpQrcRoot()
     QStringList dirs;
     while (it.hasNext())
         dirs << it.next();
-    qWarning("nova-shell: qrc roots: %s", qPrintable(dirs.join(QStringLiteral(", "))));
+    qWarning("caspian-shell: qrc roots: %s", qPrintable(dirs.join(QStringLiteral(", "))));
 }
 
 // ---------------------------------------------------------------------------
@@ -97,19 +97,19 @@ static void registerBundledFonts()
     for (const char *f : faces) {
         const QString path = findInQrc(QStringLiteral("/") + QLatin1String(f));
         if (path.isEmpty()) {
-            qWarning("nova-shell: bundled font not in the resource tree: %s", f);
+            qWarning("caspian-shell: bundled font not in the resource tree: %s", f);
             continue;
         }
         if (QFontDatabase::addApplicationFont(path) >= 0) {
             ++loaded;
         } else {
-            qWarning("nova-shell: Qt refused the bundled font %s", qPrintable(path));
+            qWarning("caspian-shell: Qt refused the bundled font %s", qPrintable(path));
         }
     }
     if (loaded == 0)
         dumpQrcRoot();
     else
-        qInfo("nova-shell: %d bundled Selawik faces registered", loaded);
+        qInfo("caspian-shell: %d bundled Selawik faces registered", loaded);
 }
 
 // ---------------------------------------------------------------------------
@@ -123,7 +123,7 @@ static QUrl shellQmlUrl(const QString &name)
     if (!any.isEmpty())
         return QUrl(QStringLiteral("qrc") + any);
     dumpQrcRoot();
-    return QUrl(QStringLiteral("qrc:/qt/qml/nova/shell/src/qml/") + name);
+    return QUrl(QStringLiteral("qrc:/qt/qml/caspian/shell/src/qml/") + name);
 }
 
 // Decide render-loop / backend tuning BEFORE QGuiApplication is constructed
@@ -132,8 +132,8 @@ static QUrl shellQmlUrl(const QString &name)
 // cost real RAM and stutter; the "basic" software-friendly loop is lighter.
 static void tuneForLowRam()
 {
-    nova::lifecycle::ProcFs::MemInfo m = nova::lifecycle::ProcFs::readMemInfo();
-    const qint64 totalKb = m.valid ? nova::lifecycle::ProcFs::totalKb(m) : 0;
+    caspian::lifecycle::ProcFs::MemInfo m = caspian::lifecycle::ProcFs::readMemInfo();
+    const qint64 totalKb = m.valid ? caspian::lifecycle::ProcFs::totalKb(m) : 0;
     // 768 MB threshold: a 512 MB Pi plus its firmware/VC leaves < 768 MB usable.
     if (totalKb > 0 && totalKb <= 768 * 1024) {
         // "basic" = single-threaded scene graph; one GL context, no raster thread.
@@ -146,14 +146,14 @@ static void tuneForLowRam()
 // One launcher per app, written to ~/.local/share/applications at every start
 // (with the absolute path of the binaries next to the shell, so the apps show
 // up in Start without running `cmake --install`), plus removal of every
-// NOVA-owned launcher that is not canonical - old names and the per-theme
+// CASPIAN-owned launcher that is not canonical - old names and the per-theme
 // dark/light pairs that made each app appear twice. See AppRegistrar.h.
 static void registerSystemApps()
 {
-    const QString removed = nova::AppRegistrar::sync(
+    const QString removed = caspian::AppRegistrar::sync(
         QCoreApplication::applicationDirPath()).join(QStringLiteral(", "));
     if (!removed.isEmpty())
-        qInfo("nova-shell: removed %lld obsolete launcher(s): %s",
+        qInfo("caspian-shell: removed %lld obsolete launcher(s): %s",
               static_cast<long long>(removed.count(QStringLiteral(", ")) + 1),
               qUtf8Printable(removed));
 }
@@ -170,8 +170,8 @@ int main(int argc, char *argv[])
     // Qt 6 blocks file:// XHR by default; we own the whole QML surface in
     // this process, so enabling reads here is safe.
     qputenv("QML_XHR_ALLOW_FILE_READ", "1");
-    app.setOrganizationName(QStringLiteral("nova"));
-    app.setApplicationName(QStringLiteral("nova-shell"));
+    app.setOrganizationName(QStringLiteral("caspian"));
+    app.setApplicationName(QStringLiteral("caspian-shell"));
     app.setApplicationVersion(QStringLiteral("2.0.0"));
 
     QCommandLineParser parser;
@@ -228,20 +228,20 @@ int main(int argc, char *argv[])
     const bool lowRam = memMb > 0 && memMb <= 2560;
 
     QQmlApplicationEngine engine;
-    // Register XSurfaceItem into nova.shell at runtime. It is NOT declared with
+    // Register XSurfaceItem into caspian.shell at runtime. It is NOT declared with
     // QML_ELEMENT because a QQuickItem subclass marked QML_ELEMENT was breaking
     // Qt6's AUTOMOC JSON-extraction step (shell syntax error). Runtime
     // registration into the same URI is robust and avoids that step; Main.qml
-    // (which does `import nova.shell`) resolves the type at instantiation.
+    // (which does `import caspian.shell`) resolves the type at instantiation.
     // Qt >= 6.5 no longer searches "qrc:/" for modules, but this project's
-    // QML module lives at :/nova/shell (old resource-prefix policy). Without
+    // QML module lives at :/caspian/shell (old resource-prefix policy). Without
     // this its qmldir is not found: Theme (a singleton) and Shell resolve to
-    // nothing and Main.qml fails with "NOVA.Shell is not a type".
+    // nothing and Main.qml fails with "CASPIAN.Shell is not a type".
     engine.addImportPath(QStringLiteral("qrc:/"));
     auto *liveTileService = new LiveTileService(&app);
     engine.rootContext()->setContextProperty(QStringLiteral("LiveTiles"),
                                              liveTileService);
-    // Smart memory manager / Nova app lifecycle. Exposed to QML as
+    // Smart memory manager / Caspian app lifecycle. Exposed to QML as
     // AppLifecycle; Main.qml wires it into the AppLauncher singleton
     // (AppLauncher.setLifecycle(AppLifecycle)) and calls AppLifecycle.init().
     auto *appLifecycle = new AppLifecycle(&app);
@@ -251,7 +251,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("AppLifecycle"),
                                              appLifecycle);
     // Compositor-managed Xwayland supervisor (Phase 5). Opt-in via
-    // NOVA_XWAYLAND=1; Main.qml starts it and publishes its display to
+    // CASPIAN_XWAYLAND=1; Main.qml starts it and publishes its display to
     // AppLauncher so X11 clients get DISPLAY=:N instead of failing.
     auto *xwayland = new XWaylandManager(&app);
     engine.rootContext()->setContextProperty(QStringLiteral("XWaylandManager"),
@@ -280,18 +280,18 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("demoSizeStr"), demoSize);
     // --socket <name>: needed when nested inside another compositor that
     // already owns wayland-0
-    // NOVA_NO_HW_INTEGRATION=1 turns off the compositor's GPU buffer sharing
+    // CASPIAN_NO_HW_INTEGRATION=1 turns off the compositor's GPU buffer sharing
     // (wl_drm/dmabuf); clients then fall back to shared memory.
     engine.rootContext()->setContextProperty(QStringLiteral("startupHwIntegration"),
-                                             qEnvironmentVariableIntValue("NOVA_NO_HW_INTEGRATION") != 1);
-    // NOVA_ANIM_SCALE=0 disables non-essential animations (turnstile, tile flip)
+                                             qEnvironmentVariableIntValue("CASPIAN_NO_HW_INTEGRATION") != 1);
+    // CASPIAN_ANIM_SCALE=0 disables non-essential animations (turnstile, tile flip)
     // on weak GPUs that stutter. Theme.animationScale reads this.
     {
         bool ok = false;
-        const qreal animScale = qEnvironmentVariable("NOVA_ANIM_SCALE").toDouble(&ok);
+        const qreal animScale = qEnvironmentVariable("CASPIAN_ANIM_SCALE").toDouble(&ok);
         // On a 2 GB device full-length motion competes with the compositor for
         // frames; 0.75 keeps every transition recognisable but shorter. An
-        // explicit NOVA_ANIM_SCALE always wins (0 = instant, 1 = full).
+        // explicit CASPIAN_ANIM_SCALE always wins (0 = instant, 1 = full).
         const qreal def = lowRam ? 0.75 : 1.0;
         engine.rootContext()->setContextProperty(QStringLiteral("startupAnimScale"),
                                                  ok ? QVariant(animScale) : QVariant(def));

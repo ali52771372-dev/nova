@@ -9,7 +9,7 @@
 #include <QStandardPaths>
 #include <QTextStream>
 
-namespace nova {
+namespace caspian {
 
 namespace {
 
@@ -59,42 +59,42 @@ QList<AppRegistrar::Entry> AppRegistrar::catalog()
 {
     // Brand colours in Shell.qml's appTileColor() must include every id here.
     return {
-        { QStringLiteral("nova-calculator"), QStringLiteral("Calculator"), QStringLiteral("calc"),
-          QStringLiteral("nova-apps"), QStringLiteral("nova-calculator"),
-          QStringLiteral("Utility;Calculator;"), QStringLiteral("NOVA calculator") },
-        { QStringLiteral("nova-notes"), QStringLiteral("Notes"), QStringLiteral("notes"),
-          QStringLiteral("nova-apps"), QStringLiteral("nova-notes"),
-          QStringLiteral("Utility;TextEditor;"), QStringLiteral("NOVA notes") },
-        { QStringLiteral("nova-files"), QStringLiteral("Files"), QStringLiteral("files"),
-          QStringLiteral("nova-apps"), QStringLiteral("nova-files"),
-          QStringLiteral("Utility;FileManager;"), QStringLiteral("NOVA file manager") },
-        { QStringLiteral("nova-clock"), QStringLiteral("Clock"), QStringLiteral("clock"),
-          QStringLiteral("nova-apps"), QStringLiteral("nova-clock"),
-          QStringLiteral("Utility;Clock;"), QStringLiteral("NOVA alarm clock, timer and stopwatch") },
-        { QStringLiteral("nova-messages"), QStringLiteral("Messages"), QStringLiteral("sms"),
-          QStringLiteral("nova-apps"), QStringLiteral("nova-messages"),
-          QStringLiteral("Network;Chat;"), QStringLiteral("NOVA SMS messages") },
-        { QStringLiteral("nova-contacts"), QStringLiteral("Contacts"), QStringLiteral("contacts"),
-          QStringLiteral("nova-apps"), QStringLiteral("nova-contacts"),
-          QStringLiteral("Office;ContactManagement;"), QStringLiteral("NOVA contacts") },
-        { QStringLiteral("nova-gallery"), QStringLiteral("Gallery"), QStringLiteral("gallery"),
-          QStringLiteral("nova-apps"), QStringLiteral("nova-gallery"),
-          QStringLiteral("Graphics;Viewer;"), QStringLiteral("NOVA photo gallery") },
-        { QStringLiteral("nova-music"), QStringLiteral("Music"), QStringLiteral("music"),
-          QStringLiteral("nova-apps"), QStringLiteral("nova-music"),
-          QStringLiteral("Audio;Player;"), QStringLiteral("NOVA music player") },
-        { QStringLiteral("nova-video"), QStringLiteral("Video"), QStringLiteral("video"),
-          QStringLiteral("nova-apps"), QStringLiteral("nova-video"),
-          QStringLiteral("AudioVideo;Player;"), QStringLiteral("NOVA video player") },
-        { QStringLiteral("nova-calendar"), QStringLiteral("Calendar"), QStringLiteral("calendar"),
-          QStringLiteral("nova-apps"), QStringLiteral("nova-calendar"),
-          QStringLiteral("Office;Calendar;"), QStringLiteral("NOVA calendar and agenda") },
-        { QStringLiteral("nova-monitor"), QStringLiteral("System Monitor"), QStringLiteral("monitor"),
-          QStringLiteral("nova-apps"), QStringLiteral("nova-monitor"),
-          QStringLiteral("System;Monitor;"), QStringLiteral("NOVA system monitor") },
-        { QStringLiteral("nova-terminal"), QStringLiteral("Terminal"), QString(),
-          QStringLiteral("nova-terminal"), QStringLiteral("nova-terminal"),
-          QStringLiteral("System;TerminalEmulator;"), QStringLiteral("NOVA Linux terminal") },
+        { QStringLiteral("caspian-calculator"), QStringLiteral("Calculator"), QStringLiteral("calc"),
+          QStringLiteral("caspian-apps"), QStringLiteral("caspian-calculator"),
+          QStringLiteral("Utility;Calculator;"), QStringLiteral("CASPIAN calculator") },
+        { QStringLiteral("caspian-notes"), QStringLiteral("Notes"), QStringLiteral("notes"),
+          QStringLiteral("caspian-apps"), QStringLiteral("caspian-notes"),
+          QStringLiteral("Utility;TextEditor;"), QStringLiteral("CASPIAN notes") },
+        { QStringLiteral("caspian-files"), QStringLiteral("Files"), QStringLiteral("files"),
+          QStringLiteral("caspian-apps"), QStringLiteral("caspian-files"),
+          QStringLiteral("Utility;FileManager;"), QStringLiteral("CASPIAN file manager") },
+        { QStringLiteral("caspian-clock"), QStringLiteral("Clock"), QStringLiteral("clock"),
+          QStringLiteral("caspian-apps"), QStringLiteral("caspian-clock"),
+          QStringLiteral("Utility;Clock;"), QStringLiteral("CASPIAN alarm clock, timer and stopwatch") },
+        { QStringLiteral("caspian-messages"), QStringLiteral("Messages"), QStringLiteral("sms"),
+          QStringLiteral("caspian-apps"), QStringLiteral("caspian-messages"),
+          QStringLiteral("Network;Chat;"), QStringLiteral("CASPIAN SMS messages") },
+        { QStringLiteral("caspian-contacts"), QStringLiteral("Contacts"), QStringLiteral("contacts"),
+          QStringLiteral("caspian-apps"), QStringLiteral("caspian-contacts"),
+          QStringLiteral("Office;ContactManagement;"), QStringLiteral("CASPIAN contacts") },
+        { QStringLiteral("caspian-gallery"), QStringLiteral("Gallery"), QStringLiteral("gallery"),
+          QStringLiteral("caspian-apps"), QStringLiteral("caspian-gallery"),
+          QStringLiteral("Graphics;Viewer;"), QStringLiteral("CASPIAN photo gallery") },
+        { QStringLiteral("caspian-music"), QStringLiteral("Music"), QStringLiteral("music"),
+          QStringLiteral("caspian-apps"), QStringLiteral("caspian-music"),
+          QStringLiteral("Audio;Player;"), QStringLiteral("CASPIAN music player") },
+        { QStringLiteral("caspian-video"), QStringLiteral("Video"), QStringLiteral("video"),
+          QStringLiteral("caspian-apps"), QStringLiteral("caspian-video"),
+          QStringLiteral("AudioVideo;Player;"), QStringLiteral("CASPIAN video player") },
+        { QStringLiteral("caspian-calendar"), QStringLiteral("Calendar"), QStringLiteral("calendar"),
+          QStringLiteral("caspian-apps"), QStringLiteral("caspian-calendar"),
+          QStringLiteral("Office;Calendar;"), QStringLiteral("CASPIAN calendar and agenda") },
+        { QStringLiteral("caspian-monitor"), QStringLiteral("System Monitor"), QStringLiteral("monitor"),
+          QStringLiteral("caspian-apps"), QStringLiteral("caspian-monitor"),
+          QStringLiteral("System;Monitor;"), QStringLiteral("CASPIAN system monitor") },
+        { QStringLiteral("caspian-terminal"), QStringLiteral("Terminal"), QString(),
+          QStringLiteral("caspian-terminal"), QStringLiteral("caspian-terminal"),
+          QStringLiteral("System;TerminalEmulator;"), QStringLiteral("CASPIAN Linux terminal") },
     };
 }
 
@@ -118,7 +118,7 @@ QString AppRegistrar::desktopText(const Entry &entry, const QString &binDir)
                           "Categories=%5\n"
                           "Terminal=false\n"
                           "StartupWMClass=%6\n"
-                          "X-Nova-SingleEntry=true\n")
+                          "X-Caspian-SingleEntry=true\n")
         .arg(entry.name, entry.comment, exec, entry.icon, entry.categories, entry.id);
 }
 
@@ -130,20 +130,20 @@ QString AppRegistrar::applicationsDir()
     return dir + QStringLiteral("/applications");
 }
 
-bool AppRegistrar::ownedByNova(const QString &path)
+bool AppRegistrar::ownedByCaspian(const QString &path)
 {
     const QString exec = rawValue(path, QStringLiteral("Exec"));
     const QString wmClass = rawValue(path, QStringLiteral("StartupWMClass"));
     const QString id = QFileInfo(path).completeBaseName();
 
-    if (exec.contains(QLatin1String("nova-apps"))
-            || exec.contains(QLatin1String("nova-terminal"))
-            || exec.contains(QLatin1String("nova-shell")))
+    if (exec.contains(QLatin1String("caspian-apps"))
+            || exec.contains(QLatin1String("caspian-terminal"))
+            || exec.contains(QLatin1String("caspian-shell")))
         return true;
-    if (wmClass.startsWith(QLatin1String("nova-"), Qt::CaseInsensitive))
+    if (wmClass.startsWith(QLatin1String("caspian-"), Qt::CaseInsensitive))
         return true;
-    if (id.startsWith(QLatin1String("nova-"), Qt::CaseInsensitive)
-            && rawValue(path, QStringLiteral("X-Nova-SingleEntry")) == QLatin1String("true"))
+    if (id.startsWith(QLatin1String("caspian-"), Qt::CaseInsensitive)
+            && rawValue(path, QStringLiteral("X-Caspian-SingleEntry")) == QLatin1String("true"))
         return true;
     return false;
 }
@@ -172,8 +172,8 @@ QStringList AppRegistrar::sync(const QString &binDir, const QString &dirArg)
             out.write(text.toUtf8());
     }
 
-    // 2. Delete NOVA-owned leftovers that are not canonical launchers: old
-    //    names (nova-calc.desktop), per-theme variants (nova-calculator-light),
+    // 2. Delete CASPIAN-owned leftovers that are not canonical launchers: old
+    //    names (caspian-calc.desktop), per-theme variants (caspian-calculator-light),
     //    and duplicates that only differ by suffix.
     const QFileInfoList files = QDir(dir).entryInfoList(
         { QStringLiteral("*.desktop") }, QDir::Files | QDir::Hidden);
@@ -181,7 +181,7 @@ QStringList AppRegistrar::sync(const QString &binDir, const QString &dirArg)
         const QString fileName = fi.fileName();
         if (canonical.contains(fileName))
             continue;
-        if (!ownedByNova(fi.absoluteFilePath()))
+        if (!ownedByCaspian(fi.absoluteFilePath()))
             continue;
         if (QFile::remove(fi.absoluteFilePath()))
             removed << fileName;
@@ -200,7 +200,7 @@ QStringList AppRegistrar::identityKeys(const QString &startupWMClass, const QStr
     const QString program = execProgram(exec);
     if (!program.isEmpty()) {
         QStringList words{ program.toLower() };
-        // Arguments that select the app (e.g. "nova-apps calc"); flags and file
+        // Arguments that select the app (e.g. "caspian-apps calc"); flags and file
         // placeholders are ignored so "--light" can never split an identity.
         const QStringList tokens = exec.split(QRegularExpression(QStringLiteral("\\s+")),
                                               Qt::SkipEmptyParts);
@@ -217,4 +217,4 @@ QStringList AppRegistrar::identityKeys(const QString &startupWMClass, const QStr
     return keys;
 }
 
-} // namespace nova
+} // namespace caspian

@@ -1,6 +1,6 @@
-// Calendar.qml - nova-apps calendar: month grid, day agenda, events on disk.
+// Calendar.qml - caspian-apps calendar: month grid, day agenda, events on disk.
 //
-// Events live in ~/.local/share/nova/calendar.json through Helper.loadEvents /
+// Events live in ~/.local/share/caspian/calendar.json through Helper.loadEvents /
 // saveEvents, so they survive restarts and are shared with any future shell
 // integration. No network account: this is the local agenda a phone needs
 // before it can sync anything.

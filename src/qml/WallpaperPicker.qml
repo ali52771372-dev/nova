@@ -4,7 +4,7 @@
 // folders). Thumbnails are decoded at a small sourceSize so a few hundred
 // files do not eat the RAM of a small device.
 import QtQuick
-import nova.shell
+import caspian.shell
 
 Rectangle {
     id: picker

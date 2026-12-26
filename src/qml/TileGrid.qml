@@ -6,7 +6,7 @@
 // the drop position and reorder, which repacks everything deterministically.
 import QtQuick
 import QtQuick.Controls
-import nova.shell
+import caspian.shell
 
 Flickable {
     id: gridRoot
@@ -81,7 +81,7 @@ Flickable {
             width: model.widthUnits * gridRoot.unit - gap * 2
             height: model.heightUnits * gridRoot.unit - gap * 2
 
-            accentColor: model.accent     // each pinned app keeps its own Nova tile colour
+            accentColor: model.accent     // each pinned app keeps its own Caspian tile colour
             appId: model.appId
             entranceSerial: gridRoot.entranceSerial
             // A staggered entrance is pretty but it keeps every tile alive for

@@ -1,7 +1,7 @@
 // CallOverlay.qml - full-screen incoming / outgoing / active call screen.
 // Sits above the lock screen so a call can be answered while locked.
 import QtQuick
-import nova.shell
+import caspian.shell
 
 Rectangle {
     id: ov

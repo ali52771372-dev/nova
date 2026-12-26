@@ -1,8 +1,8 @@
 #!/bin/sh
-# Build a bootable NOVA image for Raspberry Pi 3:   sh pi3/build-pi3.sh
+# Build a bootable CASPIAN image for Raspberry Pi 3:   sh pi3/build-pi3.sh
 # Needs Docker (Linux / macOS / Windows-WSL), or run as root on 64-bit Alpine.
-# Optional env: NOVA_PASSWORD  NOVA_WIFI_SSID  NOVA_WIFI_PSK  NOVA_SSH=1
-#               NOVA_MIRROR=https://your-mirror/alpine   NOVA_IMAGE=alpine:3.25
+# Optional env: CASPIAN_PASSWORD  CASPIAN_WIFI_SSID  CASPIAN_WIFI_PSK  CASPIAN_SSH=1
+#               CASPIAN_MIRROR=https://your-mirror/alpine   CASPIAN_IMAGE=alpine:3.25
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(dirname "$here")
@@ -18,5 +18,5 @@ case "$(uname -m)" in
      $DOCKER run --privileged --rm tonistiigi/binfmt --install arm64 ;;
 esac
 exec $DOCKER run --rm --platform linux/arm64 \
-    -e NOVA_PASSWORD -e NOVA_WIFI_SSID -e NOVA_WIFI_PSK -e NOVA_SSH -e NOVA_MIRROR \
-    -v "$root:/src" "${NOVA_IMAGE:-alpine:3.25}" sh /src/pi3/inside.sh
+    -e CASPIAN_PASSWORD -e CASPIAN_WIFI_SSID -e CASPIAN_WIFI_PSK -e CASPIAN_SSH -e CASPIAN_MIRROR \
+    -v "$root:/src" "${CASPIAN_IMAGE:-alpine:3.25}" sh /src/pi3/inside.sh

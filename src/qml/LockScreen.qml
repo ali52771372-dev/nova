@@ -1,11 +1,11 @@
-// LockScreen.qml - Nova lock screen.
+// LockScreen.qml - Caspian lock screen.
 //
 // Huge light clock + date over the wallpaper (or an accent gradient).
 // Swipe up (or press any key) to unlock; a short tap makes the screen
-// "bounce" as a hint, exactly like Nova. There is no PIN: it is a visual
+// "bounce" as a hint, exactly like Caspian. There is no PIN: it is a visual
 // lock only.
 import QtQuick
-import nova.shell
+import caspian.shell
 
 Item {
     id: lock
@@ -133,7 +133,7 @@ Item {
                 opacity: 0.92
             }
             // unread notifications: a small ring with the count, tucked under
-            // the date the way Nova 8 shows pending items.
+            // the date the way Caspian 8 shows pending items.
             Item {
                 width: Math.round(Theme.touchTarget * 0.9)
                 height: width

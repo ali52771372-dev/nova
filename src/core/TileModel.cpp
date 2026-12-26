@@ -12,21 +12,21 @@
 namespace {
 QColor legacyDefaultTileColor(const QString &appId, const QColor &stored)
 {
-    // Migrate the old one-colour Start layout to the per-app NOVA palette.
+    // Migrate the old one-colour Start layout to the per-app CASPIAN palette.
     // Any colour explicitly chosen by the user is preserved.
     // The current shell has no per-tile colour editor yet, so built-in app
     // identities always use their defined brand colour on load.
     static const QHash<QString, QColor> palette = {
-        { QStringLiteral("nova-calculator.desktop"), QColor("#F5A623") },
-        { QStringLiteral("nova-clock.desktop"), QColor("#0078D7") },
-        { QStringLiteral("nova-contacts.desktop"), QColor("#00A6A6") },
-        { QStringLiteral("nova-files.desktop"), QColor("#D6A500") },
-        { QStringLiteral("nova-gallery.desktop"), QColor("#8755B5") },
-        { QStringLiteral("nova-messages.desktop"), QColor("#107C10") },
-        { QStringLiteral("nova-monitor.desktop"), QColor("#52677D") },
-        { QStringLiteral("nova-notes.desktop"), QColor("#498A45") },
-        { QStringLiteral("nova:phone"), QColor("#0078D7") },
-        { QStringLiteral("nova:settings"), QColor("#52677D") }
+        { QStringLiteral("caspian-calculator.desktop"), QColor("#F5A623") },
+        { QStringLiteral("caspian-clock.desktop"), QColor("#0078D7") },
+        { QStringLiteral("caspian-contacts.desktop"), QColor("#00A6A6") },
+        { QStringLiteral("caspian-files.desktop"), QColor("#D6A500") },
+        { QStringLiteral("caspian-gallery.desktop"), QColor("#8755B5") },
+        { QStringLiteral("caspian-messages.desktop"), QColor("#107C10") },
+        { QStringLiteral("caspian-monitor.desktop"), QColor("#52677D") },
+        { QStringLiteral("caspian-notes.desktop"), QColor("#498A45") },
+        { QStringLiteral("caspian:phone"), QColor("#0078D7") },
+        { QStringLiteral("caspian:settings"), QColor("#52677D") }
     };
     return palette.value(appId, stored.isValid() ? stored : QColor("#007ac1"));
 }
@@ -99,7 +99,7 @@ void TileModel::setUnitSize(int px)
 }
 
 // First-fit packing: scan tiles in list order, place each one at the first
-// free position that fits it (row-major). This mirrors how NOVA packs
+// free position that fits it (row-major). This mirrors how CASPIAN packs
 // tiles into columns and is deterministic, so the layout survives
 // restarts and reflows predictably when the grid gets narrower/wider.
 void TileModel::touch(bool persist)

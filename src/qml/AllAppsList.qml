@@ -1,4 +1,4 @@
-// AllAppsList.qml - alphabetical app list, Nova style.
+// AllAppsList.qml - alphabetical app list, Caspian style.
 //
 // * section letters in an accent-outlined box; tap one -> JumpList grid
 // * app rows: accent square with the white glyph + name
@@ -9,7 +9,7 @@
 // {"type":"header"} rows), so delegates read modelData.<key>.
 import QtQuick
 import QtQuick.Controls
-import nova.shell
+import caspian.shell
 
 Item {
     id: appsRoot

@@ -116,12 +116,12 @@ QString IconProvider::findIconFile(const QString &name)
     if (QDir::isAbsolutePath(name))
         return iconFileLoads(name) ? name : QString();
 
-    // NOVA's own app icons travel inside the shell binary. Without this the
+    // CASPIAN's own app icons travel inside the shell binary. Without this the
     // tiles and the app list fall back to a letter on any device that has not
     // run `cmake --install` yet (or installed an older icon set).
-    if (name.startsWith(QLatin1String("nova-"))) {
+    if (name.startsWith(QLatin1String("caspian-"))) {
         for (const char *ext : { ".png", ".svg" }) {
-            const QString bundled = QStringLiteral(":/nova-icons/") + name
+            const QString bundled = QStringLiteral(":/caspian-icons/") + name
                                     + QLatin1String(ext);
             if (QFile::exists(bundled))
                 return bundled;
@@ -237,7 +237,7 @@ QImage IconProvider::toSilhouette(const QImage &src)
 
     // White glyph, alpha kept. Details much darker than the body (the keys
     // of a calculator, the lens of a camera) become transparent cut-outs, so
-    // the silhouette keeps its inner structure like a Nova icon.
+    // the silhouette keeps its inner structure like a Caspian icon.
     for (int y = 0; y < out.height(); ++y) {
         QRgb *line = reinterpret_cast<QRgb *>(out.scanLine(y));
         for (int x = 0; x < out.width(); ++x) {

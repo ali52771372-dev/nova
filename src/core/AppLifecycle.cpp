@@ -7,7 +7,7 @@
 #include <QVariantMap>
 #include <QDebug>
 
-using namespace nova::lifecycle;
+using namespace caspian::lifecycle;
 
 namespace {
 // Total RAM in MB (0 when /proc/meminfo is unreadable).

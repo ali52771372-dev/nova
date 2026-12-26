@@ -1,6 +1,6 @@
 #include "NotificationServer.h"
 
-#ifdef NOVA_HAVE_DBUS
+#ifdef CASPIAN_HAVE_DBUS
 #include <QDBusAbstractAdaptor>
 #include <QDBusConnection>
 #include <QDBusMetaType>
@@ -20,7 +20,7 @@ public slots:
     void GetServerInformation(QString &name, QString &vendor,
                               QString &version, QString &specVersion) const
     {
-        name = "NOVA Shell"; vendor = "nova";
+        name = "CASPIAN Shell"; vendor = "caspian";
         version = "0.8.0"; specVersion = "1.2";
     }
 
@@ -52,7 +52,7 @@ private:
 
 NotificationServer::NotificationServer(QObject *parent) : QObject(parent)
 {
-#ifdef NOVA_HAVE_DBUS
+#ifdef CASPIAN_HAVE_DBUS
     auto *adaptor = new FreedesktopNotificationsAdaptor(this);
     Q_UNUSED(adaptor);
     auto bus = QDBusConnection::sessionBus();
@@ -62,7 +62,7 @@ NotificationServer::NotificationServer(QObject *parent) : QObject(parent)
 #endif
 }
 
-#ifdef NOVA_HAVE_DBUS
+#ifdef CASPIAN_HAVE_DBUS
 #include "NotificationServer.moc"
 #endif
 

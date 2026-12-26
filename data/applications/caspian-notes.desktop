@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Notes
+Comment=CASPIAN notes
+Exec=caspian-apps notes
+Icon=caspian-notes
+Categories=Utility;TextEditor;
+Terminal=false
+StartupWMClass=caspian-notes
+X-Caspian-SingleEntry=true

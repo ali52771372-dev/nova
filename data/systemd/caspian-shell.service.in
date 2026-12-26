@@ -1,6 +1,6 @@
 [Unit]
-Description=NOVA Shell - Nova style Wayland session
-Documentation=file:///usr/share/doc/nova-shell/README.md
+Description=CASPIAN Shell - Caspian style Wayland session
+Documentation=file:///usr/share/doc/caspian-shell/README.md
 PartOf=graphical-session.target
 After=graphical-session-pre.target
 
@@ -9,7 +9,7 @@ Type=simple
 # The session script exports WAYLAND_DISPLAY/XDG_CURRENT_DESKTOP for
 # systemd and dbus after the compositor socket exists, then waits for the
 # shell process. Killing the unit kills the whole graphical session.
-ExecStart=@LIBEXECDIR@/nova-shell-session.sh
+ExecStart=@LIBEXECDIR@/caspian-shell-session.sh
 Restart=on-failure
 RestartSec=2
 

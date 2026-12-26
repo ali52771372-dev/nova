@@ -1,8 +1,8 @@
-// Toast.qml - Nova notification banner.
+// Toast.qml - Caspian notification banner.
 // Slides in from the top edge over the status bar, stays ~4 s. Tap opens the
 // action center, swipe up (or wait) dismisses it.
 import QtQuick
-import nova.shell
+import caspian.shell
 
 Rectangle {
     id: toast

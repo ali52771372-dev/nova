@@ -1,7 +1,7 @@
-// SettingsPage.qml - Nova style categorized settings hub & subpages
+// SettingsPage.qml - Caspian style categorized settings hub & subpages
 import QtQuick
 import QtQuick.Controls
-import nova.shell
+import caspian.shell
 
 Rectangle {
     id: page
@@ -94,7 +94,7 @@ Rectangle {
     MouseArea { anchors.fill: parent }
 
     // ------------------------------------------------------------------
-    // Reusable Nova Flat UI components
+    // Reusable Caspian Flat UI components
     // ------------------------------------------------------------------
     component Segmented: Row {
         id: seg
@@ -427,7 +427,7 @@ Rectangle {
     }
 
     // ------------------------------------------------------------------
-    // VIEW 1: Main Nova Settings Hub
+    // VIEW 1: Main Caspian Settings Hub
     // ------------------------------------------------------------------
     Flickable {
         id: hubView
@@ -459,7 +459,7 @@ Rectangle {
                 font.pixelSize: Math.round(Theme.fontLarge * 1.45)
             }
 
-            // Nova style "Find a setting" search box
+            // Caspian style "Find a setting" search box
             Rectangle {
                 width: parent.width
                 height: Math.round(Theme.touchTarget * 0.95)
@@ -536,7 +536,7 @@ Rectangle {
         Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
-        // Sticky Nova Subpage Header
+        // Sticky Caspian Subpage Header
         Column {
             id: subHeader
             x: Theme.largeSpacing
@@ -778,7 +778,7 @@ Rectangle {
                             width: parent.width - Theme.largeSpacing * 2
                             spacing: 4
                             Text {
-                                text: qsTr("Nova Shell")
+                                text: qsTr("Caspian Shell")
                                 color: Theme.text
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontMedium
@@ -788,7 +788,7 @@ Rectangle {
                                 // (falls back to the build string while loading).
                                 text: page.osName.length
                                       ? page.osName + (page.osVersion.length ? " " + page.osVersion : "")
-                                      : qsTr("Nova 2.0 • Qt 6 / QML Wayland shell")
+                                      : qsTr("Caspian 2.0 • Qt 6 / QML Wayland shell")
                                 color: Theme.textMuted
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSmall

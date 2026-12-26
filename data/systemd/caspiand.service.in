@@ -1,12 +1,12 @@
 [Unit]
-Description=NOVA shared system state daemon (org.nova.State)
+Description=CASPIAN shared system state daemon (org.caspian.State)
 PartOf=graphical-session.target
 After=graphical-session-pre.target
 
 [Service]
 Type=dbus
-BusName=org.nova.State
-ExecStart=@LIBEXECDIR@/novad
+BusName=org.caspian.State
+ExecStart=@LIBEXECDIR@/caspiand
 # Tight cap: this daemon only reads /proc and answers D-Bus queries.
 MemoryMax=32M
 OOMScoreAdjust=-500

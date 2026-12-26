@@ -22,7 +22,7 @@ QtObject {
     function setVolume(v) { return true }
     function setBrightness(v) { return true }
     function screenPower(on) {}
-    function screenshotPath() { return "/tmp/nova-preview-shot.png" }
+    function screenshotPath() { return "/tmp/caspian-preview-shot.png" }
     function openNetworkSettings() { return false }
     function openBluetoothSettings() { return false }
     function openSoundSettings() { return false }

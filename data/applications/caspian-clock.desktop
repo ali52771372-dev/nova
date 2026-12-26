@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Clock
+Comment=CASPIAN alarm clock, timer and stopwatch
+Exec=caspian-apps clock
+Icon=caspian-clock
+Categories=Utility;Clock;
+Terminal=false
+StartupWMClass=caspian-clock
+X-Caspian-SingleEntry=true

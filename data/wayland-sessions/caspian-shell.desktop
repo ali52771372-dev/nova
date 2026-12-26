@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=CASPIAN Shell
+Comment=Caspian style Qt6/Wayland shell
+Exec=caspian-start
+TryExec=caspian-start
+Icon=phone
+DesktopNames=caspian-shell
+Keywords=shell;wayland;mobile;

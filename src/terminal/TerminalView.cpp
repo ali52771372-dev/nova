@@ -143,7 +143,7 @@ bool TerminalView::startPty()
     }
 
     if (shell.isEmpty()) {
-        qWarning() << "nova-terminal: No usable shell found.";
+        qWarning() << "caspian-terminal: No usable shell found.";
         return false;
     }
 
@@ -158,7 +158,7 @@ bool TerminalView::startPty()
 
     const pid_t child = forkpty(&m_masterFd, nullptr, nullptr, &ws);
     if (child < 0) {
-        qWarning() << "nova-terminal: forkpty failed:" << strerror(errno);
+        qWarning() << "caspian-terminal: forkpty failed:" << strerror(errno);
         m_masterFd = -1;
         return false;
     }
@@ -166,7 +166,7 @@ bool TerminalView::startPty()
     if (child == 0) {
         setenv("TERM", "xterm-256color", 1);
         setenv("COLORTERM", "truecolor", 1);
-        setenv("TERM_PROGRAM", "nova-terminal", 1);
+        setenv("TERM_PROGRAM", "caspian-terminal", 1);
         // argv[0] beginning with '-' starts the shell as a login shell.
         execl(shell.constData(), loginArg0.constData(),
               static_cast<char *>(nullptr));

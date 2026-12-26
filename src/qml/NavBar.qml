@@ -1,8 +1,8 @@
-// NavBar.qml - Nova navigation bar: back, start, search.
+// NavBar.qml - Caspian navigation bar: back, start, search.
 // Thin glyphs on the background colour, drawn in code. The Start icon can be
 // replaced by the user (see START BUTTON ICON below).
 import QtQuick
-import nova.shell
+import caspian.shell
 
 Item {
     id: navBar
@@ -72,7 +72,7 @@ Item {
         //
         // Option 1 (no rebuild): drop your own image into the shell config
         // folder - the folder that holds settings.json, normally
-        //     ~/.config/nova-shell/
+        //     ~/.config/caspian-shell/
         // and name it exactly   start-icon.svg   or   start-icon.png
         // (SVG wins if both exist). Use a square image with a transparent
         // background, at least 128 x 128 px for PNG. Restart the shell.

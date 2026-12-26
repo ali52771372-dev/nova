@@ -101,7 +101,7 @@ void AppLauncher::rescan()
             if (seenIds.contains(id))
                 continue;
             const QString name = entry.name();
-            const QStringList keys = nova::AppRegistrar::identityKeys(
+            const QStringList keys = caspian::AppRegistrar::identityKeys(
                 entry.startupWMClass(), entry.exec(), name);
             bool duplicate = false;
             for (const QString &k : keys)
@@ -130,11 +130,11 @@ void AppLauncher::publishSessionEnv()
     const QString runtime = qEnvironmentVariable("XDG_RUNTIME_DIR");
     if (runtime.isEmpty())
         return;
-    QSaveFile f(runtime + QStringLiteral("/nova.env"));
+    QSaveFile f(runtime + QStringLiteral("/caspian.env"));
     if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
         return;
     QString body = QStringLiteral("WAYLAND_DISPLAY=%1\n"
-                                  "XDG_CURRENT_DESKTOP=nova-shell\n")
+                                  "XDG_CURRENT_DESKTOP=caspian-shell\n")
                        .arg(m_socketName);
     // Phase 5: once XWayland is up, publish DISPLAY so the systemd session
     // wrapper and D-Bus-activated X11 clients find it.
@@ -168,7 +168,7 @@ namespace {
 QString safeAppsPath()
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-           + QStringLiteral("/nova/safe-apps.txt");
+           + QStringLiteral("/caspian/safe-apps.txt");
 }
 
 // In-memory cache of safe-apps.txt, invalidated when the file's mtime changes.
@@ -280,7 +280,7 @@ bool AppLauncher::hasIcon(const QString &name) const
 #include <csignal>
 #include <unistd.h>
 
-using namespace nova::lifecycle;
+using namespace caspian::lifecycle;
 
 // MemTotal never changes at runtime -> cache it once.
 qint64 AppLauncher::totalMemoryKb() const
@@ -336,13 +336,13 @@ void AppLauncher::killProcess(qint64 pid)
 // Cached comma-separated env lists, split once instead of per call.
 static const QStringList &nofreezeList()
 {
-    static QStringList list = qEnvironmentVariable("NOVA_NOFREEZE")
+    static QStringList list = qEnvironmentVariable("CASPIAN_NOFREEZE")
         .split(QLatin1Char(','), Qt::SkipEmptyParts);
     return list;
 }
 static const QStringList &nokillList()
 {
-    static QStringList list = qEnvironmentVariable("NOVA_NOKILL")
+    static QStringList list = qEnvironmentVariable("CASPIAN_NOKILL")
         .split(QLatin1Char(','), Qt::SkipEmptyParts);
     return list;
 }
@@ -380,7 +380,7 @@ void writeLaunchLog(const QString &message)
     QString state = qEnvironmentVariable("XDG_STATE_HOME");
     if (state.isEmpty())
         state = QDir::homePath() + QStringLiteral("/.local/state");
-    const QString dirPath = state + QStringLiteral("/nova-shell");
+    const QString dirPath = state + QStringLiteral("/caspian-shell");
     if (!QDir().mkpath(dirPath))
         return;
     QFile file(dirPath + QStringLiteral("/launcher.log"));
@@ -471,14 +471,14 @@ bool AppLauncher::launchRow(int row, bool forceSafe)
     command[0] = executable;
 
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-    env.insert(QStringLiteral("XDG_CURRENT_DESKTOP"), QStringLiteral("nova-shell"));
+    env.insert(QStringLiteral("XDG_CURRENT_DESKTOP"), QStringLiteral("caspian-shell"));
     if (m_compositorActive) {
         // Prefer this compositor's Wayland socket. GTK can fall back to X11
         // only when an external XWayland DISPLAY is explicitly configured.
         env.insert(QStringLiteral("WAYLAND_DISPLAY"), m_socketName);
         env.insert(QStringLiteral("XDG_SESSION_TYPE"), QStringLiteral("wayland"));
-        env.insert(QStringLiteral("XDG_CURRENT_DESKTOP"), QStringLiteral("nova-shell"));
-        env.insert(QStringLiteral("XDG_SESSION_DESKTOP"), QStringLiteral("nova-shell"));
+        env.insert(QStringLiteral("XDG_CURRENT_DESKTOP"), QStringLiteral("caspian-shell"));
+        env.insert(QStringLiteral("XDG_SESSION_DESKTOP"), QStringLiteral("caspian-shell"));
         env.insert(QStringLiteral("GDK_BACKEND"), QStringLiteral("wayland,x11"));
         // Let Qt select its Wayland platform plugin from WAYLAND_DISPLAY.
         // An inherited QT_QPA_PLATFORM=xcb from the login desktop would
@@ -493,7 +493,7 @@ bool AppLauncher::launchRow(int row, bool forceSafe)
         env.insert(QStringLiteral("NO_AT_BRIDGE"), QStringLiteral("1"));
         env.insert(QStringLiteral("QT_WAYLAND_DISABLE_WINDOWDECORATION"), QStringLiteral("1"));
         env.insert(QStringLiteral("_JAVA_AWT_WM_NONREPARENTING"), QStringLiteral("1"));
-        if (forceSafe || qEnvironmentVariableIntValue("NOVA_SAFE_GRAPHICS") == 1) {
+        if (forceSafe || qEnvironmentVariableIntValue("CASPIAN_SAFE_GRAPHICS") == 1) {
             // No GPU buffer sharing: every toolkit draws into shared memory.
             env.insert(QStringLiteral("GSK_RENDERER"), QStringLiteral("cairo"));
             env.insert(QStringLiteral("LIBGL_ALWAYS_SOFTWARE"), QStringLiteral("1"));

@@ -1,4 +1,4 @@
-// TaskView.qml - Nova "running apps" switcher (long-press Back).
+// TaskView.qml - Caspian "running apps" switcher (long-press Back).
 //
 // Small, even cards in a grid: each shows the last picture of an open app,
 // its name underneath, and a small X to close it. Tap = switch to the app,
@@ -6,7 +6,7 @@
 //
 // Input: `tasks` = [{ id, title, appId, thumb (image url or ""), current }]
 import QtQuick
-import nova.shell
+import caspian.shell
 
 Rectangle {
     id: view

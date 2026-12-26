@@ -1,4 +1,4 @@
-/* nova-browser - WebKitGTK browser for NOVA.
+/* caspian-browser - WebKitGTK browser for CASPIAN.
  *
  * Tabs keep their web view only while they are near the front. A tab that is
  * not used for a while is "discarded": its page is replaced by a snapshot and
@@ -319,10 +319,10 @@ static void activate(GtkApplication *app, gpointer d)
     gtk_widget_set_vexpand(stack, TRUE);
     gtk_box_append(GTK_BOX(root), stack);
 
-    /* NOVA_START_URL / NOVA_TEST_TABS: used by the tests only */
-    const char *start = g_getenv("NOVA_START_URL");
+    /* CASPIAN_START_URL / CASPIAN_TEST_TABS: used by the tests only */
+    const char *start = g_getenv("CASPIAN_START_URL");
     new_tab(start);
-    const char *nt = g_getenv("NOVA_TEST_TABS");
+    const char *nt = g_getenv("CASPIAN_TEST_TABS");
     for (int k = 1; nt && k < atoi(nt); k++)
         new_tab(start);
     gtk_window_present(GTK_WINDOW(window));
@@ -331,12 +331,12 @@ static void activate(GtkApplication *app, gpointer d)
 
 int main(int argc, char **argv)
 {
-    GtkApplication *app = gtk_application_new("org.nova.browser", G_APPLICATION_DEFAULT_FLAGS);
+    GtkApplication *app = gtk_application_new("org.caspian.browser", G_APPLICATION_DEFAULT_FLAGS);
     g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
-    /* "nova-browser URL" (links, %u): GApplication would refuse the argument */
+    /* "caspian-browser URL" (links, %u): GApplication would refuse the argument */
     if (argc > 1 && argv[1][0] != '-') {
         char *uri = to_uri(argv[1]);
-        if (uri) g_setenv("NOVA_START_URL", uri, TRUE);
+        if (uri) g_setenv("CASPIAN_START_URL", uri, TRUE);
         g_free(uri);
         argc = 1;
     }

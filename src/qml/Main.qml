@@ -11,8 +11,8 @@
 // transiently. The Shell never paints an opaque layer over appArea while a
 // client is visible (compositorMode: true).
 import QtQuick
-import nova.shell as NOVA
-import nova.shell
+import caspian.shell as CASPIAN
+import caspian.shell
 import QtWayland.Compositor
 import QtWayland.Compositor.XdgShell
 
@@ -61,7 +61,7 @@ Window {
     }
     // Register the running surface's pid with the smart memory manager. Called
     // on toplevel creation and again if app_id arrives later. Honors the
-    // NOVA_NOFREEZE / NOVA_NOKILL exemption lists.
+    // CASPIAN_NOFREEZE / CASPIAN_NOKILL exemption lists.
     function registerSurface(it) {
         if (!it || it.pid <= 1)
             return
@@ -275,7 +275,7 @@ Window {
     }
 
     // ---------------------------------- app lifecycle
-    // Nova model: one app runs, the rest are suspended; when memory
+    // Caspian model: one app runs, the rest are suspended; when memory
     // gets low the least valuable suspended app is terminated. The heavy
     // lifting (RSS sampling, two-band hysteresis, batch-kill until the safe
     // band, never-kill, SIGCHLD reap, leak detection) lives in AppLifecycle;
@@ -283,7 +283,7 @@ Window {
     //  * background apps are frozen after freezeDelayMs (no CPU at all)
     //  * under Critical memory pressure AppLifecycle.manage() batch-kills the
     //    most disposable / least-recently-used apps until the safe band
-    // Apps in $NOVA_NOFREEZE are never frozen; in $NOVA_NOKILL never killed.
+    // Apps in $CASPIAN_NOFREEZE are never frozen; in $CASPIAN_NOKILL never killed.
     readonly property int freezeDelayMs: 4000
 
     function thaw(it) {
@@ -511,7 +511,7 @@ Window {
                 root.appCount = root.appItems.length
                 if (wasCurrent)
                     root.currentApp = null
-                // Nova: closing an app lands on Start; the other open
+                // Caspian: closing an app lands on Start; the other open
                 // apps stay available in the task switcher.
                 if (wasCurrent || root.appCount === 0)
                     shell.startVisible = true
@@ -719,7 +719,7 @@ Window {
     // ---------------------------------- shell UI
     // "Shell" clashes with QtWayland.Compositor's own wl_shell type;
     // qualify our module.
-    NOVA.Shell {
+    CASPIAN.Shell {
         id: shell
         anchors.fill: parent
         compositorMode: true
@@ -745,7 +745,7 @@ Window {
         }
         onLaunchRequested: (desktopId) => {
             // Already running? Resume it instead of starting a second copy
-            // (Nova behaviour). Needs the app's xdg app_id to match
+            // (Caspian behaviour). Needs the app's xdg app_id to match
             // its .desktop name, which is true for nearly every app.
             const running = root.findRunning(desktopId)
             if (running) {
@@ -799,7 +799,7 @@ Window {
         AppLauncher.setLifecycle(AppLifecycle)
         AppLifecycle.init()
         // Phase 5: start the compositor-managed Xwayland supervisor (opt-in via
-        // NOVA_XWAYLAND=1) and publish its display to AppLauncher so launched
+        // CASPIAN_XWAYLAND=1) and publish its display to AppLauncher so launched
         // X11 clients get DISPLAY=:N. No-op when disabled (DISPLAY stripped).
         XWaylandManager.setSocketName(comp.socketName)
         XWaylandManager.start()

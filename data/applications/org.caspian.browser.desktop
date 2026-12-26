@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
 Name=Browser
-Comment=NOVA web browser
-Exec=nova-browser %u
+Comment=CASPIAN web browser
+Exec=caspian-browser %u
 Icon=internet-web-browser
 Categories=Network;WebBrowser;
 Terminal=false
 MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;
-X-Nova-SingleEntry=true
+X-Caspian-SingleEntry=true

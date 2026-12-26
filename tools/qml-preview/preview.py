@@ -35,8 +35,8 @@ from PySide6.QtQuick import QQuickImageProvider, QQuickWindow
 from PySide6.QtTest import QTest
 
 # ------------------------------------------------------------------ module dir
-build = tempfile.mkdtemp(prefix="nova-preview-")
-mod = os.path.join(build, "nova", "shell")
+build = tempfile.mkdtemp(prefix="caspian-preview-")
+mod = os.path.join(build, "caspian", "shell")
 os.makedirs(mod)
 wpdir = os.path.join(build, "wallpapers")
 os.makedirs(wpdir)
@@ -75,7 +75,7 @@ stub_names = []
 for f in os.listdir(os.path.join(HERE, "stubs")):
     s = open(os.path.join(HERE, "stubs", f)).read()
     s = s.replace("@WALLPAPERS@", repr(wallpapers).replace("'", '"'))
-    s = s.replace("/tmp/nova-preview-settings.json", os.path.join(cfgdir, "settings.json"))
+    s = s.replace("/tmp/caspian-preview-settings.json", os.path.join(cfgdir, "settings.json"))
     open(os.path.join(mod, f), "w").write(s)
     stub_names.append(f[:-4])
 
@@ -91,13 +91,13 @@ os.symlink(os.path.join(SRC, "qml", "icons"), os.path.join(mod, "icons"))
 singletons = {"Theme", "ShellSettings", "AppLauncher", "Telephony", "IdleMonitor",
               "InputInjector", "NetworkService", "SystemControl"}
 with open(os.path.join(mod, "qmldir"), "w") as q:
-    q.write("module nova.shell\n")
+    q.write("module caspian.shell\n")
     for n in sorted(set(qml_files + stub_names + ["Theme"])):
         q.write(("singleton " if n in singletons else "") + f"{n} 1.0 {n}.qml\n")
 
 # ------------------------------------------------------------------ icons
 class Icons(QQuickImageProvider):
-    """Flat white pictograms, like the monochrome Nova glyphs."""
+    """Flat white pictograms, like the monochrome Caspian glyphs."""
     def __init__(self):
         super().__init__(QQuickImageProvider.Image)
 
@@ -190,7 +190,7 @@ class LiveTilesStub(QObject):
 
 # ------------------------------------------------------------------ run
 app = QGuiApplication(sys.argv)
-app.setApplicationName("nova-preview")
+app.setApplicationName("caspian-preview")
 
 # Same bundled faces as the real binary (: /fonts): without them the preview
 # falls back to DejaVu and every size looks wrong.
@@ -318,7 +318,7 @@ open(fake + "/wireless", "w").write(
  " face | tus | link level noise |  nwid\n"
  " wlan0: 0000   52.  -58.  -256        0\n")
 open(os.path.join(build, "TopBarTest.qml"), "w").write(
- 'import QtQuick\nimport nova.shell\nWindow { width: 480; height: 80; visible: true; color: "black"\n'
+ 'import QtQuick\nimport caspian.shell\nWindow { width: 480; height: 80; visible: true; color: "black"\n'
  ' TopBar { anchors.left: parent.left; anchors.right: parent.right;'
  ' powerSupplyDir: "%s"; wirelessFile: "%s/wireless" } }\n' % (fake, fake))
 engine.load(QUrl.fromLocalFile(os.path.join(build, "TopBarTest.qml")))

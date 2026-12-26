@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+Comment=CASPIAN file manager
+Exec=caspian-apps files
+Icon=caspian-files
+Categories=Utility;FileManager;
+Terminal=false
+StartupWMClass=caspian-files
+X-Caspian-SingleEntry=true

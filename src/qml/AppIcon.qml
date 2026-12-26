@@ -1,9 +1,9 @@
-// AppIcon.qml - an app's icon, Nova style: a flat white glyph.
+// AppIcon.qml - an app's icon, Caspian style: a flat white glyph.
 //
 // Loads image://appicon/<name>?mono (see IconProvider). If the icon cannot
 // be found, a thin white initial letter is shown instead.
 import QtQuick
-import nova.shell
+import caspian.shell
 
 Item {
     id: iconRoot
@@ -17,29 +17,29 @@ Item {
         anchors.fill: parent
         visible: status === Image.Ready
         // Resolution order:
-        //   1. nova-* icons have a white-glyph twin for tiles (-mono);
+        //   1. caspian-* icons have a white-glyph twin for tiles (-mono);
         //   2. the icon named by the launcher/tile;
-        //   3. the bundled NOVA icon for that short name ("phone", "settings",
+        //   3. the bundled CASPIAN icon for that short name ("phone", "settings",
         //      "wifi" are what older layouts saved - they keep working).
         // Other icons are silhouetted by IconProvider when mono is requested.
         function resolve(base, monoWanted) {
             if (base.length === 0)
                 return ""
-            const suffixed = monoWanted && base.indexOf("nova-") === 0 ? base + "-mono" : base
+            const suffixed = monoWanted && base.indexOf("caspian-") === 0 ? base + "-mono" : base
             if (AppLauncher.hasIcon(suffixed))
                 return suffixed
             if (AppLauncher.hasIcon(base))
                 return base
             // Older layouts (and older seeds) saved theme icon names for the
-            // three built-in screens; map them to the bundled NOVA glyphs.
+            // three built-in screens; map them to the bundled CASPIAN glyphs.
             const legacy = {
-                "preferences-system": "nova-settings",
-                "settings": "nova-settings",
-                "phone": "nova-phone",
-                "network-wireless": "nova-wifi",
-                "wifi": "nova-wifi"
+                "preferences-system": "caspian-settings",
+                "settings": "caspian-settings",
+                "phone": "caspian-phone",
+                "network-wireless": "caspian-wifi",
+                "wifi": "caspian-wifi"
             }
-            const alias = legacy[base] || ("nova-" + base)
+            const alias = legacy[base] || ("caspian-" + base)
             const aliasMono = monoWanted ? alias + "-mono" : alias
             if (AppLauncher.hasIcon(aliasMono))
                 return aliasMono

@@ -1,4 +1,4 @@
-// MediaPlayerCore.qml - the one place nova-apps touches QtMultimedia.
+// MediaPlayerCore.qml - the one place caspian-apps touches QtMultimedia.
 //
 // It is loaded through a Loader and only shipped in builds that found
 // QtMultimedia (see CMakeLists.txt / Helper.mediaAvailable()). On a device

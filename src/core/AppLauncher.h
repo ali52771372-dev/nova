@@ -68,7 +68,7 @@ public:
     // and its "Failed to get image" warning for missing icons)
     Q_INVOKABLE bool hasIcon(const QString &name) const;
 
-    // ---- app lifecycle (Nova style) --------------------------
+    // ---- app lifecycle (Caspian style) --------------------------
     // Background apps are frozen (SIGSTOP, no CPU) and, when memory runs
     // low, the least recently used one is killed. All of these act on the
     // process AND its children (browsers, cage + X11 app, ...).
@@ -79,13 +79,13 @@ public:
     Q_INVOKABLE qint64 totalMemoryKb() const;       // MemTotal, 0 if unknown
     Q_INVOKABLE void freezeProcess(qint64 pid, bool freeze);
     Q_INVOKABLE void killProcess(qint64 pid);
-    // apps in $NOVA_NOFREEZE are never frozen; apps in $NOVA_NOKILL are never
+    // apps in $CASPIAN_NOFREEZE are never frozen; apps in $CASPIAN_NOKILL are never
     // killed (separate concerns: a music player must not freeze, a VoIP call
     // must not be killed). Both are checked.
     Q_INVOKABLE bool freezeExempt(const QString &appId) const;
     Q_INVOKABLE bool killExempt(const QString &appId) const;
 
-    // Writes $XDG_RUNTIME_DIR/nova.env (WAYLAND_DISPLAY=..., DISPLAY=...) so the
+    // Writes $XDG_RUNTIME_DIR/caspian.env (WAYLAND_DISPLAY=..., DISPLAY=...) so the
     // systemd session wrapper can import it once the socket / XWayland exist.
     Q_INVOKABLE void publishSessionEnv();
 

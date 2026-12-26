@@ -1,10 +1,10 @@
-# Nova 2.0 — یک تم، ظاهر کامل، برنامه‌های تازه، حافظه‌ی بهتر
+# Caspian 2.0 — یک تم، ظاهر کامل، برنامه‌های تازه، حافظه‌ی بهتر
 
 نسخه‌ی ۲.۰ روی همان پوسته‌ی ۱.۰.۱ ساخته شده و همه‌ی موارد خواسته‌شده در آن انجام شده است.
 بیلد با `cmake --build` بدون خطا، تست‌ها ۶ از ۶ پاس، و اسکرین‌شات‌ها با
-`nova-shell --demo --screenshot` از همین ماشین (Qt 6.4.2) گرفته شده‌اند؛ در اجرا هیچ هشدار QML چاپ نمی‌شود.
+`caspian-shell --demo --screenshot` از همین ماشین (Qt 6.4.2) گرفته شده‌اند؛ در اجرا هیچ هشدار QML چاپ نمی‌شود.
 
-> **تفاوت نسخه‌ی شما با نسخه‌ی من:** زیپ `nova-1.0(1).zip` که فرستادید بایت‌به‌بایت همان
+> **تفاوت نسخه‌ی شما با نسخه‌ی من:** زیپ `caspian-1.0(1).zip` که فرستادید بایت‌به‌بایت همان
 > درخت ۱.۰.۱ است (۱۳۷ فایل، `diff -rq` هیچ تفاوتی نشان نداد). پس کار از همان نسخه شروع شد.
 
 ---
@@ -15,17 +15,17 @@
 
 1. پوسته هنگام هر اجرا خودش `.desktop` می‌نوشت (`src/main.cpp` → `registerSystemApps`)
    و در همان حال `cmake --install` هم یک دسته در `/usr/share/applications` می‌گذاشت.
-2. نسخه‌های قبلی نام‌های دیگری هم ساخته بودند (`nova-calc.desktop`، `nova-calculator-light.desktop`،
-   `Exec=nova-apps calc --light`). هیچ‌چیز آن‌ها را پاک نمی‌کرد، پس برای همیشه می‌ماندند.
-3. خود برنامه‌ها تم را **یک‌بار** و از مسیر اشتباه می‌خواندند: `nova-apps` هیچ‌وقت
-   `organizationName` نداشت، بنابراین `AppConfigLocation` به `~/.config/nova-calculator` می‌رفت،
-   نه `~/.config/nova/nova-shell`. نتیجه: هر برنامه همیشه با تم پیش‌فرض بالا می‌آمد و
+2. نسخه‌های قبلی نام‌های دیگری هم ساخته بودند (`caspian-calc.desktop`، `caspian-calculator-light.desktop`،
+   `Exec=caspian-apps calc --light`). هیچ‌چیز آن‌ها را پاک نمی‌کرد، پس برای همیشه می‌ماندند.
+3. خود برنامه‌ها تم را **یک‌بار** و از مسیر اشتباه می‌خواندند: `caspian-apps` هیچ‌وقت
+   `organizationName` نداشت، بنابراین `AppConfigLocation` به `~/.config/caspian-calculator` می‌رفت،
+   نه `~/.config/caspian/caspian-shell`. نتیجه: هر برنامه همیشه با تم پیش‌فرض بالا می‌آمد و
    تغییر تم در Settings به پنجره‌ی باز نمی‌رسید — یعنی عملاً «یکی دارک، یکی لایت».
 
 **سه رفع:**
 
 - **`src/core/AppRegistrar.h/.cpp` (تازه):** یک فهرست رسمی از برنامه‌ها، یک `.desktop` برای هرکدام
-  (بدون هیچ آرگومان تم)، و در هر اجرا هر لانچر قدیمیِ متعلق به NOVA که «رسمی» نیست حذف می‌شود.
+  (بدون هیچ آرگومان تم)، و در هر اجرا هر لانچر قدیمیِ متعلق به CASPIAN که «رسمی» نیست حذف می‌شود.
   فایل‌هایی که مال ما نیستند دست‌نخورده می‌مانند.
 - **`AppLauncher::rescan()`:** حالا علاوه بر شناسه‌ی فایل، بر اساس **هویت برنامه** هم تکراری‌ها را
   یکی می‌کند (`StartupWMClass`، بعد `Exec` بدون فلگ‌ها). پس حتی اگر بسته‌ای یک نسخه‌ی دوم در
@@ -36,7 +36,7 @@
   نادیده گرفته و لاگ می‌شوند، نه اینکه ظاهر را عوض کنند.
 
 **تست‌ها:** `tests/tst_appregistrar.cpp` (۷ تست) ریشه‌ها را قفل می‌کند: یک لانچر برای هر برنامه،
-حذف `nova-calc.desktop` و `nova-calculator-light/dark.desktop`، دست‌نزدن به لانچر بیگانه،
+حذف `caspian-calc.desktop` و `caspian-calculator-light/dark.desktop`، دست‌نزدن به لانچر بیگانه،
 نبودن آرگومان تم، و یکی‌شدن هویت‌ها.
 
 **تأیید عملی تم زنده:** برنامه باز، `theme` در settings.json از dark به light تغییر داده شد،
@@ -46,13 +46,13 @@
 
 ## ۲) ظاهر
 
-- **آیکن‌ها:** آیکن‌های واقعی NOVA (۱۲ برنامه + Phone/Settings/Wi-Fi) داخل خود باینری بسته‌بندی شدند
+- **آیکن‌ها:** آیکن‌های واقعی CASPIAN (۱۲ برنامه + Phone/Settings/Wi-Fi) داخل خود باینری بسته‌بندی شدند
   (PNG در qrc، چون بعضی تصاویر دستگاهی پلاگین SVG ندارند). کاشی‌ها نسخه‌ی **تک‌رنگ** را نشان می‌دهند
   تا همان ظاهر ویندوز فون ۸ شود (گلیف سفید روی رنگ برند)، و لیست برنامه‌ها آیکن رنگی.
   آیکن‌های ذخیره‌شده در چیدمان‌های قدیمی (`phone`, `preferences-system`, ...) هم نگاشت شده‌اند.
 - **قفل:** شمارنده‌ی اعلان‌های خوانده‌نشده (حلقه‌ی کوچک زیر تاریخ) و درصد باتری/شارژ، مثل WP8.
 - **تنظیمات:** بخش تازه‌ی **MEMORY** با نوار مصرف، درصد آزاد، پروفایل دستگاه، و دو دکمه‌ی
-  «آزادکردن برنامه‌های پس‌زمینه» و «پاک‌کردن کش». نسخه هم از «0.9» به «Nova 2.0» اصلاح شد.
+  «آزادکردن برنامه‌های پس‌زمینه» و «پاک‌کردن کش». نسخه هم از «0.9» به «Caspian 2.0» اصلاح شد.
 - **نوار پایین:** آیکن Start دیگر فایل‌های ناموجود را جست‌وجو نمی‌کند (هشدار QML هر اجرا حذف شد).
 - **هشدارهای QML:** صفر. علت‌های قبلی (آیکن ناموجود، فایل‌های PNG/XPM غیرقابل‌خواندن) رفع شد.
 - **مotion:** همه‌ی گذارهای تازه از `Theme.richMotion`/`animationScale` پیروی می‌کنند؛ روی ۲ گیگ
@@ -66,7 +66,7 @@
 |---|---|---|
 | **Music** | `apps/Music.qml` + `MediaPlayerCore.qml` | کتابخانه از `~/Music` و حافظه‌های خارجی، «Artist - Title» از نام فایل، جست‌وجو، نوار پخش با نوار پیشرفت و بعدی/قبلی |
 | **Video** | `apps/Video.qml` | شبکه‌ی ویدیوها و پخش تمام‌صفحه با کنترل‌های لمسی |
-| **Calendar** | `apps/Calendar.qml` | ماه، نقطه‌ی رویدادها، افزودن/حذف رویداد در `~/.local/share/nova/calendar.json` |
+| **Calendar** | `apps/Calendar.qml` | ماه، نقطه‌ی رویدادها، افزودن/حذف رویداد در `~/.local/share/caspian/calendar.json` |
 
 `Music`/`Video` با **کامپایل شرطی** ساخته می‌شوند: اگر QtMultimedia نصب باشد، پخش داخل پنجره
 (`MediaPlayerCore.qml`)، وگرنه این فایل حتی در منابع بسته نمی‌شود و برنامه فایل را به
@@ -74,7 +74,7 @@
 (وجود FFmpeg/GStreamer با دیکودر) تا روی تصویری که فقط ماژول را دارد و پلاگین ندارد، برنامه کرش نکند.
 موتور پخش فقط با اولین لمس ساخته می‌شود، نه در شروع.
 
-هر سه `.desktop` و آیکن (رنگی + تک‌رنگ) دارند و در `nova-apps` و در نوار Start پین می‌شوند.
+هر سه `.desktop` و آیکن (رنگی + تک‌رنگ) دارند و در `caspian-apps` و در نوار Start پین می‌شوند.
 
 ---
 
@@ -119,13 +119,13 @@
 ## ساخت و آزمایش
 
 ```sh
-cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DNOVA_WITH_KIRIGAMI=OFF -DNOVA_BUILD_TESTS=ON
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DCASPIAN_WITH_KIRIGAMI=OFF -DCASPIAN_BUILD_TESTS=ON
 cmake --build build -j$(nproc)
 ctest --test-dir build            # 6/6
-QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software ./build/nova-shell \
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software ./build/caspian-shell \
   --demo --demo-size 480x854 --no-lock --demo-view apps --screenshot apps.png
 ```
 
 `--demo-view` تازه است: `start | apps | settings | settings:<category> | lock | actioncenter`
-برای گرفتن اسکرین‌شات تکرارپذیر از هر صفحه. `nova-apps <app> --screenshot file.png` هم همان کار را
+برای گرفتن اسکرین‌شات تکرارپذیر از هر صفحه. `caspian-apps <app> --screenshot file.png` هم همان کار را
 برای هر برنامه انجام می‌دهد.

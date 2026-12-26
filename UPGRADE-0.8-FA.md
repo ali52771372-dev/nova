@@ -27,7 +27,7 @@ brightnessctl          # روشنایی، خاموشی صفحه، چراغ‌ق�
 pipewire-pulse یا wireplumber   # صدا
 sound-theme-freedesktop + pipewire-bin(pw-play) یا pulseaudio-utils(paplay)   # زنگ
 ```
-زنگ دلخواه: `NOVA_RINGTONE=/مسیر/زنگ.oga`.
+زنگ دلخواه: `CASPIAN_RINGTONE=/مسیر/زنگ.oga`.
 
 ## دسترسی‌ها (مهم)
 
@@ -60,7 +60,7 @@ sound-theme-freedesktop + pipewire-bin(pw-play) یا pulseaudio-utils(paplay)   
 ```sh
 ./build.sh desktop
 ctest --test-dir build-desktop
-QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software build-desktop/nova-shell --demo --no-lock
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software build-desktop/caspian-shell --demo --no-lock
 ```
 (با `--no-lock` خاموشی/قفل خودکار غیرفعال است.)
 
@@ -74,31 +74,31 @@ QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software build-desktop/nova-shell --d
 
 1. **محیط اجرای بهتر**: `ELECTRON_OZONE_PLATFORM_HINT`، `CLUTTER_BACKEND`، `ELM_DISPLAY`، `NO_AT_BRIDGE` (جلوگیری از گیرکردن GTK منتظر a11y bus)، و `--ozone-platform=wayland` برای برنامه‌های مبتنی بر Chromium.
 2. **حالت Safe-graphics**: رندر نرم‌افزاری (`GSK_RENDERER=cairo`، `LIBGL_ALWAYS_SOFTWARE`، `QT_QUICK_BACKEND=software`، غیرفعال‌کردن dmabuf در WebKit، `--disable-gpu`).
-   * همه‌ی برنامه‌ها: `NOVA_SAFE_GRAPHICS=1` را قبل از اجرای پوسته بگذار.
-3. **نجات خودکار**: اگر پنجره‌ی برنامه تا ۱۵ ثانیه هیچ تصویری نکشد، بسته و با Safe-graphics دوباره اجرا می‌شود (یک‌بار برای هر برنامه در هر نشست) و در `~/.config/nova/safe-apps.txt` ثبت می‌شود؛ دفعه‌ی بعد مستقیم امن اجرا می‌شود. برای حذف یک برنامه از آن لیست، خطش را پاک کن.
-4. **کلید عیب‌یابی**: `NOVA_NO_HW_INTEGRATION=1` اشتراک بافر GPU خود کامپوزیتور را خاموش می‌کند (کلاینت‌ها به shared memory برمی‌گردند).
+   * همه‌ی برنامه‌ها: `CASPIAN_SAFE_GRAPHICS=1` را قبل از اجرای پوسته بگذار.
+3. **نجات خودکار**: اگر پنجره‌ی برنامه تا ۱۵ ثانیه هیچ تصویری نکشد، بسته و با Safe-graphics دوباره اجرا می‌شود (یک‌بار برای هر برنامه در هر نشست) و در `~/.config/caspian/safe-apps.txt` ثبت می‌شود؛ دفعه‌ی بعد مستقیم امن اجرا می‌شود. برای حذف یک برنامه از آن لیست، خطش را پاک کن.
+4. **کلید عیب‌یابی**: `CASPIAN_NO_HW_INTEGRATION=1` اشتراک بافر GPU خود کامپوزیتور را خاموش می‌کند (کلاینت‌ها به shared memory برمی‌گردند).
 5. لاگ اجرا (`STARTED… (safe-graphics)`) مثل قبل در لاگ اجرای پوسته نوشته می‌شود.
 
 **هنوز نشدنی:** برنامه‌های فقط-X11 (Wine، بعضی بازی‌ها، Java Swing قدیمی)، چون XWayland ندارد؛ این کار جدا و بزرگ است.
 
-اگر برنامه‌ای باز هم سیاه ماند، اسمش را همراه خروجی `nova-start` بفرست.
+اگر برنامه‌ای باز هم سیاه ماند، اسمش را همراه خروجی `caspian-start` بفرست.
 
-## برنامه‌های سبک (`nova-apps`)
+## برنامه‌های سبک (`caspian-apps`)
 
 یک فایل اجرایی کوچک با چهار برنامه که با تم و رنگ تاکید خود پوسته هماهنگ‌اند:
 
 | دستور | برنامه |
 |---|---|
-| `nova-apps calc` | ماشین‌حساب |
-| `nova-apps notes` | یادداشت (ذخیره‌ی خودکار در `~/.local/share/nova/notes/`) |
-| `nova-apps files` | مرورگر فایل (باز کردن فایل با `xdg-open`) |
-| `nova-apps clock` | کرنومتر و تایمر با آلارم صوتی |
+| `caspian-apps calc` | ماشین‌حساب |
+| `caspian-apps notes` | یادداشت (ذخیره‌ی خودکار در `~/.local/share/caspian/notes/`) |
+| `caspian-apps files` | مرورگر فایل (باز کردن فایل با `xdg-open`) |
+| `caspian-apps clock` | کرنومتر و تایمر با آلارم صوتی |
 
 فایل‌های `.desktop` آن‌ها در `data/applications` است و با `cmake --install` نصب می‌شوند؛
 چهار تایل برای آن‌ها هم در چیدمان پیش‌فرض اولین اجرا ساخته می‌شود.
 در یادداشت، برای تایپ دکمه‌ی ⌨ نوار پایین را بزن.
 
-تست سریع بیرون از پوسته: `nova-apps calc` داخل هر نشست Wayland/X11.
+تست سریع بیرون از پوسته: `caspian-apps calc` داخل هر نشست Wayland/X11.
 منطق ماشین‌حساب جداگانه با Node آزمایش شد (جمع، تفریق، تقسیم بر صفر، درصد، ±، پاک‌کردن).
 
 
@@ -106,14 +106,14 @@ QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software build-desktop/nova-shell --d
 
 # افزوده‌ی ۰.۸.۲ — برنامه‌های سیستمی خود پوسته + خودآزمایی
 
-## برنامه‌های سیستمی جدید (داخل `nova-apps`)
+## برنامه‌های سیستمی جدید (داخل `caspian-apps`)
 
 | دستور | برنامه | نکته |
 |---|---|---|
-| `nova-apps sms [شماره]` | **پیام‌ها (SMS)** | از ModemManager؛ گفتگوها گروه‌بندی می‌شوند، هر ۱۵ ثانیه تازه می‌شود |
-| `nova-apps contacts` | **مخاطبین** | ذخیره در `~/.local/share/nova/contacts.json`؛ دکمه‌ی Call و Message |
-| `nova-apps gallery` | **گالری** | تصاویر `~/Pictures` (اسکرین‌شات‌ها هم)، زوم با دو انگشت، حذف به سطل زباله |
-| `nova-apps monitor` | **مانیتور سیستم** | CPU، RAM، حافظه، باتری، دما، فهرست پردازش‌های خودت با دکمه‌ی End |
+| `caspian-apps sms [شماره]` | **پیام‌ها (SMS)** | از ModemManager؛ گفتگوها گروه‌بندی می‌شوند، هر ۱۵ ثانیه تازه می‌شود |
+| `caspian-apps contacts` | **مخاطبین** | ذخیره در `~/.local/share/caspian/contacts.json`؛ دکمه‌ی Call و Message |
+| `caspian-apps gallery` | **گالری** | تصاویر `~/Pictures` (اسکرین‌شات‌ها هم)، زوم با دو انگشت، حذف به سطل زباله |
+| `caspian-apps monitor` | **مانیتور سیستم** | CPU، RAM، حافظه، باتری، دما، فهرست پردازش‌های خودت با دکمه‌ی End |
 
 * تماس از مخاطبین با `mmcli` شروع می‌شود و صفحه‌ی تماس خود پوسته (که تماس‌ها را می‌پاید) خودکار ظاهر می‌شود.
 * **اعلان پیامک**: پوسته هر ۲۰ ثانیه پیام‌های جدید را بررسی می‌کند و بنر نشان می‌دهد (با «مزاحم نشوید» خاموش می‌شود).

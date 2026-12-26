@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Calculator
+Comment=CASPIAN calculator
+Exec=caspian-apps calc
+Icon=caspian-calculator
+Categories=Utility;Calculator;
+Terminal=false
+StartupWMClass=caspian-calculator
+X-Caspian-SingleEntry=true

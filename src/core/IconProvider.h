@@ -4,7 +4,7 @@
 // absolute path or a theme icon name. Lookup order: absolute path,
 // QIcon theme, hicolor theme directories, /usr/share/pixmaps.
 //
-// "?mono" gives the Nova look: icons that have a transparent
+// "?mono" gives the Caspian look: icons that have a transparent
 // background are turned into flat white silhouettes (alpha kept), full-bleed
 // icons are returned unchanged because a white square would be useless.
 #pragma once

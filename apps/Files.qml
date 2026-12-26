@@ -1,4 +1,4 @@
-// Files.qml - nova-apps file manager: shortcuts, breadcrumb, search, sort.
+// Files.qml - caspian-apps file manager: shortcuts, breadcrumb, search, sort.
 //
 // Read-only by design on the phone image: you can browse and open, and the
 // destructive actions stay in the desktop tools. What 2.0 adds is the part a

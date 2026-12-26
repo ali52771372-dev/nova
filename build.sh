@@ -16,18 +16,18 @@ case "$TARGET" in
   desktop)
     cmake -B "$BUILD_DIR" -S . \
           -DCMAKE_BUILD_TYPE=Release \
-          -DNOVA_WITH_KIRIGAMI=OFF -DNOVA_BUILD_TESTS=ON
+          -DCASPIAN_WITH_KIRIGAMI=OFF -DCASPIAN_BUILD_TESTS=ON
     cmake --build "$BUILD_DIR" -j"$(nproc)"
     ;;
   device)
     # On the device there is no Kirigami-less fallback needed: use Kirigami.
     cmake -B "$BUILD_DIR" -S . \
-          -DCMAKE_BUILD_TYPE=Release -DNOVA_WITH_KIRIGAMI=ON
+          -DCMAKE_BUILD_TYPE=Release -DCASPIAN_WITH_KIRIGAMI=ON
     cmake --build "$BUILD_DIR" -j"$(nproc)"
     ;;
   cross)
     cmake -B "$BUILD_DIR" -S . \
-          -DCMAKE_BUILD_TYPE=Release -DNOVA_WITH_KIRIGAMI=ON \
+          -DCMAKE_BUILD_TYPE=Release -DCASPIAN_WITH_KIRIGAMI=ON \
           -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-aarch64.cmake \
           -DCMAKE_SYSROOT="$CMAKE_SYSROOT" \
           -DQT_HOST_PATH="$QT_HOST_PATH"

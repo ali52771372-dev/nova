@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Calendar
+Comment=CASPIAN calendar and agenda
+Exec=caspian-apps calendar
+Icon=caspian-calendar
+Categories=Office;Calendar;
+Terminal=false
+StartupWMClass=caspian-calendar
+X-Caspian-SingleEntry=true

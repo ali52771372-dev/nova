@@ -1,10 +1,10 @@
-// JumpList.qml - the Nova letter grid.
+// JumpList.qml - the Caspian letter grid.
 //
 // Tap a section letter in the app list and this overlay shows every letter:
 // letters that have apps are accent squares, the others are dark and
 // disabled. Tapping an available letter jumps there.
 import QtQuick
-import nova.shell
+import caspian.shell
 
 Rectangle {
     id: jump

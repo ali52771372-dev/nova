@@ -17,7 +17,7 @@ jobs:
         run: docker run --rm -v "$PWD:/src" alpine:3.25 sh /src/packaging/alpine/build-apk.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: nova-apk-${{ matrix.arch }}
+          name: caspian-apk-${{ matrix.arch }}
           if-no-files-found: error
           path: |
             packaging/alpine/out/*.apk

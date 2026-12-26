@@ -1,6 +1,6 @@
 // AppLifecycle.h — Qt/QML wrapper over the Qt-free lifecycle core
 //
-// Exposes the smart memory manager and Nova app lifecycle model to
+// Exposes the smart memory manager and Caspian app lifecycle model to
 // QML (and to AppLauncher / Main.qml). All algorithm logic lives in
 // lifecycle::LifecycleCore.h; this class only adapts types, owns the Qt event
 // loop integration (QSocketNotifier on the SIGCHLD self-pipe, a periodic
@@ -53,7 +53,7 @@ public:
 
     // ---- Registration (called by AppLauncher) ----
     // Register a freshly-launched app. appId is the .desktop id; pid is the
-    // child process pid; neverKill/neverFreeze honor NOVA_NOFREEZE-style lists.
+    // child process pid; neverKill/neverFreeze honor CASPIAN_NOFREEZE-style lists.
     Q_INVOKABLE void registerApp(const QString &appId, qint64 pid,
                                  bool neverFreeze = false, bool neverKill = false);
     Q_INVOKABLE void unregisterApp(const QString &appId);
@@ -130,9 +130,9 @@ private:
     void sampleAllRss();
     void emitPressure(Pressure p);
 
-    nova::lifecycle::AppRegistry  m_registry;
-    nova::lifecycle::LeakDetector m_leaks;
-    nova::lifecycle::MemoryPolicy m_policy;
+    caspian::lifecycle::AppRegistry  m_registry;
+    caspian::lifecycle::LeakDetector m_leaks;
+    caspian::lifecycle::MemoryPolicy m_policy;
     QTimer m_manageTimer;
     QSocketNotifier *m_notifier = nullptr;
     qint64 m_totalKb = 0;

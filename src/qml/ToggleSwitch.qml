@@ -1,6 +1,6 @@
-// ToggleSwitch.qml - Nova style on/off switch: flat track, square knob.
+// ToggleSwitch.qml - Caspian style on/off switch: flat track, square knob.
 import QtQuick
-import nova.shell
+import caspian.shell
 
 Item {
     id: toggle

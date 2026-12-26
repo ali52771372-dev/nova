@@ -1,22 +1,22 @@
-// novad.cpp - shared NOVA system daemon (Phase 2: shared runtime / services).
+// caspiand.cpp - shared CASPIAN system daemon (Phase 2: shared runtime / services).
 //
 // A single long-lived session daemon that owns the reading of /proc and /sys
-// system state, exposing it over D-Bus at org.nova.State. The shell's
+// system state, exposing it over D-Bus at org.caspian.State. The shell's
 // LiveTileService, TopBar, the SystemControl refresh cascade, and the Monitor
 // app each re-read /proc today (3+ independent polling loops per shell
 // instance); they should call this daemon instead. This file is the daemon's
 // skeleton: real procfs reads (via the same Qt-free LifecycleCore the shell
 // uses), cached for a short window, exposed via a typed D-Bus adaptor.
 //
-// Bus: org.nova.State  /  Path: /org/nova/State
+// Bus: org.caspian.State  /  Path: /org/caspian/State
 //   GetMemInfo()     -> (total,available,reclaimable,swapFree) KB
 //   GetCpuPercent()  -> int 0..100
 //   GetBattery()     -> (available, percent)
 //   GetProcessList() -> array of (pid, name, rssKb, state, oomScore)
 //   pressure         -> property "none"|"warn"|"critical"
 //
-// Build: see CMakeLists.txt target `novad` (links Qt6::Core + Qt6::DBus).
-// Run:   `novad` (systemd user unit novad.service, or D-Bus activated).
+// Build: see CMakeLists.txt target `caspiand` (links Qt6::Core + Qt6::DBus).
+// Run:   `caspiand` (systemd user unit caspiand.service, or D-Bus activated).
 #include <QCoreApplication>
 #include <QDBusAbstractAdaptor>
 #include <QDBusConnection>
@@ -36,13 +36,13 @@
 
 #include "core/lifecycle/LifecycleCore.h"
 
-using namespace nova::lifecycle;
+using namespace caspian::lifecycle;
 
-// Adaptor: org.nova.State
+// Adaptor: org.caspian.State
 class StateAdaptor : public QDBusAbstractAdaptor
 {
     Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", "org.nova.State")
+    Q_CLASSINFO("D-Bus Interface", "org.caspian.State")
     Q_PROPERTY(QString pressure READ pressure NOTIFY pressureChanged)
 public:
     explicit StateAdaptor(QObject *parent) : QDBusAbstractAdaptor(parent) {}
@@ -145,22 +145,22 @@ private:
 int main(int argc, char *argv[])
 {
     QCoreApplication app(argc, argv);
-    app.setApplicationName(QStringLiteral("novad"));
+    app.setApplicationName(QStringLiteral("caspiand"));
 
     auto *obj = new QObject(&app);
     new StateAdaptor(obj);
 
     auto bus = QDBusConnection::sessionBus();
-    if (!bus.registerObject(QStringLiteral("/org/nova/State"), obj)) {
-        qWarning("novad: cannot register /org/nova/State");
+    if (!bus.registerObject(QStringLiteral("/org/caspian/State"), obj)) {
+        qWarning("caspiand: cannot register /org/caspian/State");
         return 1;
     }
-    if (!bus.registerService(QStringLiteral("org.nova.State"))) {
-        qWarning("novad: cannot acquire org.nova.State (another instance running?)");
+    if (!bus.registerService(QStringLiteral("org.caspian.State"))) {
+        qWarning("caspiand: cannot acquire org.caspian.State (another instance running?)");
         return 1;
     }
-    qInfo("novad: org.nova.State ready on the session bus");
+    qInfo("caspiand: org.caspian.State ready on the session bus");
     return app.exec();
 }
 
-#include "novad.moc"
+#include "caspiand.moc"

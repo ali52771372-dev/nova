@@ -69,14 +69,14 @@ startupLowRam       // true اگر <= 2560 مگابایت
 | حرکت فلش صفحه‌قفل | خاموش | روشن |
 
 هیچ‌کدام از این‌ها ظاهر را عوض نمی‌کند؛ فقط کارِ اضافه حذف می‌شود.
-با `NOVA_ANIM_SCALE=0` هم می‌شود همه‌ی حرکت‌ها را یک‌جا خواباند و با
-`NOVA_ANIM_SCALE=1` روی دستگاه کم‌رم حرکت کامل را برگرداند.
+با `CASPIAN_ANIM_SCALE=0` هم می‌شود همه‌ی حرکت‌ها را یک‌جا خواباند و با
+`CASPIAN_ANIM_SCALE=1` روی دستگاه کم‌رم حرکت کامل را برگرداند.
 
 ## ۶) دو باگ واقعی که سر راه پیدا شد
 
-1. **صفحه‌ی سیاه در بیلد واقعی:** کد QML را از `qrc:/nova/shell/src/qml/...`
+1. **صفحه‌ی سیاه در بیلد واقعی:** کد QML را از `qrc:/caspian/shell/src/qml/...`
    بار می‌کرد، ولی `qt_add_qml_module` فایل‌ها را در
-   `qrc:/qt/qml/nova/shell/src/qml/...` می‌گذارد. یعنی بیلد C++ احتمالا با
+   `qrc:/qt/qml/caspian/shell/src/qml/...` می‌گذارد. یعنی بیلد C++ احتمالا با
    صفحه‌ی خالی بالا می‌آمد. هر دو مسیر اصلاح شد.
 2. **تنظیمات > درباره:** نام توزیع دو بار چاپ می‌شد
    («Ubuntu 24.04.5 LTS 24.04.5 LTS (Noble Numbat)») چون `PRETTY_NAME` و
@@ -107,7 +107,7 @@ tools/selftest.sh build-device
 ## قدم بعدی (به ترتیب اثر)
 
 1. **برنامه‌های داخلی**: نوار پایین (app bar) دایره‌ای ویندوز فونی، هدر pivot،
-   و انیمیشن ورود/خروج صفحه در `nova-apps` (`apps/AppBase.qml`).
+   و انیمیشن ورود/خروج صفحه در `caspian-apps` (`apps/AppBase.qml`).
 2. **حرکت سه‌بعدی واقعی**: چرخش تایل و گذار صفحه با پرسپکتیو نیاز به شیدر یا
    ماتریس چهاردرچهار دارد؛ عمداً در این نسخه نگذاشتم چون بدون دستگاه تست نمی‌شود
    و روی ۲ گیگ هزینه‌ی فریم دارد.
@@ -124,15 +124,15 @@ Qt 6.4 را روی همین ماشین نصب کردم، `cmake` و `./build.sh 
 | خطا | علت | رفع |
 |---|---|---|
 | `bundled font missing: :/fonts/Selawik-*.ttf` | `qt_add_resources` نام فایل را با مسیر نسبی ذخیره می‌کند، پس مسیر واقعی `:/fonts/src/qml/fonts/...` بود | هم `BASE` به CMake اضافه شد، هم `main.cpp` خودش فایل را در درخت منابع پیدا می‌کند (`findInQrc`) |
-| `qrc:/qt/qml/nova/shell/src/qml/Main.qml: No such file` | پیشوند منابع در بیلد واقعی `qrc:/nova/shell/...` است، نه `qrc:/qt/qml/...` | حالا مسیر QML هم با `shellQmlUrl()` جست‌وجو می‌شود؛ هر جای منابع باشد پیدا می‌شود |
+| `qrc:/qt/qml/caspian/shell/src/qml/Main.qml: No such file` | پیشوند منابع در بیلد واقعی `qrc:/caspian/shell/...` است، نه `qrc:/qt/qml/...` | حالا مسیر QML هم با `shellQmlUrl()` جست‌وجو می‌شود؛ هر جای منابع باشد پیدا می‌شود |
 | `module "QtQml.WorkerScript" is not installed` | بسته‌های QML روی دستگاه نصب نبودند | `qml6-module-qtqml-workerscript qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-templates qml6-module-qtquick-window` |
 
 نتیجه‌ی بیلد همین‌جا:
 
 ```
-[100%] Built target nova-shell      (nova-shell, nova-apps, nova-terminal)
+[100%] Built target caspian-shell      (caspian-shell, caspian-apps, caspian-terminal)
 100% tests passed, 0 tests failed out of 4
-nova-shell: 4 bundled Selawik faces registered
+caspian-shell: 4 bundled Selawik faces registered
 ```
 
 و پوسته با `--demo --demo-size 480x854` اجرا شد و اسکرین‌شات داد؛ هیچ هشدار QML

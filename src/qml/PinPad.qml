@@ -1,7 +1,7 @@
 // PinPad.qml - numeric keypad used by the lock screen and by the PIN setup
 // in Settings. It only collects digits; the caller decides what they mean.
 import QtQuick
-import nova.shell
+import caspian.shell
 
 Item {
     id: pad

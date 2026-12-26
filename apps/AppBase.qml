@@ -1,6 +1,6 @@
-// Shared window frame: Nova style header + theme colours.
+// Shared window frame: Caspian style header + theme colours.
 //
-// Responsive rules (every nova app inherits them):
+// Responsive rules (every caspian app inherits them):
 //  * `u` is the layout unit. It follows the SMALLER of "width / 20" and
 //    "height / 32", so a phone in portrait gets exactly what it had before,
 //    while a wide desktop window or a phone in landscape never blows the UI
@@ -23,7 +23,7 @@ Window {
     title: subtitle
     color: bg
 
-    property string heading: "NOVA"
+    property string heading: "CASPIAN"
     property string subtitle: ""
     default property alias content: body.data
 

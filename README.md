@@ -1,18 +1,18 @@
-# nova-shell
+# caspian-shell
 
 **Current source version: 2.0.0**
 
-Nova 2.0: one launcher per app with a live system theme, real bundled icons,
+Caspian 2.0: one launcher per app with a live system theme, real bundled icons,
 new Music / Video / Calendar apps, reworked calculator, notes, files, clock,
 messages, contacts, gallery and monitor, and a 2 GB memory profile.
-See [NOVA-2.0-FA.md](NOVA-2.0-FA.md) (Persian) for the full change list.
+See [CASPIAN-2.0-FA.md](CASPIAN-2.0-FA.md) (Persian) for the full change list.
 
 ## Customising the Start icon
 
 The Start button icon lives in one place: `src/qml/NavBar.qml` (section
 "START BUTTON ICON"). To use your own icon without rebuilding, put
 `start-icon.svg` (or `start-icon.png`) next to `settings.json`, normally
-`~/.config/nova-shell/`, and restart the shell. A template is in
+`~/.config/caspian-shell/`, and restart the shell. A template is in
 `assets/start-icon.svg`. Without a file, the bundled icon `src/qml/icons/start-icon.png` (white, dark theme) and `start-icon-dark.png` (light theme) is used.
 
 ## Latest changes
@@ -21,11 +21,11 @@ The Start button icon lives in one place: `src/qml/NavBar.qml` (section
 
 - Bundled fonts are located in the resource tree instead of being hardcoded
   (`qt_add_resources` keeps the relative path, so `:/fonts/x.ttf` did not exist);
-  `BASE` added in CMake for `nova-shell` and `nova-apps`.
+  `BASE` added in CMake for `caspian-shell` and `caspian-apps`.
 - The QML entry point is looked up the same way (`shellQmlUrl`), because the
-  real build's prefix is `qrc:/nova/shell/...`, not `qrc:/qt/qml/nova/shell/...`.
+  real build's prefix is `qrc:/caspian/shell/...`, not `qrc:/qt/qml/caspian/shell/...`.
 - Verified here with Qt 6.4.2: `cmake` + build of all three binaries, `ctest`
-  4/4 passing, `nova-shell --demo` rendering with four Selawik faces and no
+  4/4 passing, `caspian-shell --demo` rendering with four Selawik faces and no
   QML warnings.
 - Runtime QML modules the device needs: `qml6-module-qtqml-workerscript`,
   `qml6-module-qtquick-controls`, `-layouts`, `-templates`, `-window`.
@@ -50,8 +50,8 @@ The Start button icon lives in one place: `src/qml/NavBar.qml` (section
   `main.cpp`): animation durations default to 0.75, the wallpaper parallax and
   the per-tile entrance stagger are switched off, and the live-tile flip runs
   on a 15 s cadence instead of 8.5 s. Above 2.5 GB nothing is dropped.
-- **Fixes**: the shell loaded its QML from `qrc:/nova/shell/...`, which is not
-  where `qt_add_qml_module` puts it (`qrc:/qt/qml/nova/shell/...`) — a release
+- **Fixes**: the shell loaded its QML from `qrc:/caspian/shell/...`, which is not
+  where `qt_add_qml_module` puts it (`qrc:/qt/qml/caspian/shell/...`) — a release
   build would have started to a blank screen; the About page printed the distro
   version twice; `tools/qml-preview` now loads the bundled fonts and no longer
   warns about stub gaps.
@@ -62,8 +62,8 @@ The Start button icon lives in one place: `src/qml/NavBar.qml` (section
   tap enlarges the tile and left when it shrinks it.
 - Action Center redesigned with a frosted-glass look (translucent layers, soft
   highlights, rounded cards, new sliders and notification cards).
-- The project was renamed to **nova** (binaries `nova-shell`, `novad`,
-  `nova-start`, env vars `NOVA_*`, config folder `nova-shell`).
+- The project was renamed to **caspian** (binaries `caspian-shell`, `caspiand`,
+  `caspian-start`, env vars `CASPIAN_*`, config folder `caspian-shell`).
 
 
 > Target compatibility: **Qt 6.4 or newer** (C++17; developed against 6.4.2). The desktop build uses the plain Qt Quick Controls theme; device mode additionally requires the QtWayland Compositor QML module and, when enabled, KDE Kirigami compatible with the installed Qt version.
@@ -78,7 +78,7 @@ Kirigami as the adaptive UI base. Designed for a **512 MB RAM** device.
   live tiles in the left half, a **widget panel** in the right half. Phones keep the classic
   single tile column. Settings > Start > *Start layout* can force `Auto`, `Phone` or `Desktop / tablet`.
 - **Widgets** (`src/qml/WidgetPanel.qml`): clock + date, CPU / RAM / storage / battery meters,
-  month calendar, quick actions, calculator, quick note (saved to `~/.local/share/nova/quicknote.txt`)
+  month calendar, quick actions, calculator, quick note (saved to `~/.local/share/caspian/quicknote.txt`)
   and stopwatch. The panel is only built while the wide layout is active. Data comes from the
   extended `LiveTileService` (`cpuPercent`, `memPercent`, `diskPercent`, `uptimeText`, ...).
 - Settings, Wi-Fi, Dialer and the Action Center open as a right-hand flyout on wide screens.
@@ -101,7 +101,7 @@ Kirigami as the adaptive UI base. Designed for a **512 MB RAM** device.
 - **Quick settings**: Quiet hours, Flashlight, Screenshot, Phone, in-app Networks.
 - Built-in Start entries (Phone, Settings, Wi-Fi) and pop-up banners for D-Bus notifications
   (suppressed by Quiet hours).
-- System apps in `nova-apps`: Messages (SMS), Contacts, Gallery, System Monitor, plus Calculator, Notes, Files, Clock.
+- System apps in `caspian-apps`: Messages (SMS), Contacts, Gallery, System Monitor, plus Calculator, Notes, Files, Clock.
 - `tools/selftest.sh` collects every warning in one log.
 - New unit tests: `tst_phoneservices` (nmcli / ModemManager parsers).
 
@@ -112,12 +112,12 @@ Persian guide with setup, permissions and known limits: `UPGRADE-0.8-FA.md`.
 - `Terminal=true` desktop applications are launched inside an installed terminal emulator (Micro and similar CLI tools no longer start as invisible background processes).
 - `TryExec` is checked before launch and missing executables are reported instead of silently failing.
 - The launcher no longer forces Qt, GTK and Firefox onto a single Wayland backend. It passes the shell Wayland socket while preserving an existing X11 `DISPLAY` for an XWayland bridge.
-- Launch attempts and failures are recorded in `~/.local/state/nova-shell/launcher.log`.
+- Launch attempts and failures are recorded in `~/.local/state/caspian-shell/launcher.log`.
 - Version 0.7 passes the Wayland session environment to each detached child process; see `CHANGES.md` for the environment policy and current XWayland limitation.
 - Start is now a Home action: pressing it while already on Start returns to the main tile page instead of hiding the whole Start surface and exposing a black background.
 - Super/Meta key handling is added when the shell has keyboard focus. A compositor-level global shortcut is still required to intercept the key while a client application owns keyboard focus.
 
-**X11 compatibility note:** NOVA ships a standalone X window manager for rootless Xwayland. In compositor mode it spawns `Xwayland -rootless -terminate -displayfd` (auto-enabled when the `Xwayland` binary is present; `NOVA_XWAYLAND=0` forces it off), publishes the chosen `DISPLAY=:N` to launched clients, and runs a libxcb-based XWM that becomes the WM on the Xwayland root, tracks top-level windows (title, `WM_CLASS`, `_NET_WM_PID`, `_NET_WM_ICON`), pulls their pixels with `xcb_get_image` into an `XSurfaceItem` inside appArea, and forwards pointer/keyboard input. X11 apps therefore appear in the task switcher and are registered with the RAM manager exactly like Wayland apps. Qt6 Wayland Compositor exposes no ready-made XWayland QML type, so this standalone XWM (the only extra dependency is `libxcb`) is the supported path; if `libxcb`-dev is absent at build time, the XWM compiles as a no-op stub (X11 stays off, the rest of the shell is unaffected). Tested X11 apps: `xterm`, `xclock`, `xcalc`, Mousepad and other GTK/Qt X11 apps.
+**X11 compatibility note:** CASPIAN ships a standalone X window manager for rootless Xwayland. In compositor mode it spawns `Xwayland -rootless -terminate -displayfd` (auto-enabled when the `Xwayland` binary is present; `CASPIAN_XWAYLAND=0` forces it off), publishes the chosen `DISPLAY=:N` to launched clients, and runs a libxcb-based XWM that becomes the WM on the Xwayland root, tracks top-level windows (title, `WM_CLASS`, `_NET_WM_PID`, `_NET_WM_ICON`), pulls their pixels with `xcb_get_image` into an `XSurfaceItem` inside appArea, and forwards pointer/keyboard input. X11 apps therefore appear in the task switcher and are registered with the RAM manager exactly like Wayland apps. Qt6 Wayland Compositor exposes no ready-made XWayland QML type, so this standalone XWM (the only extra dependency is `libxcb`) is the supported path; if `libxcb`-dev is absent at build time, the XWM compiles as a no-op stub (X11 stays off, the rest of the shell is unaffected). Tested X11 apps: `xterm`, `xclock`, `xcalc`, Mousepad and other GTK/Qt X11 apps.
 
 ## v0.5 - Live system tiles and running-app switcher improvements
 
@@ -133,10 +133,10 @@ Persian guide with setup, permissions and known limits: `UPGRADE-0.8-FA.md`.
 
 ## v0.3 - Task switcher: long-press Back shows running apps (switch / close / close all)
 
-## v0.2 - Nova look
+## v0.2 - Caspian look
 
 Flat black/white theme with the 20 classic accent colours, clean light type,
-tile press-tilt and turnstile/entrance animations, Nova status bar (battery, Wi-Fi),
+tile press-tilt and turnstile/entrance animations, Caspian status bar (battery, Wi-Fi),
 thin-glyph navigation bar, Start without search box,
 letter **jump list**, finger-tracking **action center** with quick actions and
 notifications, **lock screen** (swipe up), **Settings > personalization**
@@ -150,7 +150,7 @@ then `python3 tools/qml-preview/preview.py` (see that script's docstring).
 
 - Wayland compositor built with `QtWayland.Compositor` (xdg-shell, popups,
   touch + pointer input, keyboard focus via `takeFocus()`)
-- NOVA Start screen: live-tile grid (Small/Medium/Wide), drag-to-reorder,
+- CASPIAN Start screen: live-tile grid (Small/Medium/Wide), drag-to-reorder,
   automatic reflow portrait/landscape, alphabetical all-apps list with
   letter sections, search bar, bottom nav bar (Back/Start/Search)
 - Action Center quick-settings panel (top edge swipe or status-bar tap)
@@ -174,10 +174,10 @@ Install Qt **6.4.2** with the Qt Quick, Qt Quick Controls 2, Qt QML and (for dev
 ```sh
 # Desktop / CI - plain window, no compositor:
 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
-    build-desktop/nova-shell --demo
+    build-desktop/caspian-shell --demo
 
 # Device - becomes the Wayland display server:
-build-device/nova-shell
+build-device/caspian-shell
 ```
 
 ### Optional Linux integrations
@@ -198,7 +198,7 @@ ctest --test-dir build-desktop
 ## Layout of this tree
 
 ```
-CMakeLists.txt              one QML module (nova.shell): C++ types + QML
+CMakeLists.txt              one QML module (caspian.shell): C++ types + QML
 src/main.cpp                entry point (--demo, style selection)
 src/core/DesktopEntry.*     .desktop parser (Desktop Entry spec subset)
 src/core/TileModel.*        tile model + first-fit packer + JSON persistence
@@ -223,7 +223,7 @@ tests/tst_livetileservice.cpp QtTest suite for live tile data categories
 
 راهنمای فارسی نسخه ۰.۷: `UPGRADE-0.7-FA.md`
 
-## Native NOVA Terminal
+## Native CASPIAN Terminal
 
 The shell includes a native terminal window backed by a real Linux PTY and
 libvterm. It launches the user's login shell (`$SHELL`, falling back to Bash),
@@ -242,11 +242,11 @@ Then build normally:
 ./build.sh desktop
 ```
 
-The `Terminal` application is registered in the NOVA app list. The terminal
+The `Terminal` application is registered in the CASPIAN app list. The terminal
 uses `libvterm-dev` at build time; it does not bundle or replace the system shell.
 
 ## Changes for small devices (Raspberry Pi, 512 MB - 1 GB, Qt 6.5+)
 
 - **QML module lookup on Qt >= 6.5:** `main.cpp` adds `qrc:/` to the engine's import path. Newer Qt no longer searches it, so without this `Theme` and `Shell` do not resolve.
 - **Icons on a minimal image:** `IconProvider::findIconFile` falls back to a search over all icon contexts and both directory layouts (hicolor/Papirus and Breeze).
-- **App lifecycle (Nova model):** `Main.qml` freezes (SIGSTOP) apps that have been in the background for 4 s and ends the least recently used one when there are too many (3 below 768 MB RAM, else 6) or free memory drops below 12 %. Apps listed in `$NOVA_NOFREEZE` (comma separated app ids) are never frozen. The process-tree helpers live in `AppLauncher` (`freezeProcess`, `killProcess`, `availableMemoryKb`, ...).
+- **App lifecycle (Caspian model):** `Main.qml` freezes (SIGSTOP) apps that have been in the background for 4 s and ends the least recently used one when there are too many (3 below 768 MB RAM, else 6) or free memory drops below 12 %. Apps listed in `$CASPIAN_NOFREEZE` (comma separated app ids) are never frozen. The process-tree helpers live in `AppLauncher` (`freezeProcess`, `killProcess`, `availableMemoryKb`, ...).

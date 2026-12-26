@@ -1,4 +1,4 @@
-// tst_memoryprofile.cpp - the RAM bands Nova 2.0 ships for each device size.
+// tst_memoryprofile.cpp - the RAM bands Caspian 2.0 ships for each device size.
 //
 // The 2 GB phone profile is a product decision, not a magic number in a
 // constructor: these tests pin it so a later "tuning" cannot quietly turn a
@@ -21,7 +21,7 @@ private slots:
 
 void TestMemoryProfile::halfGigIsAggressive()
 {
-    const auto p = nova::lifecycle::profileForTotalMb(512);
+    const auto p = caspian::lifecycle::profileForTotalMb(512);
     QCOMPARE(p.warnPct, 20);
     QCOMPARE(p.criticalPct, 8);
     QCOMPARE(p.safePct, 25);
@@ -31,7 +31,7 @@ void TestMemoryProfile::halfGigIsAggressive()
 
 void TestMemoryProfile::twoGigIsBalanced()
 {
-    const auto p = nova::lifecycle::profileForTotalMb(2048);
+    const auto p = caspian::lifecycle::profileForTotalMb(2048);
     QCOMPARE(p.warnPct, 15);
     QCOMPARE(p.criticalPct, 7);
     QCOMPARE(p.safePct, 20);
@@ -43,7 +43,7 @@ void TestMemoryProfile::twoGigIsBalanced()
 
 void TestMemoryProfile::largeDeviceIsRelaxed()
 {
-    const auto p = nova::lifecycle::profileForTotalMb(8192);
+    const auto p = caspian::lifecycle::profileForTotalMb(8192);
     QCOMPARE(p.warnPct, 12);
     QCOMPARE(p.criticalPct, 5);
     QVERIFY(p.safePct < 20);
@@ -53,7 +53,7 @@ void TestMemoryProfile::largeDeviceIsRelaxed()
 void TestMemoryProfile::unknownSizeIsSafe()
 {
     // /proc unreadable: keep the 2 GB bands rather than killing apps aggressively.
-    const auto p = nova::lifecycle::profileForTotalMb(0);
+    const auto p = caspian::lifecycle::profileForTotalMb(0);
     QCOMPARE(p.warnPct, 15);
     QCOMPARE(p.criticalPct, 7);
     QVERIFY(p.safePct >= p.warnPct);
@@ -62,7 +62,7 @@ void TestMemoryProfile::unknownSizeIsSafe()
 void TestMemoryProfile::bandsAreOrdered()
 {
     for (qint64 mb : { 0, 256, 512, 1024, 2048, 4096, 16384 }) {
-        const auto p = nova::lifecycle::profileForTotalMb(mb);
+        const auto p = caspian::lifecycle::profileForTotalMb(mb);
         QVERIFY2(p.criticalPct < p.warnPct, qPrintable(QString::number(mb)));
         QVERIFY2(p.warnPct <= p.safePct, qPrintable(QString::number(mb)));
         QVERIFY2(p.freezeDelayMs > 0, qPrintable(QString::number(mb)));

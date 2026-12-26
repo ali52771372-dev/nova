@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Music
+Comment=CASPIAN music player
+Exec=caspian-apps music
+Icon=caspian-music
+Categories=Audio;Player;
+Terminal=false
+StartupWMClass=caspian-music
+X-Caspian-SingleEntry=true

@@ -16,7 +16,7 @@
 // marshalling. Q_INVOKABLE management/input calls execute inline on the GUI
 // thread.
 //
-// All libxcb usage is confined to Xwm.cpp and guarded by NOVA_HAVE_XCB (set by
+// All libxcb usage is confined to Xwm.cpp and guarded by CASPIAN_HAVE_XCB (set by
 // CMake when libxcb is found). This header is xcb-free so the rest of the
 // shell builds even on systems without xcb development headers — in which case
 // start() simply returns false and X11 stays disabled, and everything else

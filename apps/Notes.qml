@@ -1,4 +1,4 @@
-// Notes.qml - nova-apps notes: plain-text notes with a real list (title,
+// Notes.qml - caspian-apps notes: plain-text notes with a real list (title,
 // snippet, date), search, autosave and a delete that asks once.
 import QtQuick
 

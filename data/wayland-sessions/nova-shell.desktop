@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=NOVA Shell
-Comment=Nova style Qt6/Wayland shell
-Exec=nova-start
-TryExec=nova-start
-Icon=phone
-DesktopNames=nova-shell
-Keywords=shell;wayland;mobile;

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Gallery
+Comment=CASPIAN photo gallery
+Exec=caspian-apps gallery
+Icon=caspian-gallery
+Categories=Graphics;Viewer;
+Terminal=false
+StartupWMClass=caspian-gallery
+X-Caspian-SingleEntry=true

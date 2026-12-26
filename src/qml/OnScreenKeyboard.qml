@@ -9,7 +9,7 @@
 //   - Persian page           -> keymap "ir"
 // Shell-local text fields ignore the keymap and use the key's `text` instead.
 import QtQuick
-import nova.shell
+import caspian.shell
 
 Rectangle {
     id: kb

@@ -1,5 +1,5 @@
 #!/bin/sh
-# One-time setup on the Raspberry Pi: sh setup-pi.sh USERNAME nova-shell-*.apk
+# One-time setup on the Raspberry Pi: sh setup-pi.sh USERNAME caspian-shell-*.apk
 set -eu
 [ "$(id -u)" = 0 ] || { echo "run as root" >&2; exit 1; }
 user=${1:?usage: setup-pi.sh USERNAME FILE.apk}
@@ -25,4 +25,4 @@ if [ -f "$cfg" ]; then
         grep -qs "^$line" /boot/config.txt /boot/usercfg.txt || printf '\n%s\n' "$line" >>"$cfg"
     done
 fi
-echo "Done. Reboot, log in as $user on the console and run: nova-start"
+echo "Done. Reboot, log in as $user on the console and run: caspian-start"

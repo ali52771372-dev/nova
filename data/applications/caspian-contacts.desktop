@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Contacts
+Comment=CASPIAN contacts
+Exec=caspian-apps contacts
+Icon=caspian-contacts
+Categories=Office;ContactManagement;
+Terminal=false
+StartupWMClass=caspian-contacts
+X-Caspian-SingleEntry=true

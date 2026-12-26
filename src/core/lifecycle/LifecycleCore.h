@@ -1,9 +1,9 @@
 // LifecycleCore.h — Qt-free, header-only, C++17
 //
-// Core algorithms for the NOVA smart memory manager and Nova-style
+// Core algorithms for the CASPIAN smart memory manager and Caspian-style
 // app lifecycle. No Qt dependency so it can be unit-tested with plain g++ and
 // so the same logic is shared by the QML-facing wrapper (AppLifecycle) and by
-// a future shared daemon (novad).
+// a future shared daemon (caspiand).
 //
 // What this provides:
 //   ProcFs            low-level /proc readers (meminfo, per-pid status/stat/oom)
@@ -50,7 +50,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace nova::lifecycle {
+namespace caspian::lifecycle {
 
 using Clock = std::chrono::steady_clock;
 using Millis = std::chrono::milliseconds;
@@ -905,4 +905,4 @@ private:
 
 inline AppRegistry* AppRegistry::instance_ = nullptr;
 
-} // namespace nova::lifecycle
+} // namespace caspian::lifecycle

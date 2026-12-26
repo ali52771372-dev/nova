@@ -14,8 +14,8 @@ QtObject {
     property bool moreTiles: false
     property string layoutMode: "auto"
     property bool transparentTiles: true
-    readonly property string layoutPath: "/tmp/nova-preview-layout.json"
-    readonly property string settingsPath: "/tmp/nova-preview-settings.json"
+    readonly property string layoutPath: "/tmp/caspian-preview-layout.json"
+    readonly property string settingsPath: "/tmp/caspian-preview-settings.json"
     function listWallpapers() { return @WALLPAPERS@ }
     property int appsOffered: 1
     property bool dnd: false

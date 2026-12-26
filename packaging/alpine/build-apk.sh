@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build nova-shell .apk. Run as root on Alpine (a Pi, or a container).
+# Build caspian-shell .apk. Run as root on Alpine (a Pi, or a container).
 # Result: packaging/alpine/out/
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -10,12 +10,12 @@ root=$(cd "$here/../.." && pwd)
 apk add --no-cache alpine-sdk
 
 work=$(mktemp -d)
-mkdir -p "$work/recipe/nova-shell-2.0.0" "$here/out"
+mkdir -p "$work/recipe/caspian-shell-2.0.0" "$here/out"
 cp "$here/APKBUILD" "$work/recipe/"
-(cd "$root" && tar cf - CMakeLists.txt src apps data tests) | tar xf - -C "$work/recipe/nova-shell-2.0.0"
+(cd "$root" && tar cf - CMakeLists.txt src apps data tests) | tar xf - -C "$work/recipe/caspian-shell-2.0.0"
 cd "$work/recipe"
-tar czf nova-shell-2.0.0.tar.gz nova-shell-2.0.0
-rm -rf nova-shell-2.0.0
+tar czf caspian-shell-2.0.0.tar.gz caspian-shell-2.0.0
+rm -rf caspian-shell-2.0.0
 
 # No -i: it needs doas/sudo. We are root, so install the public key ourselves.
 abuild-keygen -a -n

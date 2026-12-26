@@ -11,7 +11,7 @@ die() { echo "XXX $*" >&2; exit 1; }
 rel=v$(cut -d. -f1,2 /etc/alpine-release)
 
 # ---- mirrors: switch to the next one whenever a download step fails
-MIRRORS="${NOVA_MIRROR:-} https://dl-cdn.alpinelinux.org/alpine https://mirrors.edge.kernel.org/alpine https://mirror.arvancloud.ir/alpine https://ftp.ir.freebsd.org/alpine"
+MIRRORS="${CASPIAN_MIRROR:-} https://dl-cdn.alpinelinux.org/alpine https://mirrors.edge.kernel.org/alpine https://mirror.arvancloud.ir/alpine https://ftp.ir.freebsd.org/alpine"
 use_mirror() {
     printf '%s/%s/main\n%s/%s/community\n' "$1" "$rel" "$1" "$rel" >/etc/apk/repositories
     [ -z "${R:-}" ] || cp /etc/apk/repositories "$R/etc/apk/repositories"
@@ -38,23 +38,23 @@ retry() {
 }
 
 R=""
-pick_mirror || die "no Alpine mirror reachable (set NOVA_MIRROR)"
+pick_mirror || die "no Alpine mirror reachable (set CASPIAN_MIRROR)"
 retry apk add --no-cache alpine-sdk e2fsprogs dosfstools mtools sfdisk || die "cannot install build tools"
 
-# ---- 1) build the NOVA package (skipped if an earlier run already made it)
-apkfile() { ls "$src"/packaging/alpine/out/nova-shell-[0-9]*.apk 2>/dev/null | head -n1; }
+# ---- 1) build the CASPIAN package (skipped if an earlier run already made it)
+apkfile() { ls "$src"/packaging/alpine/out/caspian-shell-[0-9]*.apk 2>/dev/null | head -n1; }
 if [ -z "$(apkfile)" ]; then
-    log "building NOVA"
+    log "building CASPIAN"
     if ! sh "$src/packaging/alpine/build-apk.sh"; then
         log "build failed -> retrying with one job (low memory)"
         pick_mirror || true
         if ! CMAKE_BUILD_PARALLEL_LEVEL=1 sh "$src/packaging/alpine/build-apk.sh"; then
             log "still failing -> retrying without in-window audio/video"
-            sed -i -e 's/NOVA_REQUIRE_MULTIMEDIA=ON/NOVA_REQUIRE_MULTIMEDIA=OFF/' \
+            sed -i -e 's/CASPIAN_REQUIRE_MULTIMEDIA=ON/CASPIAN_REQUIRE_MULTIMEDIA=OFF/' \
                    -e 's/qt6-qtmultimedia-ffmpeg//' -e 's/qt6-qtmultimedia-dev//' \
                    -e 's/qt6-qtmultimedia//' "$src/packaging/alpine/APKBUILD"
             CMAKE_BUILD_PARALLEL_LEVEL=1 sh "$src/packaging/alpine/build-apk.sh" ||
-                die "NOVA does not compile; send the error lines above"
+                die "CASPIAN does not compile; send the error lines above"
         fi
     fi
 fi
@@ -75,9 +75,9 @@ add() { apk --root "$R" add "$@"; }
 
 retry apk add --root "$R" --initdb --update-cache alpine-base linux-rpi raspberrypi-bootloader mkinitfs eudev \
     udev-init-scripts udev-init-scripts-openrc dbus e2fsprogs || die "base system failed"
-retry add --allow-untrusted "$(apkfile)" || die "installing NOVA failed"
+retry add --allow-untrusted "$(apkfile)" || die "installing CASPIAN failed"
 # the browser is a separate package built from the same sources
-browser=$(ls "$src"/packaging/alpine/out/nova-shell-browser-*.apk 2>/dev/null | head -n1)
+browser=$(ls "$src"/packaging/alpine/out/caspian-shell-browser-*.apk 2>/dev/null | head -n1)
 if [ -n "$browser" ]; then
     retry add --allow-untrusted "$(apkfile)" "$browser" || die "installing the browser failed"
 else
@@ -95,34 +95,34 @@ done
 # ---- 3) configuration
 log "configuring"
 printf '/dev/mmcblk0p2 / ext4 rw,noatime 0 1\n/dev/mmcblk0p1 /boot vfat rw,noatime 0 2\n' >"$R/etc/fstab"
-echo nova-pi >"$R/etc/hostname"
-printf '127.0.0.1 localhost nova-pi\n' >"$R/etc/hosts"
+echo caspian-pi >"$R/etc/hostname"
+printf '127.0.0.1 localhost caspian-pi\n' >"$R/etc/hosts"
 printf 'auto lo\niface lo inet loopback\n' >"$R/etc/network/interfaces"
 
 svc() { [ ! -e "$R/etc/init.d/$2" ] || ln -sf "/etc/init.d/$2" "$R/etc/runlevels/$1/$2"; }
 for s in devfs dmesg udev udev-trigger udev-settle; do svc sysinit $s; done
 for s in modules swclock sysctl hostname bootmisc syslog; do svc boot $s; done
 for s in dbus networkmanager bluetooth chronyd local; do svc default $s; done
-[ "${NOVA_SSH:-0}" != 1 ] || svc default sshd
+[ "${CASPIAN_SSH:-0}" != 1 ] || svc default sshd
 for s in mount-ro killprocs savecache; do svc shutdown $s; done
 
-pass=${NOVA_PASSWORD:-nova}
-chroot "$R" adduser -D -s /bin/ash nova
-printf 'nova:%s\n' "$pass" | chroot "$R" chpasswd
+pass=${CASPIAN_PASSWORD:-caspian}
+chroot "$R" adduser -D -s /bin/ash caspian
+printf 'caspian:%s\n' "$pass" | chroot "$R" chpasswd
 chroot "$R" passwd -l root >/dev/null
 for g in audio video input render netdev plugdev wheel; do
-    chroot "$R" addgroup nova "$g" 2>/dev/null || true
+    chroot "$R" addgroup caspian "$g" 2>/dev/null || true
 done
 
-# Reboot/Shut down buttons: NOVA calls loginctl, which Alpine does not have
+# Reboot/Shut down buttons: CASPIAN calls loginctl, which Alpine does not have
 mkdir -p "$R/etc/doas.d" "$R/usr/local/bin" "$R/etc/polkit-1/rules.d" \
     "$R/etc/local.d" "$R/etc/NetworkManager/system-connections"
-cat >"$R/etc/doas.d/nova.conf" <<'C'
+cat >"$R/etc/doas.d/caspian.conf" <<'C'
 permit persist :wheel
-permit nopass nova cmd /sbin/reboot
-permit nopass nova cmd /sbin/poweroff
+permit nopass caspian cmd /sbin/reboot
+permit nopass caspian cmd /sbin/poweroff
 C
-chmod 600 "$R/etc/doas.d/nova.conf"
+chmod 600 "$R/etc/doas.d/caspian.conf"
 cat >"$R/usr/local/bin/loginctl" <<'C'
 #!/bin/sh
 case "${1:-}" in
@@ -132,25 +132,25 @@ esac
 exit 1
 C
 chmod 755 "$R/usr/local/bin/loginctl"
-cat >"$R/etc/polkit-1/rules.d/50-nova.rules" <<'C'
+cat >"$R/etc/polkit-1/rules.d/50-caspian.rules" <<'C'
 polkit.addRule(function(action, subject) {
   if (action.id.indexOf("org.freedesktop.NetworkManager.") == 0 && subject.isInGroup("netdev"))
     return polkit.Result.YES;
 });
 C
-if [ -n "${NOVA_WIFI_SSID:-}" ]; then
+if [ -n "${CASPIAN_WIFI_SSID:-}" ]; then
     f=$R/etc/NetworkManager/system-connections/wifi.nmconnection
     printf '[connection]\nid=wifi\ntype=wifi\n[wifi]\nssid=%s\n[wifi-security]\nkey-mgmt=wpa-psk\npsk=%s\n' \
-        "$NOVA_WIFI_SSID" "${NOVA_WIFI_PSK:-}" >"$f"
+        "$CASPIAN_WIFI_SSID" "${CASPIAN_WIFI_PSK:-}" >"$f"
     chmod 600 "$f"
 fi
 
 # first boot: grow the root partition to fill the SD card
 cat >"$R/etc/local.d/10-expand.start" <<'C'
 #!/bin/sh
-[ -f /etc/nova-expanded ] && exit 0
+[ -f /etc/caspian-expanded ] && exit 0
 growpart /dev/mmcblk0 2; partx -u /dev/mmcblk0 2>/dev/null
-resize2fs /dev/mmcblk0p2 && touch /etc/nova-expanded
+resize2fs /dev/mmcblk0p2 && touch /etc/caspian-expanded
 C
 # compressed swap in RAM (Pi 3 has only 1 GB)
 cat >"$R/etc/local.d/20-zram.start" <<'C'
@@ -160,17 +160,17 @@ mkswap /dev/zram0 >/dev/null && swapon -p 100 /dev/zram0
 C
 chmod 755 "$R"/etc/local.d/*.start
 
-# start NOVA automatically on the screen, software rendering as a fallback
-sed -i 's|^tty1::.*|tty1::respawn:/bin/login -f nova|' "$R/etc/inittab"
-cat >"$R/home/nova/.profile" <<'C'
+# start CASPIAN automatically on the screen, software rendering as a fallback
+sed -i 's|^tty1::.*|tty1::respawn:/bin/login -f caspian|' "$R/etc/inittab"
+cat >"$R/home/caspian/.profile" <<'C'
 export PATH=/usr/local/bin:$PATH
 if [ "$(tty)" = /dev/tty1 ]; then
-    nova-start || NOVA_PLATFORM=linuxfb nova-start
-    echo "NOVA stopped. Log: ~/.cache/nova-shell.log"
+    caspian-start || CASPIAN_PLATFORM=linuxfb caspian-start
+    echo "CASPIAN stopped. Log: ~/.cache/caspian-shell.log"
 fi
 C
-mkdir -p "$R/home/nova/Music" "$R/home/nova/Videos" "$R/home/nova/Pictures" "$R/home/nova/Downloads"
-chroot "$R" chown -R nova:nova /home/nova
+mkdir -p "$R/home/caspian/Music" "$R/home/caspian/Videos" "$R/home/caspian/Pictures" "$R/home/caspian/Downloads"
+chroot "$R" chown -R caspian:caspian /home/caspian
 
 # ---- 4) kernel, firmware, boot files
 kver=$(ls "$R/lib/modules" | head -n1)
@@ -199,10 +199,10 @@ for f in bootcode.bin start.elf fixup.dat vmlinuz-rpi initramfs-rpi \
     bcm2710-rpi-3-b.dtb overlays/vc4-kms-v3d.dtbo; do
     [ -s "$R/boot/$f" ] || die "missing boot file: $f"
 done
-[ -x "$R/usr/bin/nova-shell" ] || die "nova-shell missing from image"
-[ -x "$R/usr/bin/nova-browser" ] || die "nova-browser missing from image"
+[ -x "$R/usr/bin/caspian-shell" ] || die "caspian-shell missing from image"
+[ -x "$R/usr/bin/caspian-browser" ] || die "caspian-browser missing from image"
 
-sh "$src/pi3/mkimage.sh" "$R" "$out/nova-pi3.img"
+sh "$src/pi3/mkimage.sh" "$R" "$out/caspian-pi3.img"
 rm -rf "$R"
-[ -n "${NOVA_PASSWORD:-}" ] || log "WARNING: password is 'nova' - change it with: passwd"
-log "DONE: $out/nova-pi3.img.gz"
+[ -n "${CASPIAN_PASSWORD:-}" ] || log "WARNING: password is 'caspian' - change it with: passwd"
+log "DONE: $out/caspian-pi3.img.gz"

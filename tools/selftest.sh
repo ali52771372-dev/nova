@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One-shot self test: runs unit tests, lints the QML, starts the shell and
-# every nova app headless for a few seconds and collects every warning.
+# every caspian app headless for a few seconds and collects every warning.
 # Usage: tools/selftest.sh [build-dir]      (default: build-desktop)
 # Send selftest.log back to get all problems fixed in one round.
 set -u
@@ -34,9 +34,9 @@ run_headless() {      # name seconds command...
   [ $rc -eq 124 ] && say "$name: stayed alive for ${secs}s  -> OK" || say "$name: exited early with code $rc  -> CHECK LOG"
 }
 
-[ -x "$B/nova-shell" ] && run_headless shell 8 "$B/nova-shell" --demo --no-lock
+[ -x "$B/caspian-shell" ] && run_headless shell 8 "$B/caspian-shell" --demo --no-lock
 for a in calc notes files clock sms contacts gallery monitor music video calendar; do
-  [ -x "$B/nova-apps" ] && run_headless "apps/$a" 4 "$B/nova-apps" "$a"
+  [ -x "$B/caspian-apps" ] && run_headless "apps/$a" 4 "$B/caspian-apps" "$a"
 done
 
 section "SUSPICIOUS LINES (unique)"

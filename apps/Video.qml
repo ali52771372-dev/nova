@@ -1,4 +1,4 @@
-// Video.qml - nova-apps video: library grid and a full-window player.
+// Video.qml - caspian-apps video: library grid and a full-window player.
 //
 // Same rule as Music: QtMultimedia when the build has it, otherwise the file
 // is handed to an external player (mpv/ffplay/xdg-open) and we say so.

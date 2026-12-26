@@ -1,6 +1,6 @@
 // DialerPage.qml - number pad for placing calls through ModemManager.
 import QtQuick
-import nova.shell
+import caspian.shell
 
 Rectangle {
     id: page

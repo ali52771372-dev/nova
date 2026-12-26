@@ -16,12 +16,12 @@ XWaylandManager::XWaylandManager(QObject *parent)
     : QObject(parent)
 {
     // X11 support is on by default whenever Xwayland is installed, so X11 apps
-    // "just work" without an opt-in flag. NOVA_XWAYLAND=0 forces it off;
-    // NOVA_XWAYLAND=1 forces it on (even if the binary isn't on PATH yet, so
+    // "just work" without an opt-in flag. CASPIAN_XWAYLAND=0 forces it off;
+    // CASPIAN_XWAYLAND=1 forces it on (even if the binary isn't on PATH yet, so
     // the spawn-failure message is shown).
     const bool hasXwayland =
         !QStandardPaths::findExecutable(QStringLiteral("Xwayland")).isEmpty();
-    const QByteArray env = qgetenv("NOVA_XWAYLAND");
+    const QByteArray env = qgetenv("CASPIAN_XWAYLAND");
     if (env.isEmpty())
         m_enabled = hasXwayland;
     else
@@ -75,7 +75,7 @@ void XWaylandManager::start()
     const QString exe = QStandardPaths::findExecutable(QStringLiteral("Xwayland"));
     if (exe.isEmpty()) {
         qWarning("XWaylandManager: Xwayland not found in PATH; X11 clients "
-                 "will not start. Install xwayland, or leave NOVA_XWAYLAND unset.");
+                 "will not start. Install xwayland, or leave CASPIAN_XWAYLAND unset.");
         return;
     }
 

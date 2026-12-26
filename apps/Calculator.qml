@@ -1,4 +1,4 @@
-// Calculator.qml - nova-apps calculator: 4-function, percent, sign, history,
+// Calculator.qml - caspian-apps calculator: 4-function, percent, sign, history,
 // physical keyboard support. The maths is the same code the shell shipped
 // before; what changed in 2.0 is that the result is never lost (history strip)
 // and a hardware keyboard works (a docked phone or a tablet).

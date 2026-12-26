@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=System Monitor
+Comment=CASPIAN system monitor
+Exec=caspian-apps monitor
+Icon=caspian-monitor
+Categories=System;Monitor;
+Terminal=false
+StartupWMClass=caspian-monitor
+X-Caspian-SingleEntry=true

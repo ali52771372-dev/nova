@@ -196,7 +196,7 @@ void LiveTileService::clearLiveContent(const QString &appId)
 static QString quickNotePath()
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
-           + QStringLiteral("/nova/quicknote.txt");
+           + QStringLiteral("/caspian/quicknote.txt");
 }
 
 QString LiveTileService::loadQuickNote() const

@@ -4,7 +4,7 @@
 // (QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software). No Wayland code
 // is loaded in this mode, so the same binary runs anywhere.
 import QtQuick
-import nova.shell
+import caspian.shell
 
 
 Window {
@@ -21,7 +21,7 @@ Window {
     width: demoW
     height: demoH
     visible: true
-    title: "NOVA Shell (demo mode)"
+    title: "CASPIAN Shell (demo mode)"
     color: Theme.background
 
     Rectangle {

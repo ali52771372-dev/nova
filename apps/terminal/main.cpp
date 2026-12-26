@@ -11,14 +11,14 @@
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
-    app.setOrganizationName(QStringLiteral("nova"));
-    app.setApplicationName(QStringLiteral("nova-terminal"));
+    app.setOrganizationName(QStringLiteral("caspian"));
+    app.setApplicationName(QStringLiteral("caspian-terminal"));
     app.setApplicationVersion(QStringLiteral("0.1.0"));
 
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE"))
         QQuickStyle::setStyle(QStringLiteral("Material"));
 
-    qmlRegisterType<TerminalView>("NOVA.Terminal", 1, 0, "TerminalView");
+    qmlRegisterType<TerminalView>("CASPIAN.Terminal", 1, 0, "TerminalView");
 
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed,

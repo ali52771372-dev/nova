@@ -6,7 +6,7 @@
 
 import QtQuick
 import QtQuick.Controls
-import nova.shell
+import caspian.shell
 
 Rectangle {
     id: ac

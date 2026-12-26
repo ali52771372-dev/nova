@@ -2,7 +2,7 @@
 // Backed by NetworkManager through NetworkService (nmcli).
 import QtQuick
 import QtQuick.Controls
-import nova.shell
+import caspian.shell
 
 Rectangle {
     id: page

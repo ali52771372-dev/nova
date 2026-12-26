@@ -1,13 +1,13 @@
 // Theme.qml - Kirigami-backed theme singleton (device builds).
 //
 // Kirigami.Units supplies the DPI-aware sizes; the colours deliberately do
-// NOT come from the KDE colour scheme any more - they follow the Nova
-// palette (black/white, flat grey panels, the 20 Nova accent colours),
+// NOT come from the KDE colour scheme any more - they follow the Caspian
+// palette (black/white, flat grey panels, the 20 Caspian accent colours),
 // switched by ShellSettings.dark.
 pragma Singleton
 import QtQuick
 import org.kde.kirigami as Kirigami
-import nova.shell
+import caspian.shell
 
 
 QtObject {
@@ -68,7 +68,7 @@ QtObject {
 
     // ---- animation budget --------------------------------------------
     // Multiplier for non-essential animation durations. 1.0 = full motion;
-    // 0 = reduce motion (instant). Set via NOVA_ANIM_SCALE=0 for weak GPUs.
+    // 0 = reduce motion (instant). Set via CASPIAN_ANIM_SCALE=0 for weak GPUs.
     // main.cpp publishes startupAnimScale from the env; default 1.0.
     readonly property real animationScale: (typeof startupAnimScale === "number")
                                            ? startupAnimScale : (lowRam ? 0.75 : 1.0)

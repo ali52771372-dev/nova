@@ -2,7 +2,7 @@
 //
 // A tile is a pinned app with a size:
 //   Small  = 1 x 2 units (a small square-ish tile)
-//   Medium = 2 x 2 units (the classic NOVA medium tile)
+//   Medium = 2 x 2 units (the classic CASPIAN medium tile)
 //   Wide   = 4 x 2 units (wide tile)
 // The model keeps one ordered list of tiles. `reflow(columnUnits)` runs a
 // first-fit packer that assigns every tile a (row, col) position on a grid
@@ -10,7 +10,7 @@
 // what makes the layout reflow automatically between portrait and
 // landscape / phone and desktop.
 //
-// Persistence: ~/.config/nova-shell/layout.json (atomic write).
+// Persistence: ~/.config/caspian-shell/layout.json (atomic write).
 #pragma once
 
 #include <QAbstractListModel>
@@ -127,7 +127,7 @@ private:
     void touch(bool persist = true);
     static int widthUnits(int type) { return type == Small ? 1 : (type == Medium ? 2 : 4); }
     // Small tiles are 1x1 units (two of them stack into one medium slot,
-    // exactly like NOVA); medium and wide are 2 units tall.
+    // exactly like CASPIAN); medium and wide are 2 units tall.
     static int heightUnits(int type) { return type == Small ? 1 : 2; }
 
     QList<Tile> m_tiles;

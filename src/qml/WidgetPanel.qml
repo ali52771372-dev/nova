@@ -8,7 +8,7 @@
 // LiveTileService ("LiveTiles" context property).
 import QtQuick
 import QtQuick.Controls
-import nova.shell
+import caspian.shell
 
 Item {
     id: panel

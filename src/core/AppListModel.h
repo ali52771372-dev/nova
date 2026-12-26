@@ -1,7 +1,7 @@
 // AppListModel.h - the "all apps" alphabetical list for the Start menu
 //
 // Wraps the AppLauncher scan results and exposes them for a ListView with
-// section headers (the A/B/C groups of the NOVA app list).
+// section headers (the A/B/C groups of the CASPIAN app list).
 #pragma once
 
 #include <QAbstractListModel>

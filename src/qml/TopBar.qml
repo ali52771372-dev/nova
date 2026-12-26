@@ -1,4 +1,4 @@
-// TopBar.qml - Nova style status bar.
+// TopBar.qml - Caspian style status bar.
 //
 //   left : Wi-Fi signal (only if a wireless interface exists)
 //   right: battery glyph + percentage, clock
@@ -6,7 +6,7 @@
 // All data comes from /sys and /proc through XHR (enabled in main.cpp):
 // no daemon, no D-Bus, practically no RAM.
 import QtQuick
-import nova.shell
+import caspian.shell
 
 Item {
     id: topBar
@@ -151,7 +151,7 @@ Item {
             }
         }
 
-        // Wi-Fi (four rising bars, like the Nova signal glyph) + active SSID.
+        // Wi-Fi (four rising bars, like the Caspian signal glyph) + active SSID.
         // Visible whenever the Wi-Fi radio is on (wifiBars >= 0); bars reflect
         // the active network's signal (0 = on but not associated).
         Row {

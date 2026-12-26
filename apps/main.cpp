@@ -1,5 +1,5 @@
-// nova-apps - four tiny Qt Quick apps for the shell: calc, notes, files, clock.
-//   nova-apps calc|notes|files|clock
+// caspian-apps - four tiny Qt Quick apps for the shell: calc, notes, files, clock.
+//   caspian-apps calc|notes|files|clock
 // Each one is a normal Wayland (or X11) client; the shell launches them
 // through the .desktop files in data/applications.
 #include <QDateTime>
@@ -44,7 +44,7 @@ class Helper : public QObject
 public:
     Helper()
     {
-        // Follow the shell's theme, and keep following it: Nova 2.0 apps read
+        // Follow the shell's theme, and keep following it: Caspian 2.0 apps read
         // the system theme instead of being launched in a fixed one, so a
         // change in Settings must repaint open windows without a restart and
         // there is no reason for a dark and a light launcher to exist.
@@ -150,7 +150,7 @@ public:
     // instead of pretending playback works.
     Q_INVOKABLE bool mediaAvailable() const
     {
-#ifdef NOVA_WITH_MULTIMEDIA
+#ifdef CASPIAN_WITH_MULTIMEDIA
         static const bool ok = probePlaybackBackend();
         return ok;
 #else
@@ -212,7 +212,7 @@ public:
         return QStringLiteral("%1 %2").arg(v, 0, 'f', i == 0 ? 0 : 1).arg(QLatin1String(u[i]));
     }
 
-    // ---- calendar (~/.local/share/nova/calendar.json)
+    // ---- calendar (~/.local/share/caspian/calendar.json)
     Q_INVOKABLE QVariantList loadEvents() const
     {
         QFile f(eventsPath());
@@ -235,7 +235,7 @@ public:
                && f.write(QJsonDocument(a).toJson(QJsonDocument::Compact)) >= 0;
     }
 
-    // ---- alarms (~/.local/share/nova/alarms.json): {time:"07:30", label, enabled}
+    // ---- alarms (~/.local/share/caspian/alarms.json): {time:"07:30", label, enabled}
     Q_INVOKABLE QVariantList loadAlarms() const
     {
         QFile f(alarmsPath());
@@ -523,7 +523,7 @@ public:
         QProcess::startDetached(QCoreApplication::applicationFilePath(), args);
     }
 
-    // ---- contacts (~/.local/share/nova/contacts.json)
+    // ---- contacts (~/.local/share/caspian/contacts.json)
     Q_INVOKABLE QVariantList loadContacts() const
     {
         QFile f(contactsPath());
@@ -725,7 +725,7 @@ signals:
     void callResult(const QString &error);
 
 private:
-#ifdef NOVA_WITH_MULTIMEDIA
+#ifdef CASPIAN_WITH_MULTIMEDIA
     static bool probePlaybackBackend()
     {
         // 1. Qt's own FFmpeg backend (Qt >= 6.5 usually; harmless to check)
@@ -753,14 +753,14 @@ private:
     }
 #endif
     // Exactly the file ShellSettings writes. AppConfigLocation is NOT that
-    // directory: nova-apps has no organisation set, so it resolves to
-    // ~/.config/nova-calculator. Using it made every app read a settings file
+    // directory: caspian-apps has no organisation set, so it resolves to
+    // ~/.config/caspian-calculator. Using it made every app read a settings file
     // that never existed - the app was stuck on the default theme and a theme
     // change in Settings could not reach an open window.
     static QString settingsPath()
     {
         return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-               + QStringLiteral("/nova/nova-shell/settings.json");
+               + QStringLiteral("/caspian/caspian-shell/settings.json");
     }
     void reloadTheme()
     {
@@ -776,7 +776,7 @@ private:
         }
         if (dark == m_dark && accent == m_accent)
             return;
-        qInfo("nova-apps: theme is now %s", dark ? "dark" : "light");
+        qInfo("caspian-apps: theme is now %s", dark ? "dark" : "light");
         m_dark = dark;
         m_accent = accent;
         emit themeChanged();
@@ -785,17 +785,17 @@ private:
     static QString alarmsPath()
     {
         return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
-               + QStringLiteral("/nova/alarms.json");
+               + QStringLiteral("/caspian/alarms.json");
     }
     static QString eventsPath()
     {
         return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
-               + QStringLiteral("/nova/calendar.json");
+               + QStringLiteral("/caspian/calendar.json");
     }
     static QString contactsPath()
     {
         return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
-               + QStringLiteral("/nova/contacts.json");
+               + QStringLiteral("/caspian/contacts.json");
     }
     static QString tail(const QString &number)
     {
@@ -811,7 +811,7 @@ private:
     static QString notesDir()
     {
         return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
-               + QStringLiteral("/nova/notes");
+               + QStringLiteral("/caspian/notes");
     }
     static bool validId(const QString &id)
     {
@@ -835,18 +835,18 @@ int main(int argc, char *argv[])
     const QString which = argc > 1 ? QString::fromLocal8Bit(argv[1]) : QStringLiteral("calc");
     struct App { const char *key, *qml, *desktop; };
     static const App apps[] = {
-        {"calc", "Calculator", "nova-calculator"}, {"notes", "Notes", "nova-notes"},
-        {"files", "Files", "nova-files"},           {"clock", "Clock", "nova-clock"},
-        {"sms", "Messages", "nova-messages"},       {"contacts", "Contacts", "nova-contacts"},
-        {"gallery", "Gallery", "nova-gallery"},     {"monitor", "Monitor", "nova-monitor"},
-        {"music", "Music", "nova-music"},           {"video", "Video", "nova-video"},
-        {"calendar", "Calendar", "nova-calendar"},
+        {"calc", "Calculator", "caspian-calculator"}, {"notes", "Notes", "caspian-notes"},
+        {"files", "Files", "caspian-files"},           {"clock", "Clock", "caspian-clock"},
+        {"sms", "Messages", "caspian-messages"},       {"contacts", "Contacts", "caspian-contacts"},
+        {"gallery", "Gallery", "caspian-gallery"},     {"monitor", "Monitor", "caspian-monitor"},
+        {"music", "Music", "caspian-music"},           {"video", "Video", "caspian-video"},
+        {"calendar", "Calendar", "caspian-calendar"},
     };
     const App *app = nullptr;
     for (const App &a : apps)
         if (which == QLatin1String(a.key)) app = &a;
     if (!app) {
-        qWarning("usage: nova-apps calc|notes|files|clock|sms|contacts|gallery|monitor|music|video|calendar [arg]");
+        qWarning("usage: caspian-apps calc|notes|files|clock|sms|contacts|gallery|monitor|music|video|calendar [arg]");
         return 2;
     }
 
@@ -872,7 +872,7 @@ int main(int argc, char *argv[])
     Helper helper;
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("Helper"), &helper);
-    // Nova 2.0: --light / --dark / --theme are accepted and ignored. Old
+    // Caspian 2.0: --light / --dark / --theme are accepted and ignored. Old
     // launchers passed them; the app now always follows the system theme, so a
     // stale entry opens the same single app instead of a lookalike twin.
     QString startArg;
@@ -885,13 +885,13 @@ int main(int argc, char *argv[])
             continue;
         }
         if (arg == QLatin1String("--light") || arg == QLatin1String("--dark")) {
-            qInfo("nova-apps: '%s' is obsolete - the app follows the system theme",
+            qInfo("caspian-apps: '%s' is obsolete - the app follows the system theme",
                   qUtf8Printable(arg));
             continue;
         }
         if (arg == QLatin1String("--theme")) {
             ++i;                                  // skip its value too
-            qInfo("nova-apps: '--theme' is obsolete - the app follows the system theme");
+            qInfo("caspian-apps: '--theme' is obsolete - the app follows the system theme");
             continue;
         }
         startArg = arg;
@@ -902,14 +902,14 @@ int main(int argc, char *argv[])
     engine.load(QUrl(QStringLiteral("qrc:/apps/%1.qml").arg(QLatin1String(app->qml))));
 
     // --screenshot <file>: let the window settle, grab it, quit. Same CI
-    // contract as nova-shell --screenshot, so every app can be reviewed
+    // contract as caspian-shell --screenshot, so every app can be reviewed
     // headlessly.
     if (!shotPath.isEmpty()) {
-        // NOVA_SCREENSHOT_DELAY lets CI grab the window later (e.g. after a
+        // CASPIAN_SCREENSHOT_DELAY lets CI grab the window later (e.g. after a
         // theme change written to settings.json) instead of at first paint.
         int delayMs = 1400;
-        if (qEnvironmentVariableIsSet("NOVA_SCREENSHOT_DELAY"))
-            delayMs = qMax(200, qEnvironmentVariableIntValue("NOVA_SCREENSHOT_DELAY"));
+        if (qEnvironmentVariableIsSet("CASPIAN_SCREENSHOT_DELAY"))
+            delayMs = qMax(200, qEnvironmentVariableIntValue("CASPIAN_SCREENSHOT_DELAY"));
         QTimer::singleShot(delayMs, &qapp, [&engine, shotPath]() {
             const auto windows = QGuiApplication::topLevelWindows();
             for (QWindow *w : windows) {

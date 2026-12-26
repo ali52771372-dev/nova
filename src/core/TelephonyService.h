@@ -5,7 +5,7 @@
 //   calls   : mmcli -m any --voice-list-calls -J   every 2.5 s (modem present)
 //   dial    : --voice-create-call=number=N, then mmcli -o ID --start
 //   answer  : mmcli -o ID --accept        hang up / reject: --hangup
-// Ringtone: pw-play / paplay on NOVA_RINGTONE or the freedesktop sound theme.
+// Ringtone: pw-play / paplay on CASPIAN_RINGTONE or the freedesktop sound theme.
 // Call audio routing is device specific; if `callaudiocli` (callaudiod) is
 // installed it is switched to call mode while a call is active.
 #pragma once

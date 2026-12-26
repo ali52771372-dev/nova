@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Video
+Comment=CASPIAN video player
+Exec=caspian-apps video
+Icon=caspian-video
+Categories=AudioVideo;Player;
+Terminal=false
+StartupWMClass=caspian-video
+X-Caspian-SingleEntry=true

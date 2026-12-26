@@ -1,8 +1,8 @@
-// test_lifecycle.cpp — standalone validation of the NOVA lifecycle core.
+// test_lifecycle.cpp — standalone validation of the CASPIAN lifecycle core.
 //
 // Compiles WITHOUT Qt:  g++ -std=c++17 -O2 -Wall -pthread
-//   tests/standalone/test_lifecycle.cpp -o /tmp/nova-lctest
-// Run:                  /tmp/nova-lctest
+//   tests/standalone/test_lifecycle.cpp -o /tmp/caspian-lctest
+// Run:                  /tmp/caspian-lctest
 //
 // Each test prints PASS/FAIL with real measured numbers. Exit code is non-zero
 // if any assertion fails. The numbers reported here are the ones cited in the
@@ -21,7 +21,7 @@
 #include <unistd.h>
 #include <vector>
 
-using namespace nova::lifecycle;
+using namespace caspian::lifecycle;
 
 static int g_pass = 0, g_fail = 0;
 static void check(bool cond, const std::string& name, const std::string& detail = "") {
@@ -338,7 +338,7 @@ static void test_batch_kill_under_pressure() {
 
 // ---------------------------------------------------------------------------
 int main() {
-    std::printf("=== NOVA lifecycle core — standalone test harness ===\n");
+    std::printf("=== CASPIAN lifecycle core — standalone test harness ===\n");
     std::printf("built " __DATE__ " " __TIME__ "\n");
 
     test_meminfo();

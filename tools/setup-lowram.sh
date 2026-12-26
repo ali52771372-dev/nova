@@ -1,5 +1,5 @@
 #!/bin/bash
-# setup-lowram.sh - tune a 512 MB-RAM device for the NOVA shell (Phase 3).
+# setup-lowram.sh - tune a 512 MB-RAM device for the CASPIAN shell (Phase 3).
 #
 # Real, idempotent system tuning for Raspberry-Pi-class boards (512 MB - 1 GB).
 # Run once as root on the device. It does NOT touch the shell binary; it
@@ -15,7 +15,7 @@
 #   3. Enables periodic page-cache reclaim via vm.vfs_cache_pressure so dentry/
 #      inode caches do not grow unbounded on a small box.
 #   4. Installs a systemd user drop-in that caps the shell at 160 MB and the
-#      novad daemon at 32 MB, with OOM-score protection so the UI is the last
+#      caspiand daemon at 32 MB, with OOM-score protection so the UI is the last
 #      thing the kernel kills.
 #   5. Drops clean caches once at the end as a baseline.
 #
@@ -27,9 +27,9 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
-ZRAM_SIZE_MB="${NOVA_ZRAM_SIZE_MB:-256}"
-ZRAM_DEV="${NOVA_ZRAM_DEV:-/dev/zram0}"
-ZRAM_ALGO="${NOVA_ZRAM_ALGO:-lz4}"   # lzo|lz4|zstd (lz4 is fastest on weak CPUs)
+ZRAM_SIZE_MB="${CASPIAN_ZRAM_SIZE_MB:-256}"
+ZRAM_DEV="${CASPIAN_ZRAM_DEV:-/dev/zram0}"
+ZRAM_ALGO="${CASPIAN_ZRAM_ALGO:-lz4}"   # lzo|lz4|zstd (lz4 is fastest on weak CPUs)
 
 echo "==> ZRAM swap ($ZRAM_SIZE_MB MB, $ZRAM_ALGO) on $ZRAM_DEV"
 # Reset any existing zram0 first.
@@ -52,23 +52,23 @@ sysctl -w vm.swappiness=60 >/dev/null      # 60 is right for ZRAM (faster than d
 sysctl -w vm.vfs_cache_pressure=200 >/dev/null
 sysctl -w vm.min_free_kbytes=16384 >/dev/null  # keep 16 MB free for interrupts
 # Persist for reboot.
-cat > /etc/sysctl.d/99-nova-lowram.conf <<EOF
+cat > /etc/sysctl.d/99-caspian-lowram.conf <<EOF
 vm.swappiness = 60
 vm.vfs_cache_pressure = 200
 vm.min_free_kbytes = 16384
 EOF
 
 echo "==> systemd user drop-in (MemoryMax + OOM protection)"
-DROPDIR="/etc/systemd/user/nova-shell.service.d"
+DROPDIR="/etc/systemd/user/caspian-shell.service.d"
 mkdir -p "$DROPDIR"
 cat > "$DROPDIR/lowram.conf" <<EOF
-# Installed by nova setup-lowram.sh — hard cap the shell on small devices.
+# Installed by caspian setup-lowram.sh — hard cap the shell on small devices.
 [Service]
 MemoryMax=160M
 MemoryHigh=128M
 OOMScoreAdjust=-400
 EOF
-DROPDIR2="/etc/systemd/user/novad.service.d"
+DROPDIR2="/etc/systemd/user/caspiand.service.d"
 mkdir -p "$DROPDIR2"
 cat > "$DROPDIR2/lowram.conf" <<EOF
 [Service]

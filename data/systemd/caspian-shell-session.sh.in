@@ -1,5 +1,5 @@
 #!/bin/sh
-# nova-shell-session.sh - session wrapper run by the systemd user unit.
+# caspian-shell-session.sh - session wrapper run by the systemd user unit.
 #
 # 1. starts the compositor
 # 2. waits for it to publish its environment
@@ -8,13 +8,13 @@
 
 set -eu
 
-XDG_CURRENT_DESKTOP=nova-shell
+XDG_CURRENT_DESKTOP=caspian-shell
 export XDG_CURRENT_DESKTOP
 
-ENV_FILE="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/nova.env"
+ENV_FILE="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/caspian.env"
 rm -f "$ENV_FILE"
 
-@BINDIR@/nova-shell &
+@BINDIR@/caspian-shell &
 SHELL_PID=$!
 
 # The shell writes WAYLAND_DISPLAY=<socket> into $ENV_FILE once its

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Messages
+Comment=CASPIAN SMS messages
+Exec=caspian-apps sms
+Icon=caspian-messages
+Categories=Network;Chat;
+Terminal=false
+StartupWMClass=caspian-messages
+X-Caspian-SingleEntry=true

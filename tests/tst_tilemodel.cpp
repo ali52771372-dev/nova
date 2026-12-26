@@ -1,5 +1,5 @@
 // tst_tilemodel.cpp - unit tests for the tile packer / model.
-// Build with NOVA_BUILD_TESTS=ON, run via ctest.
+// Build with CASPIAN_BUILD_TESTS=ON, run via ctest.
 #include <QtTest/QtTest>
 
 #include "TileModel.h"
@@ -105,7 +105,7 @@ void TestTileModel::jsonRoundTrip()
     TileModel m;
     m.setColumnUnits(6);
     m.loadFromApps({ app("a", TileModel::Wide), app("b", TileModel::Small) });
-    const QString path = QDir::temp().filePath("nova-tile-test.json");
+    const QString path = QDir::temp().filePath("caspian-tile-test.json");
     QVERIFY(m.save(path));
 
     TileModel r;
@@ -192,7 +192,7 @@ void TestTileModel::fixedPositionsPersistAndAutoArrangeResets()
     m.setColumnUnits(6);
     m.loadFromApps({ app("a", TileModel::Medium), app("b", TileModel::Small) });
     QVERIFY(m.placeTile(1, 6, 5));                  // row 6 is clamped to 4
-    const QString path = QDir::temp().filePath("nova-tile-fixed-test.json");
+    const QString path = QDir::temp().filePath("caspian-tile-fixed-test.json");
     QVERIFY(m.save(path));
 
     TileModel r;

@@ -444,7 +444,7 @@ void TelephonyService::playRingOnce()
 {
     if (!m_ringing || m_ringProc)
         return;
-    QString file = qEnvironmentVariable("NOVA_RINGTONE");
+    QString file = qEnvironmentVariable("CASPIAN_RINGTONE");
     if (file.isEmpty())
         file = QStringLiteral("/usr/share/sounds/freedesktop/stereo/phone-incoming-call.oga");
     if (!QFileInfo::exists(file))

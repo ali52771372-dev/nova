@@ -16,7 +16,7 @@
 // build time, Xwm::start() returns false and X11 stays disabled — everything
 // else keeps working).
 //
-// Opt-in: only starts when NOVA_XWAYLAND=1 is set, or enable() is called.
+// Opt-in: only starts when CASPIAN_XWAYLAND=1 is set, or enable() is called.
 #pragma once
 
 #include <QObject>
@@ -59,7 +59,7 @@ public:
     // Xwayland as WAYLAND_DISPLAY so it connects to THIS compositor.
     Q_INVOKABLE void setSocketName(const QString &name) { m_socketName = name; }
 
-    // Start Xwayland if enabled (env NOVA_XWAYLAND=1) and not already running.
+    // Start Xwayland if enabled (env CASPIAN_XWAYLAND=1) and not already running.
     // Safe to call unconditionally; no-op if disabled.
     Q_INVOKABLE void start();
 

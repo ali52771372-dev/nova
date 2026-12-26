@@ -1,12 +1,12 @@
-// Theme.qml - plain QtQuick theme (used when NOVA_WITH_KIRIGAMI=OFF).
+// Theme.qml - plain QtQuick theme (used when CASPIAN_WITH_KIRIGAMI=OFF).
 // Exposes exactly the same properties as the Kirigami variant.
 //
-// Palette and type follow Nova / Nova: pure black
+// Palette and type follow Caspian / Caspian: pure black
 // (or white) background, flat grey panels, light-weight clean type
-// and the 20 classic Nova accent colours.
+// and the 20 classic Caspian accent colours.
 pragma Singleton
 import QtQuick
-import nova.shell
+import caspian.shell
 
 
 QtObject {
@@ -22,7 +22,7 @@ QtObject {
     readonly property color border:     dark ? "#343434" : "#c4c4c4"
     readonly property color accent: ShellSettings.accentColor
 
-    // The 20 Nova accent colours (Settings > personalization)
+    // The 20 Caspian accent colours (Settings > personalization)
     readonly property var accentPalette: [
         "#a4c400", "#60a917", "#008a00", "#00aba9", "#1ba1e2",
         "#0078d7", "#0050ef", "#6a00ff", "#aa00ff", "#f472d0",
@@ -68,8 +68,8 @@ QtObject {
 
     // ---- animation budget --------------------------------------------
     // Multiplier applied to non-essential animation durations. 1.0 = full
-    // Nova motion; 0 = reduce motion (instant transitions). Set via
-    // NOVA_ANIM_SCALE=0 for weak GPUs that stutter on the turnstile/flip, or
+    // Caspian motion; 0 = reduce motion (instant transitions). Set via
+    // CASPIAN_ANIM_SCALE=0 for weak GPUs that stutter on the turnstile/flip, or
     // from Settings > personalization > Reduce motion (writes the same env).
     // main.cpp publishes startupAnimScale from the env; default 1.0.
     readonly property real animationScale: (typeof startupAnimScale === "number")

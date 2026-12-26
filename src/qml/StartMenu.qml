@@ -1,12 +1,12 @@
 // StartMenu.qml - the Start screen.
 //
-// Page 0: live tiles (no header, no search box - like NOVA) with the
+// Page 0: live tiles (no header, no search box - like CASPIAN) with the
 //         round "all apps" arrow under the last tile.
 // Page 1: alphabetical app list with a search box on top (swipe left or
 //         tap the arrow / the Search button).
 import QtQuick
 import QtQuick.Controls
-import nova.shell
+import caspian.shell
 
 Item {
     id: startMenuRoot
@@ -58,7 +58,7 @@ Item {
 
     // ---- wallpaper (decoded at screen size only: cheap on small devices)
     // Parallax: the picture is 20 % taller than the screen and moves at a
-    // fraction of the tile scroll speed (Nova Start background).
+    // fraction of the tile scroll speed (Caspian Start background).
     Image {
         x: 0
         width: parent.width

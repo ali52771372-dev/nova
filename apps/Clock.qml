@@ -1,6 +1,6 @@
-// Clock.qml - nova-apps clock: alarm list, stopwatch with laps, timer.
+// Clock.qml - caspian-apps clock: alarm list, stopwatch with laps, timer.
 //
-// Alarms are real entries on disk (~/.local/share/nova/alarms.json) and are
+// Alarms are real entries on disk (~/.local/share/caspian/alarms.json) and are
 // checked while this window is open; the shell's own notification banner is
 // fed through Helper.alarm(). A phone that forgets its alarms is worse than no
 // alarm at all, so the list survives restarts and a disabled alarm stays put.
