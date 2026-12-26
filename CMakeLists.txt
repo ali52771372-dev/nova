@@ -241,11 +241,13 @@ qt_add_executable(caspian-terminal
     src/terminal/TerminalView.cpp
 )
 
-qt_add_resources(caspian-terminal caspian_terminal_qml
-    PREFIX "/terminal"
-    BASE "${CMAKE_CURRENT_SOURCE_DIR}/apps/terminal"
-    FILES
-        apps/terminal/Terminal.qml
+set_source_files_properties(apps/terminal/Terminal.qml PROPERTIES QT_RESOURCE_ALIAS Terminal.qml)
+qt_add_qml_module(caspian-terminal
+    URI caspian.terminalapp
+    VERSION 1.0
+    RESOURCE_PREFIX "/terminal"
+    NO_RESOURCE_TARGET_PATH
+    QML_FILES apps/terminal/Terminal.qml
 )
 
 target_include_directories(caspian-terminal PRIVATE
@@ -415,10 +417,12 @@ if(Qt6Multimedia_FOUND)
 endif()
 
 qt_add_executable(caspian-apps apps/main.cpp)
-qt_add_resources(caspian-apps caspian_apps_qml
-    PREFIX "/apps"
-    BASE "${CMAKE_CURRENT_SOURCE_DIR}/apps"
-    FILES ${CASPIAN_APPS_QML}
+qt_add_qml_module(caspian-apps
+    URI caspian.apps
+    VERSION 1.0
+    RESOURCE_PREFIX "/"
+    NO_RESOURCE_TARGET_PATH
+    QML_FILES ${CASPIAN_APPS_QML}
 )
 if(Qt6Multimedia_FOUND)
     target_link_libraries(caspian-apps PRIVATE Qt6::Multimedia)
@@ -522,7 +526,7 @@ install(
     DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}
 )
 install(
-    PROGRAMS data/caspian-media-check data/caspian-audio-output
+    PROGRAMS data/caspian-media-check data/caspian-audio-output data/caspian-mem
     DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
@@ -566,3 +570,7 @@ if(CASPIAN_WITH_BROWSER AND TARGET PkgConfig::CASPIAN_GTK4 AND TARGET PkgConfig:
 elseif(CASPIAN_WITH_BROWSER)
     message(STATUS "GTK4 or WebKitGTK 6 missing: caspian-browser is not built")
 endif()
+
+# caspian-compress: pushes a background app's memory into zram
+add_executable(caspian-compress apps/compress/caspian-compress.c)
+install(TARGETS caspian-compress RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

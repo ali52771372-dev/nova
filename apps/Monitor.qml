@@ -33,6 +33,12 @@ AppBase {
         Meter { u: app.u; fg: app.fg; muted: app.muted; panel: app.panel; accent: app.accent; label: "CPU"; pct: app.info.cpuPct || 0; detail: (app.info.cpuPct || 0) + " %  ·  load " + (app.info.load || "") }
         Meter { u: app.u; fg: app.fg; muted: app.muted; panel: app.panel; accent: app.accent; label: "Memory"; pct: app.info.memPct || 0; detail: (app.info.memUsed || "") + " / " + (app.info.memTotal || "") }
         Meter { u: app.u; fg: app.fg; muted: app.muted; panel: app.panel; accent: app.accent; label: "Storage"; pct: app.info.diskPct || 0; detail: app.info.diskText || "" }
+        Text {
+            visible: !!app.info.zram
+            text: qsTr("Compressed: ") + (app.info.zram || "")
+            color: app.muted
+            font.pixelSize: app.u * 0.75
+        }
         Meter {
             u: app.u; fg: app.fg; muted: app.muted; panel: app.panel; accent: app.accent
             visible: (app.info.battery === undefined ? -1 : app.info.battery) >= 0

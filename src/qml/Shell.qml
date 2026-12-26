@@ -312,6 +312,10 @@ Item {
         bottomPadding: navBar.height + shellRoot.keyboardHeight
         visible: shellRoot.startProgress > 0.001
         opacity: shellRoot.startProgress
+        // While Start swings away, draw it once and animate that single
+        // picture instead of re-drawing every tile in every frame.
+        layer.enabled: !shellRoot.startVisible && shellRoot.startProgress > 0.001
+        layer.smooth: true
         tilesModel: tiles
         tileUnit: shellRoot.tileUnit
         wide: shellRoot.wideLayout

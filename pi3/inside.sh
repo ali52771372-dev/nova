@@ -88,7 +88,7 @@ fi
 : >"$out/skipped-packages.txt"
 for p in linux-firmware-brcm wireless-regdb networkmanager networkmanager-cli \
     networkmanager-wifi wpa_supplicant polkit bluez brightnessctl pulseaudio-utils \
-    chrony openssh doas ca-certificates cloud-utils-growpart e2fsprogs-extra sfdisk tzdata; do
+    chrony openssh doas ca-certificates rtkit cloud-utils-growpart e2fsprogs-extra sfdisk tzdata; do
     add "$p" || retry add "$p" || { echo "$p" >>"$out/skipped-packages.txt"; log "skipped: $p"; }
 done
 
@@ -121,6 +121,7 @@ cat >"$R/etc/doas.d/caspian.conf" <<'C'
 permit persist :wheel
 permit nopass caspian cmd /sbin/reboot
 permit nopass caspian cmd /sbin/poweroff
+permit nopass caspian cmd /usr/bin/caspian-compress
 C
 chmod 600 "$R/etc/doas.d/caspian.conf"
 cat >"$R/usr/local/bin/loginctl" <<'C'
@@ -155,8 +156,10 @@ C
 # compressed swap in RAM (Pi 3 has only 1 GB)
 cat >"$R/etc/local.d/20-zram.start" <<'C'
 #!/bin/sh
-modprobe zram && echo 512M >/sys/block/zram0/disksize &&
-mkswap /dev/zram0 >/dev/null && swapon -p 100 /dev/zram0
+modprobe zram || exit 0
+echo zstd >/sys/block/zram0/comp_algorithm 2>/dev/null
+echo 768M >/sys/block/zram0/disksize && mkswap /dev/zram0 >/dev/null && swapon -p 100 /dev/zram0
+sysctl -qw vm.page-cluster=0 vm.swappiness=100
 C
 chmod 755 "$R"/etc/local.d/*.start
 
@@ -164,6 +167,8 @@ chmod 755 "$R"/etc/local.d/*.start
 sed -i 's|^tty1::.*|tty1::respawn:/bin/login -f caspian|' "$R/etc/inittab"
 cat >"$R/home/caspian/.profile" <<'C'
 export PATH=/usr/local/bin:$PATH
+# the music player keeps running (and is not compressed) in the background
+export CASPIAN_NOFREEZE=caspian-music,caspian-music.desktop
 if [ "$(tty)" = /dev/tty1 ]; then
     caspian-start || CASPIAN_PLATFORM=linuxfb caspian-start
     echo "CASPIAN stopped. Log: ~/.cache/caspian-shell.log"
@@ -171,6 +176,13 @@ fi
 C
 mkdir -p "$R/home/caspian/Music" "$R/home/caspian/Videos" "$R/home/caspian/Pictures" "$R/home/caspian/Downloads"
 chroot "$R" chown -R caspian:caspian /home/caspian
+
+# audio buffers, real-time priority, CPU governor, full animations
+log "tuning audio and speed"
+cp /etc/resolv.conf "$R/etc/resolv.conf"
+chroot "$R" sh -s apply <"$src/pi3/tune.sh" >/dev/null 2>&1 || log "tuning reported an error"
+rm -f "$R/etc/resolv.conf"
+[ -f "$R/etc/pipewire/pipewire.conf.d/50-caspian.conf" ] || die "tuning was not applied"
 
 # ---- 4) kernel, firmware, boot files
 kver=$(ls "$R/lib/modules" | head -n1)

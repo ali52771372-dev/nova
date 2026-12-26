@@ -1,7 +1,7 @@
 name: caspian-pi3-image
 on:
   push:
-    branches: [caspian-pi3-image, caspian-3.3]
+    branches: [caspian]
   workflow_dispatch:
 jobs:
   image:

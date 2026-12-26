@@ -79,6 +79,8 @@ public:
     Q_INVOKABLE qint64 totalMemoryKb() const;       // MemTotal, 0 if unknown
     Q_INVOKABLE void freezeProcess(qint64 pid, bool freeze);
     Q_INVOKABLE void killProcess(qint64 pid);
+    // Move a stopped app's memory into compressed swap (see apps/compress).
+    Q_INVOKABLE void compressProcess(qint64 pid);
     // apps in $CASPIAN_NOFREEZE are never frozen; apps in $CASPIAN_NOKILL are never
     // killed (separate concerns: a music player must not freeze, a VoIP call
     // must not be killed). Both are checked.

@@ -322,6 +322,20 @@ void AppLauncher::freezeProcess(qint64 pid, bool freeze)
     ProcessTree::signalTree(static_cast<pid_t>(pid), freeze ? SIGSTOP : SIGCONT);
 }
 
+void AppLauncher::compressProcess(qint64 pid)
+{
+    if (pid <= 1 || qEnvironmentVariableIntValue("CASPIAN_NOCOMPRESS") == 1)
+        return;
+    const QString doas = QStandardPaths::findExecutable(QStringLiteral("doas"));
+    const QString tool = QStandardPaths::findExecutable(QStringLiteral("caspian-compress"));
+    if (doas.isEmpty() || tool.isEmpty())
+        return;
+    auto *p = new QProcess(this);
+    p->setProcessChannelMode(QProcess::ForwardedChannels);   // result goes to the log
+    connect(p, &QProcess::finished, p, &QObject::deleteLater);
+    p->start(doas, { QStringLiteral("-n"), tool, QString::number(pid) });
+}
+
 void AppLauncher::killProcess(qint64 pid)
 {
     if (pid <= 1)

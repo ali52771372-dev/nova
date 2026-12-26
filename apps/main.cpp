@@ -613,6 +613,13 @@ public:
         m.insert(QStringLiteral("memTotal"), humanSize(total * 1024));
         m.insert(QStringLiteral("memUsed"), humanSize((total - avail) * 1024));
         m.insert(QStringLiteral("memPct"), total > 0 ? int(100 * (total - avail) / total) : 0);
+        // compressed memory: original size and what it really occupies
+        const QStringList z = readTrim(QStringLiteral("/sys/block/zram0/mm_stat"))
+                                  .simplified().split(QLatin1Char(' '));
+        m.insert(QStringLiteral("zram"), z.size() > 2 && z.at(0).toLongLong() > 0
+                 ? tr("%1 of apps held in %2").arg(humanSize(z.at(0).toLongLong()),
+                                                  humanSize(z.at(2).toLongLong()))
+                 : QString());
         m.insert(QStringLiteral("swapPct"), swapT > 0 ? int(100 * (swapT - swapF) / swapT) : 0);
         // cpu (usage since the previous call)
         QFile sf(QStringLiteral("/proc/stat"));

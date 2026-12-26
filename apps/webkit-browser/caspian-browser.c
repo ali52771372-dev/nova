@@ -57,6 +57,36 @@ static void update_chrome(void);
 static void on_title(WebKitWebView *v, GParamSpec *ps, gpointer data);
 static void on_uri(WebKitWebView *v, GParamSpec *ps, gpointer data);
 
+/* ---- remember the open tabs -------------------------------------------- */
+
+/* The system may close a background browser when memory runs out: the list of
+ * open pages is kept on disk and comes back at the next start. */
+static gboolean restoring = FALSE;
+
+static char *tabs_file(void)
+{
+    return g_build_filename(g_get_user_data_dir(), "caspian-browser", "tabs", NULL);
+}
+
+static void save_tabs(void)
+{
+    if (restoring)
+        return;
+    GString *s = g_string_new(NULL);
+    g_string_append_printf(s, "%d\n", cur);
+    for (int i = 0; i < ntabs; i++) {
+        char *title = g_strdelimit(g_strdup(tabs[i].title ? tabs[i].title : ""), "\t\n\r", ' ');
+        g_string_append_printf(s, "%s\t%s\n", tabs[i].url ? tabs[i].url : "", title);
+        g_free(title);
+    }
+    char *path = tabs_file(), *dir = g_path_get_dirname(path);
+    g_mkdir_with_parents(dir, 0700);
+    g_file_set_contents_full(path, s->str, -1, G_FILE_SET_CONTENTS_CONSISTENT, 0600, NULL);
+    g_free(dir);
+    g_free(path);
+    g_string_free(s, TRUE);
+}
+
 /* ---- discard / restore ------------------------------------------------- */
 
 static void on_snapshot(GObject *src, GAsyncResult *res, gpointer data)
@@ -147,6 +177,7 @@ static void on_title(WebKitWebView *v, GParamSpec *ps, gpointer data)
     g_free(t->title);
     t->title = g_strdup(title && *title ? title : "New tab");
     gtk_button_set_label(GTK_BUTTON(t->button), t->title);
+    save_tabs();
     update_chrome();
 }
 
@@ -156,6 +187,7 @@ static void on_uri(WebKitWebView *v, GParamSpec *ps, gpointer data)
     (void)v;
     g_free(t->url);
     t->url = g_strdup(webkit_web_view_get_uri(v));
+    save_tabs();
     if (cur >= 0 && &tabs[cur] == t)
         update_chrome();
 }
@@ -174,6 +206,7 @@ static void select_tab(int i)
     }
     enforce_limit();
     update_chrome();
+    save_tabs();
     if (tabs[i].view)
         gtk_widget_grab_focus(GTK_WIDGET(tabs[i].view));
 }
@@ -184,7 +217,8 @@ static void on_tab_clicked(GtkButton *b, gpointer data)
     select_tab(GPOINTER_TO_INT(data));
 }
 
-static void new_tab(const char *url)
+/* add a tab without loading it */
+static void add_tab(const char *url, const char *title)
 {
     if (ntabs >= MAX_TABS)
         return;
@@ -194,16 +228,47 @@ static void new_tab(const char *url)
     gtk_widget_set_hexpand(t->page, TRUE);
     gtk_widget_set_vexpand(t->page, TRUE);
     gtk_stack_add_child(GTK_STACK(stack), t->page);
-    t->button = gtk_button_new_with_label("New tab");
+    t->button = gtk_button_new_with_label(title && *title ? title : "New tab");
     gtk_widget_add_css_class(t->button, "tab");
     g_signal_connect(t->button, "clicked", G_CALLBACK(on_tab_clicked), GINT_TO_POINTER(ntabs));
     gtk_box_append(GTK_BOX(tabstrip), t->button);
     t->url = g_strdup(url ? url : "");
-    t->title = g_strdup("New tab");
+    t->title = g_strdup(title && *title ? title : "New tab");
     ntabs++;
-    select_tab(ntabs - 1);
-    if (url && *url)
-        webkit_web_view_load_uri(tabs[ntabs - 1].view, url);
+}
+
+static void new_tab(const char *url)
+{
+    if (ntabs >= MAX_TABS)
+        return;
+    add_tab(url, NULL);
+    select_tab(ntabs - 1);      /* creates the view and loads the address */
+}
+
+/* returns TRUE when at least one tab came back */
+static gboolean load_tabs(void)
+{
+    char *path = tabs_file(), *data = NULL;
+    gboolean ok = g_file_get_contents(path, &data, NULL, NULL);
+    g_free(path);
+    if (!ok)
+        return FALSE;
+    char **lines = g_strsplit(data, "\n", -1);
+    restoring = TRUE;
+    for (int i = 1; lines[0] && lines[i]; i++) {
+        if (!*lines[i])
+            continue;
+        char **f = g_strsplit(lines[i], "\t", 2);
+        add_tab(f[0], f[1]);
+        g_strfreev(f);
+    }
+    int want = lines[0] ? atoi(lines[0]) : 0;
+    if (ntabs > 0)
+        select_tab(want >= 0 && want < ntabs ? want : 0);
+    restoring = FALSE;
+    g_strfreev(lines);
+    g_free(data);
+    return ntabs > 0;
 }
 
 /* ---- address bar and navigation ---------------------------------------- */
@@ -321,7 +386,8 @@ static void activate(GtkApplication *app, gpointer d)
 
     /* CASPIAN_START_URL / CASPIAN_TEST_TABS: used by the tests only */
     const char *start = g_getenv("CASPIAN_START_URL");
-    new_tab(start);
+    if (!load_tabs() || (start && *start))
+        new_tab(start);
     const char *nt = g_getenv("CASPIAN_TEST_TABS");
     for (int k = 1; nt && k < atoi(nt); k++)
         new_tab(start);

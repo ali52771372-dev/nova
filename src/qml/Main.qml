@@ -177,8 +177,8 @@ Window {
                 item.thumbVersion += 1
                 root.refreshTasks()
             }
-        }, Qt.size(Math.max(1, Math.round(item.width / 2)),
-                   Math.max(1, Math.round(item.height / 2))))
+        }, Qt.size(Math.max(1, Math.round(item.width / 3)),
+                   Math.max(1, Math.round(item.height / 3))))
     }
     // Home is a real background transition. Keep clients alive for Task View,
     // but detach them from the visible app stack. The active surface gets a
@@ -285,8 +285,12 @@ Window {
     //    most disposable / least-recently-used apps until the safe band
     // Apps in $CASPIAN_NOFREEZE are never frozen; in $CASPIAN_NOKILL never killed.
     readonly property int freezeDelayMs: 4000
+    // later than the freeze, so quick back-and-forth switching stays instant
+    readonly property int compressDelayMs: 10000
 
     function thaw(it) {
+        if (it)
+            it.compressed = false
         if (it && it.frozen) {
             const appId = appIdOf(it)
             if (appId.length && AppLifecycle.thaw(appId)) {
@@ -343,6 +347,10 @@ Window {
                     AppLauncher.freezeProcess(it.pid, true)
                     it.frozen = true
                 }
+            }
+            if (it.frozen && !it.compressed && now - it.lastActive > compressDelayMs) {
+                it.compressed = true
+                AppLauncher.compressProcess(it.pid)
             }
         }
         // Delegate pressure-driven actions (drop caches -> freeze -> batch-kill
@@ -432,6 +440,7 @@ Window {
             property alias forceTimer: forceTimer
             // app lifecycle (see manageApps)
             property bool frozen: false
+            property bool compressed: false
             property double lastActive: Date.now()
             readonly property int pid: (surface && surface.client) ? surface.client.processId : 0
 

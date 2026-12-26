@@ -72,6 +72,23 @@ console)
     else
         # some drivers keep the old mode otherwise (black screen)
         export QT_QPA_EGLFS_ALWAYS_SET_MODE=1
+        # A small GPU cannot animate 1080p smoothly: use 720p when the screen
+        # offers it. Other screens keep their own mode.
+        # CASPIAN_NATIVE_RES=1 turns this off.
+        if [ "${CASPIAN_NATIVE_RES:-0}" != 1 ] && [ -z "${QT_QPA_EGLFS_KMS_CONFIG:-}" ]; then
+            drm=${CASPIAN_DRM_SYSFS:-/sys/class/drm}
+            for c in "$drm"/card*-HDMI-A-*; do
+                [ "$(cat "$c/status" 2>/dev/null)" = connected ] || continue
+                pref=$(head -n1 "$c/modes")
+                h=${pref#*x}; h=${h%%[!0-9]*}
+                if [ "${h:-0}" -gt 800 ] && grep -qx 1280x720 "$c/modes"; then
+                    printf '{ "outputs": [ { "name": "HDMI%s", "mode": "1280x720" } ] }\n' \
+                        "${c##*-}" >"$XDG_RUNTIME_DIR/caspian-kms.json"
+                    export QT_QPA_EGLFS_KMS_CONFIG="$XDG_RUNTIME_DIR/caspian-kms.json"
+                fi
+                break
+            done
+        fi
     fi
     # touchscreen / mouse / keyboard come straight from libinput
     if ! ls /dev/dri/card* >/dev/null 2>&1 && [ "$plat" = eglfs ]; then
