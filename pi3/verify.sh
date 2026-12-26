@@ -33,7 +33,9 @@ dbus-run-session sh -c '
   pid=$(pgrep -x caspian-browser | head -n1)
   [ -n "$pid" ] || { echo "BROWSER-FAIL not running"; tail -8 /tmp/b.log; exit 1; }
   echo "BROWSER-OK running"
-  stop() { for p in $(pgrep -f "caspian-browser|WebKit|bwrap|xdg-dbus"); do kill -$1 $p 2>/dev/null; done; }
+  # only the browser and its children (never this test shell)
+  tree() { echo $1; for c in $(pgrep -P $1); do tree $c; done; }
+  stop() { for p in $(tree $pid); do kill -$1 $p 2>/dev/null; done; }
   stop STOP
   doas -n /usr/bin/caspian-compress $pid; echo "compress exit=$?"
   stop CONT; sleep 8
@@ -46,7 +48,10 @@ dbus-run-session sh -c '
   pkill -x caspian-browser
 '
 T
-docker run --rm -i --privileged caspian-test /bin/su caspian -s /bin/sh <ct.sh 2>&1 | grep -vE 'WARNING|dbus-daemon|SpiRegistry|^$'
+timeout 420 docker run --name ct --rm -i --privileged caspian-test /bin/su caspian -s /bin/sh <ct.sh >ct.log 2>&1
+rc=$?; docker rm -f ct >/dev/null 2>&1
+grep -vE 'WARNING|dbus-daemon|SpiRegistry|^$' ct.log
+[ $rc = 0 ] || echo "CONTAINER-TEST exit=$rc"
 swapoff /mnt/t.swap; rm -f /mnt/t.swap
 rm -f "$m/tmp/shot.png"; pkill -f dbus-daemon.*caspian 2>/dev/null; sleep 2
 cp "$m/boot/vmlinuz-rpi" "$m/boot/initramfs-rpi" "$m/boot/bcm2710-rpi-3-b.dtb" "$b/"

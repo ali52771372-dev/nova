@@ -22,6 +22,7 @@ jobs:
           path: out/*
           compression-level: 0
       - name: Test image
+        timeout-minutes: 25
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q qemu-system-arm
           sudo sh pi3/verify.sh
