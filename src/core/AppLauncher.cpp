@@ -15,6 +15,7 @@
 #include <QFileInfo>
 #include <QDateTime>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QProcessEnvironment>
 #include <QSaveFile>
 #include <QSet>
