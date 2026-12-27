@@ -320,8 +320,24 @@ Window {
         }
     }
     function sendBackToApp() {
+        const item = currentApp
+        const appId = item && item.toplevel ? item.toplevel.appId : ""
+        // the video player: Back closes it
+        if (appId === "mpv") {
+            item.toplevel.sendClose()
+            return
+        }
+        // Only Caspian's own apps answer Escape as "back". For anything else
+        // (and the terminal, where Escape is a real key) Back goes to Start.
+        const understandsBack = appId === "org.caspian.browser"
+            || (appId.indexOf("caspian-") === 0 && appId !== "caspian-terminal")
+        if (!understandsBack) {
+            shell.startVisible = true
+            return
+        }
         if (!comp.defaultSeat)
             return
+        item.takeFocus()
         comp.defaultSeat.sendKeyEvent(Qt.Key_Escape, true)
         comp.defaultSeat.sendKeyEvent(Qt.Key_Escape, false)
     }
@@ -633,6 +649,11 @@ Window {
                 root.appItems = [item].concat(root.appItems)
                 root.appCount = root.appItems.length
                 // keep the switcher's titles fresh
+                // an app with nowhere to go back to asks to be minimised
+                toplevel.setMinimized.connect(function () {
+                    if (item === root.currentApp)
+                        shell.startVisible = true
+                })
                 toplevel.titleChanged.connect(root.refreshTasks)
                 toplevel.appIdChanged.connect(root.refreshTasks)
                 // Register the REAL running pid (the Wayland client's process)

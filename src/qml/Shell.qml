@@ -202,7 +202,9 @@ Item {
 
     // bumped whenever the tiles should play their entrance animation
     property int entranceSerial: 0
-    onStartVisibleChanged: if (startVisible) entranceSerial++
+    // Coming back from an app plays only the swing of the whole screen (the
+    // mirror image of leaving). The tile-by-tile cascade on top of it was too
+    // much for a small GPU; it still plays at start-up and after unlocking.
 
     Component.onCompleted: {
         if (typeof startupWallpaper === "string" && startupWallpaper.length > 0)
@@ -312,9 +314,9 @@ Item {
         bottomPadding: navBar.height + shellRoot.keyboardHeight
         visible: shellRoot.startProgress > 0.001
         opacity: shellRoot.startProgress
-        // While Start swings away, draw it once and animate that single
+        // While Start swings in or away, draw it once and animate that single
         // picture instead of re-drawing every tile in every frame.
-        layer.enabled: !shellRoot.startVisible && shellRoot.startProgress > 0.001
+        layer.enabled: shellRoot.startProgress > 0.001 && shellRoot.startProgress < 0.999
         layer.smooth: true
         tilesModel: tiles
         tileUnit: shellRoot.tileUnit

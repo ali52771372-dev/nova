@@ -1,7 +1,7 @@
 # Contributor: caspian
 pkgname=caspian-shell
 pkgver=2.0.0
-pkgrel=2
+pkgrel=3
 pkgdesc="CASPIAN Shell - Qt6 Wayland shell"
 url="https://localhost/caspian"
 arch="aarch64 armv7 x86_64"
@@ -10,6 +10,7 @@ license="custom"
 depends="
 	qt6-qtbase-x11 qt6-qtdeclarative qt6-qtwayland qt6-qtsvg
 	qt6-qtmultimedia qt6-qtmultimedia-ffmpeg
+	mpv
 	pipewire wireplumber pipewire-pulse pipewire-alsa alsa-utils
 	mesa-dri-gallium mesa-egl mesa-gles dbus eudev font-dejavu
 	"

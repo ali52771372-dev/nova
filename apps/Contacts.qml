@@ -2,6 +2,11 @@ import QtQuick
 
 AppBase {
     id: app
+    backHandler: function () {
+        if (mode === "edit") { mode = sel >= 0 ? "detail" : "list"; return true }
+        if (mode === "detail") { mode = "list"; return true }
+        return false
+    }
     heading: "PEOPLE"
     subtitle: mode === "list" ? "contacts" : (mode === "detail" ? "contact" : "edit")
     maxContent: u * 34

@@ -4,6 +4,10 @@ import QtQuick
 
 AppBase {
     id: app
+    backHandler: function () {
+        if (current !== "") { closeNote(); return true }
+        return false
+    }
     heading: "PRODUCTIVITY"
     subtitle: current === "" ? "notes" : "edit"
     maxContent: u * 40

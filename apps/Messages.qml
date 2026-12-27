@@ -2,6 +2,10 @@ import QtQuick
 
 AppBase {
     id: app
+    backHandler: function () {
+        if (thread !== "" || composing) { closeThread(); return true }
+        return false
+    }
     heading: "MESSAGING"
     maxContent: u * 40
     subtitle: thread === "" ? (composing ? "new" : "messages") : shownName

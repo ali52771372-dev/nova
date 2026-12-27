@@ -2,6 +2,10 @@ import QtQuick
 
 AppBase {
     id: app
+    backHandler: function () {
+        if (viewing >= 0) { viewing = -1; return true }
+        return false
+    }
     heading: "PICTURES"
     subtitle: "photos"
     maxContent: 100000          // use the whole window

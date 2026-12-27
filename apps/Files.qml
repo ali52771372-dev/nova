@@ -8,6 +8,10 @@ import QtQuick
 
 AppBase {
     id: app
+    backHandler: function () {
+        if (path !== Helper.home() && path !== "/") { up(); return true }
+        return false
+    }
     heading: "FILES"
     subtitle: path === "/" ? "/" : path.split("/").pop()
     maxContent: u * 44

@@ -25,6 +25,20 @@ Window {
 
     property string heading: "CASPIAN"
     property string subtitle: ""
+
+    // The shell's Back button arrives as Escape. An app with sub-pages sets
+    // backHandler to step back and return true; otherwise Back goes to Start
+    // and the app stays open.
+    property var backHandler: null
+    Shortcut {
+        sequence: "Escape"
+        onActivated: {
+            if (win.backHandler && win.backHandler())
+                return
+            win.showNormal()
+            win.showMinimized()
+        }
+    }
     default property alias content: body.data
 
     readonly property color bg: Helper.dark ? "#000000" : "#ffffff"

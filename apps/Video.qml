@@ -6,6 +6,10 @@ import QtQuick
 
 AppBase {
     id: app
+    backHandler: function () {
+        if (playing) { close(); return true }
+        return false
+    }
     heading: "ENTERTAINMENT"
     subtitle: playing ? "now playing" : "video"
     maxContent: u * 46
@@ -39,7 +43,10 @@ AppBase {
             return
         const v = filtered[i]
         notice = ""
-        if (player) {
+        // mpv decodes in hardware on the Pi; the built-in player does not
+        if (Helper.hasMpv()) {
+            Helper.openExternally(v.path)
+        } else if (player) {
             player.play(v.url, v.title, v.size)
             playing = true
         } else if (app.canPlay) {

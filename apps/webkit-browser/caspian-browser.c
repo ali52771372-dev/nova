@@ -330,11 +330,29 @@ static GtkWidget *nav_button(const char *glyph, GCallback cb)
     return b;
 }
 
+/* Back (sent by the shell as Escape): previous page, else go to Start */
+static gboolean on_key(GtkEventControllerKey *c, guint keyval, guint code,
+                       GdkModifierType mods, gpointer window)
+{
+    (void)c; (void)code; (void)mods;
+    if (keyval != GDK_KEY_Escape)
+        return FALSE;
+    if (ntabs > 0 && tabs[cur].view && webkit_web_view_can_go_back(tabs[cur].view))
+        webkit_web_view_go_back(tabs[cur].view);
+    else
+        gtk_window_minimize(GTK_WINDOW(window));
+    return TRUE;
+}
+
 static void activate(GtkApplication *app, gpointer d)
 {
     (void)d;
     apply_css();
     window = gtk_application_window_new(app);
+    GtkEventController *keys = gtk_event_controller_key_new();
+    gtk_event_controller_set_propagation_phase(keys, GTK_PHASE_CAPTURE);
+    g_signal_connect(keys, "key-pressed", G_CALLBACK(on_key), window);
+    gtk_widget_add_controller(GTK_WIDGET(window), keys);
     gtk_window_set_title(GTK_WINDOW(window), "Browser");
     gtk_window_set_default_size(GTK_WINDOW(window), 480, 800);
 

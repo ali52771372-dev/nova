@@ -159,6 +159,10 @@ public:
     }
     // Playback without QtMultimedia: hand the file to an external player that a
     // lightweight install usually has. Returns the program used or "".
+    Q_INVOKABLE bool hasMpv() const
+    {
+        return !QStandardPaths::findExecutable(QStringLiteral("mpv")).isEmpty();
+    }
     Q_INVOKABLE QString openExternally(const QString &path) const
     {
         if (!QFileInfo::exists(path))
@@ -166,7 +170,24 @@ public:
         for (const QString &p : {QStringLiteral("mpv"), QStringLiteral("ffplay"),
                                  QStringLiteral("gst-play-1.0")}) {
             if (!QStandardPaths::findExecutable(p).isEmpty()) {
-                QProcess::startDetached(p, {path});
+                QStringList args;
+                if (p == QLatin1String("mpv")) {
+                    // hardware H.264 decoding on the Pi, cheap scaling, sound
+                    // through the sound server; details go to a log file
+                    args << QStringLiteral("--fullscreen")
+                         << QStringLiteral("--hwdec=v4l2m2m-copy")
+                         << QStringLiteral("--profile=fast")
+                         << QStringLiteral("--vo=gpu,wlshm")
+                         << QStringLiteral("--ao=pipewire,pulse,alsa")
+                         << QStringLiteral("--log-file=") + QDir::homePath()
+                                + QStringLiteral("/.cache/caspian-mpv.log");
+                    const QString conf = QStandardPaths::locate(
+                        QStandardPaths::GenericDataLocation,
+                        QStringLiteral("caspian/mpv-input.conf"));
+                    if (!conf.isEmpty())
+                        args << QStringLiteral("--input-conf=") + conf;
+                }
+                QProcess::startDetached(p, args << path);
                 return p;
             }
         }

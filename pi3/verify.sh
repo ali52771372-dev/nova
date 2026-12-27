@@ -26,6 +26,7 @@ for a in calc music files sms; do
 done
 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software timeout 10 caspian-terminal >/tmp/term.log 2>&1
 [ $? = 143 ] && echo "APP-OK terminal" || { echo "APP-FAIL terminal"; tail -3 /tmp/term.log; }
+timeout 60 mpv --hwdec=v4l2m2m-copy --profile=fast --vo=null --ao=null --input-conf=/usr/share/caspian/mpv-input.conf --length=2 "av://lavfi:testsrc=size=640x360" >/tmp/mpv.log 2>&1 && echo "MPV-OK" || { echo "MPV-FAIL"; tail -5 /tmp/mpv.log; }
 gtk4-broadwayd :5 >/dev/null 2>&1 & sleep 2
 export GDK_BACKEND=broadway BROADWAY_DISPLAY=:5
 dbus-run-session sh -c '

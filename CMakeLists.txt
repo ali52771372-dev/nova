@@ -574,3 +574,6 @@ endif()
 # caspian-compress: pushes a background app's memory into zram
 add_executable(caspian-compress apps/compress/caspian-compress.c)
 install(TARGETS caspian-compress RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+install(FILES data/caspian-mpv-input.conf DESTINATION ${CMAKE_INSTALL_DATADIR}/caspian
+        RENAME mpv-input.conf)
