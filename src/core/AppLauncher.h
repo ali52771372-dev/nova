@@ -2,6 +2,8 @@
 // compositor's Wayland socket.
 #pragma once
 
+#include <QTimer>
+#include <QFileSystemWatcher>
 #include <QObject>
 #include <QtQml/QQmlEngine> // QML_ELEMENT macro
 #include <QVariantList>
@@ -55,6 +57,8 @@ public:
     // Later directories in XDG_DATA_DIRS must not override earlier ones per
     // spec; we insert in order and drop duplicates by desktop file id.
     Q_INVOKABLE void rescan();
+    // Uninstall a Caspian SDK app (desktop id "capp.<id>.desktop").
+    Q_INVOKABLE void removeSdkApp(const QString &desktopId);
 
     // Launches by desktop file id (e.g. "foot.desktop").
     Q_INVOKABLE bool launch(const QString &desktopId);
@@ -105,6 +109,9 @@ private:
     bool launchRow(int row, bool forceSafe);
     QVariantMap appMap(int row) const;
 
+    // rescans when a .capp app is installed or removed while the shell runs
+    QFileSystemWatcher m_appsWatcher;
+    QTimer m_rescanTimer;
     QString m_socketName = QStringLiteral("wayland-0");
     bool m_compositorActive = false;
     QVariantList m_apps;  // {appId, name, icon, desktopId, path}

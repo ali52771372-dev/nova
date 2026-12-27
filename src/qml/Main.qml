@@ -330,6 +330,7 @@ Window {
         // Only Caspian's own apps answer Escape as "back". For anything else
         // (and the terminal, where Escape is a real key) Back goes to Start.
         const understandsBack = appId === "org.caspian.browser"
+            || appId.indexOf("capp.") === 0
             || (appId.indexOf("caspian-") === 0 && appId !== "caspian-terminal")
         if (!understandsBack) {
             shell.startVisible = true

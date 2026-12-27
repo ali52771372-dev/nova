@@ -23,6 +23,27 @@
 AppLauncher::AppLauncher(QObject *parent)
     : QObject(parent)
 {
+    QString dataHome = qEnvironmentVariable("XDG_DATA_HOME");
+    if (dataHome.isEmpty())
+        dataHome = QDir::homePath() + QStringLiteral("/.local/share");
+    const QString userApps = dataHome + QStringLiteral("/applications");
+    QDir().mkpath(userApps);
+    m_appsWatcher.addPath(userApps);
+    m_rescanTimer.setSingleShot(true);
+    m_rescanTimer.setInterval(500);
+    connect(&m_appsWatcher, &QFileSystemWatcher::directoryChanged,
+            &m_rescanTimer, qOverload<>(&QTimer::start));
+    connect(&m_rescanTimer, &QTimer::timeout, this, &AppLauncher::rescan);
+}
+
+void AppLauncher::removeSdkApp(const QString &desktopId)
+{
+    static const QRegularExpression re(
+        QStringLiteral("^capp\\.([a-z0-9][a-z0-9._-]{1,63})\\.desktop$"));
+    const auto m = re.match(desktopId);
+    if (m.hasMatch())
+        QProcess::startDetached(QStringLiteral("caspian"),
+                                { QStringLiteral("remove"), m.captured(1) });
 }
 
 void AppLauncher::setSocketName(const QString &name)

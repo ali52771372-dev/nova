@@ -12,7 +12,7 @@ apk add --no-cache alpine-sdk
 work=$(mktemp -d)
 mkdir -p "$work/recipe/caspian-shell-2.0.0" "$here/out"
 cp "$here/APKBUILD" "$work/recipe/"
-(cd "$root" && tar cf - CMakeLists.txt src apps data tests) | tar xf - -C "$work/recipe/caspian-shell-2.0.0"
+(cd "$root" && tar cf - CMakeLists.txt src apps data tests sdk) | tar xf - -C "$work/recipe/caspian-shell-2.0.0"
 cd "$work/recipe"
 tar czf caspian-shell-2.0.0.tar.gz caspian-shell-2.0.0
 rm -rf caspian-shell-2.0.0

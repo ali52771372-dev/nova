@@ -1,0 +1,160 @@
+# برنامه‌نویسی برای Caspian (نسخه‌ی ۱)
+
+ظاهر برنامه با **QML** و منطق آن با **JavaScript** نوشته می‌شود. اگر لازم شد،
+یک بک‌اند **Python** یا **C++** هم اضافه می‌کنید. هر برنامه در یک فایل `.capp` نصب می‌شود.
+
+## ۱. شروع (روی خود رزبری، در Terminal)
+
+```sh
+caspian new myapp          # پروژه‌ی آماده
+caspian run myapp          # اجرا؛ با هر ذخیره‌ی فایل دوباره بارگذاری می‌شود
+caspian pack myapp         # ساخت myapp-1.0.capp
+caspian install myapp-1.0.capp
+```
+
+نام پوشه فقط از حروف انگلیسی کوچک، عدد، `.`، `_` و `-` باشد.
+`caspian new x --python` و `caspian new x --cpp` نمونه‌ی دارای بک‌اند می‌سازند.
+
+## ۲. ساختار پروژه
+
+```
+myapp/
+├── app.json          نام، نسخه، آیکن، مجوزها
+├── icon.png
+├── ui/main.qml       ظاهر و منطق (اجباری)
+├── backend/main.py   بک‌اند Python (اختیاری)
+├── backend/lib/      کتابخانه‌های Python برنامه (اختیاری)
+├── native/           کد C++ (اختیاری)
+└── bin/aarch64/backend   خروجی کامپایل‌شده‌ی C++
+```
+
+```json
+{ "id": "myapp", "name": "برنامه‌ی من", "version": "1.0",
+  "rtl": true, "permissions": [] }
+```
+
+`"rtl": true` چیدمان را راست‌به‌چپ می‌کند.
+
+## ۳. اولین برنامه
+
+```qml
+import QtQuick
+import Caspian
+
+CaspianApp {
+    id: app
+    property int count: Storage.load("count", 0)
+
+    function add() {
+        count += 1
+        Storage.save("count", count)
+    }
+
+    Column {
+        anchors.centerIn: parent
+        spacing: app.u            // u واحد اندازه است و با صفحه تغییر می‌کند
+        Label  { text: app.count }
+        Button { text: "اضافه کن"; primary: true; onClicked: app.add() }
+    }
+}
+```
+
+## ۴. قطعه‌های آماده
+
+| قطعه | کار | ویژگی‌ها و رویدادها |
+|---|---|---|
+| `CaspianApp` | پنجره‌ی برنامه | `heading`، `u`، `push(component)`، `pop()`، `backHandler` |
+| `Label` | متن | `text` |
+| `Button` | دکمه | `text`، `primary`، `onClicked` |
+| `TextField` | ورودی متن | `text`، `placeholder`، `password`، `onAccepted`، `clear()` |
+| `ItemList` | فهرست | `model`، `onTapped(i)`، `onHeld(i)` |
+| `Toggle` | کلید روشن/خاموش | `checked`، `text`، `onToggled` |
+
+همه‌ی امکانات QtQuick (انیمیشن، تصویر، `Canvas`، لمس) و `import QtMultimedia` (صدا) هم قابل استفاده‌اند.
+
+**صفحه‌ی دوم:**
+
+```qml
+Component { id: second; Label { text: "صفحه‌ی دوم" } }
+Button { text: "بعدی"; onClicked: app.push(second) }
+```
+
+دکمه‌ی بازگشت پوسته خودش صفحه را می‌بندد و در صفحه‌ی اول به Start می‌رود.
+
+## ۵. امکانات سیستم
+
+| دستور | مجوز لازم |
+|---|---|
+| `Storage.save(k, v)`، `Storage.load(k, پیش‌فرض)`، `Storage.remove(k)` | — |
+| `Files.read(path)`، `Files.write(path, text)`، `Files.list(path)`، `Files.exists`، `Files.remove` | برای پوشه‌ی خود برنامه — ؛ بقیه‌ی فایل‌ها `files` |
+| `XMLHttpRequest` (اینترنت) | `network` |
+| `Notify.show(عنوان, متن)` | `notifications` |
+| `Backend.call(...)` | `backend` |
+
+`Files.home` پوشه‌ی کاربر است. مسیر نسبی (مثل `"a.txt"`) داخل پوشه‌ی خود برنامه است.
+
+## ۶. بک‌اند Python
+
+`backend/main.py`:
+
+```python
+from caspian import backend
+
+@backend.method
+def add(a, b):
+    return a + b
+
+backend.run()
+```
+
+در QML (با مجوز `backend`):
+
+```qml
+Backend.call("add", [2, 3], (result, error) => label.text = error || result)
+```
+
+بک‌اند می‌تواند رویداد هم بفرستد: `backend.emit("progress", 50)` و در QML:
+
+```qml
+Connections {
+    target: Backend
+    function onEvent(name, data) { console.log(name, data) }
+}
+```
+
+## ۷. بک‌اند C++
+
+کد در `native/backend.cpp` است (نمونه: `caspian new x --cpp`).
+
+```sh
+doas apk add g++ pkgconf qt6-qtbase-dev   # یک بار، با اینترنت
+caspian build-native myapp
+```
+
+کامپایل برای همان دستگاهی است که دستور روی آن اجرا می‌شود. برای نصب روی Pi،
+آن را روی خود Pi (یا یک محیط آلپاین aarch64) کامپایل کنید.
+
+## ۸. نصب و حذف
+
+- **نصب:** در برنامه‌ی Files فایل `.capp` را لمس کنید، مجوزها را ببینید و «نصب» را بزنید.
+- **حذف:** در فهرست برنامه‌ها آیکن را نگه دارید، `Uninstall` را دو بار بزنید. داده‌ی برنامه هم پاک می‌شود.
+- **به‌روزرسانی:** بسته‌ی جدید با همان `id` را نصب کنید. داده‌ها می‌مانند.
+
+## ۹. محدودیت‌های نسخه‌ی ۱ (مهم)
+
+- مجوزها **جداسازی امنیتی کامل نیستند**. بک‌اند Python/C++ همه‌ی دسترسی‌های کاربر شما را دارد.
+  فقط برنامه‌ی سازنده‌ی مورد اعتماد را نصب کنید.
+- بسته‌ها امضا نمی‌شوند.
+- برای برنامه‌ی بانکی یا هر چیز حساس هنوز آماده نیست.
+
+## ۱۰. نوشتن روی Linux Mint
+
+```sh
+sudo apt install cmake g++ qt6-base-dev qt6-declarative-dev \
+  qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtqml-workerscript
+cmake -S sdk -B build-sdk && cmake --build build-sdk && sudo cmake --install build-sdk
+```
+
+بعد همان دستورهای `caspian new` و `caspian run` کار می‌کنند.
+
+نمونه‌ها: `/usr/share/caspian/sdk/examples` (hello، todo، paddle، cpu-temp، cpp-backend)

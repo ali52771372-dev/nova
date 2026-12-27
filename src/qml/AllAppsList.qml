@@ -64,10 +64,15 @@ Item {
 
         property var menuApp: null
         property bool menuPinned: false
+        // apps installed from a .capp file can also be uninstalled here
+        readonly property bool menuRemovable: !!menuApp
+            && String(menuApp.appId).indexOf("capp.") === 0
+        property bool confirmRemove: false
 
         function showMenu(delegateItem, app) {
             menuApp = app
             menuPinned = appsRoot.tilesModel ? appsRoot.tilesModel.isPinned(app.appId) : false
+            confirmRemove = false
             // open BELOW the row: the finger is still down on it
             const p = delegateItem.mapToItem(appsRoot, 0, delegateItem.height)
             ctxMenu.x = Theme.largeSpacing
@@ -148,6 +153,8 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.name || ""
                         color: Theme.text
+                        // keep Persian names next to their icon too
+                        horizontalAlignment: Text.AlignLeft
                         font.family: Theme.fontFamily
                         font.pixelSize: Math.round(Theme.fontMedium * 1.05)
                         elide: Text.ElideRight
@@ -204,13 +211,14 @@ Item {
         visible: false
         z: 41
         width: Math.min(appsRoot.width - Theme.largeSpacing * 2, Theme.touchTarget * 5)
-        height: Theme.touchTarget
+        height: Theme.touchTarget * (listRoot.menuRemovable ? 2 : 1)
         color: Theme.panel
         border.width: 2
         border.color: Theme.accent
 
         Text {
-            anchors.verticalCenter: parent.verticalCenter
+            height: Theme.touchTarget
+            verticalAlignment: Text.AlignVCenter
             anchors.left: parent.left
             anchors.leftMargin: Theme.largeSpacing
             text: listRoot.menuPinned ? qsTr("Unpin from Start") : qsTr("Pin to Start")
@@ -219,7 +227,8 @@ Item {
             font.pixelSize: Theme.fontMedium
         }
         MouseArea {
-            anchors.fill: parent
+            width: parent.width
+            height: Theme.touchTarget
             onClicked: {
                 const app = listRoot.menuApp
                 listRoot.hideMenu()
@@ -229,6 +238,39 @@ Item {
                     appsRoot.unpinRequested(app.appId)
                 else
                     appsRoot.pinRequested(app.appId, app.name, app.icon || "")
+            }
+        }
+
+        // second row: uninstall (tap twice, because the app's data goes too)
+        Text {
+            visible: listRoot.menuRemovable
+            y: Theme.touchTarget
+            height: Theme.touchTarget
+            anchors.left: parent.left
+            anchors.leftMargin: Theme.largeSpacing
+            verticalAlignment: Text.AlignVCenter
+            text: listRoot.confirmRemove ? qsTr("Tap again: delete app and data")
+                                         : qsTr("Uninstall")
+            color: listRoot.confirmRemove ? "#ff6b6b" : Theme.text
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontMedium
+        }
+        MouseArea {
+            visible: listRoot.menuRemovable
+            y: Theme.touchTarget
+            width: parent.width
+            height: Theme.touchTarget
+            onClicked: {
+                if (!listRoot.confirmRemove) {
+                    listRoot.confirmRemove = true
+                    return
+                }
+                const app = listRoot.menuApp
+                listRoot.hideMenu()
+                if (!app)
+                    return
+                appsRoot.unpinRequested(app.appId)
+                AppLauncher.removeSdkApp(app.appId)
             }
         }
     }

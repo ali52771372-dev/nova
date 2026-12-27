@@ -571,6 +571,9 @@ elseif(CASPIAN_WITH_BROWSER)
     message(STATUS "GTK4 or WebKitGTK 6 missing: caspian-browser is not built")
 endif()
 
+# Caspian SDK: caspian-run, the `caspian` tool and the `import Caspian` library
+add_subdirectory(sdk)
+
 # caspian-compress: pushes a background app's memory into zram
 add_executable(caspian-compress apps/compress/caspian-compress.c)
 install(TARGETS caspian-compress RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

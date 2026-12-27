@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""caspian - create, run, package and install Caspian apps."""
+import argparse
+import json
+import os
+import platform
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+ID_RE = re.compile(r"[a-z0-9][a-z0-9._-]{1,63}")
+PERMISSIONS = {"files", "network", "notifications", "backend"}
+MAX_BYTES = 200 * 1024 * 1024
+MAX_FILES = 5000
+
+HERE = Path(__file__).resolve().parent
+SDK = Path(os.environ.get("CASPIAN_SDK") or HERE.parent / "share/caspian/sdk")
+DATA = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+APPS = DATA / "caspian-apps"
+
+
+class Problem(Exception):
+    pass
+
+
+def valid_id(ident):
+    if not isinstance(ident, str) or not ID_RE.fullmatch(ident) or ".." in ident:
+        raise Problem("id must be 2-64 characters of a-z 0-9 . _ - : %r" % ident)
+    return ident
+
+
+def check_manifest(raw):
+    try:
+        m = json.loads(raw)
+    except ValueError as error:
+        raise Problem("app.json is not valid JSON: %s" % error)
+    if not isinstance(m, dict):
+        raise Problem("app.json must be an object")
+    valid_id(m.get("id"))
+    for key, default in (("name", m["id"]), ("version", "1.0"), ("icon", "icon.png")):
+        value = m.setdefault(key, default)
+        # these end up in a .desktop file: no line breaks or control characters
+        if not isinstance(value, str) or not value or len(value) > 60 or not value.isprintable():
+            raise Problem("bad \"%s\" in app.json" % key)
+    perms = m.setdefault("permissions", [])
+    if not isinstance(perms, list) or not all(p in PERMISSIONS for p in perms):
+        raise Problem("permissions may only contain: %s" % ", ".join(sorted(PERMISSIONS)))
+    return m
+
+
+def safe_name(name):
+    parts = name.split("/")
+    if name.startswith("/") or "\\" in name or "\0" in name or ".." in parts:
+        raise Problem("unsafe path in package: %r" % name)
+    return name
+
+
+def open_package(path):
+    try:
+        z = zipfile.ZipFile(path)
+    except (OSError, zipfile.BadZipFile) as error:
+        raise Problem("cannot open package: %s" % error)
+    items = z.infolist()
+    if len(items) > MAX_FILES or sum(i.file_size for i in items) > MAX_BYTES:
+        raise Problem("package is too large")
+    for info in items:
+        safe_name(info.filename)
+        if stat.S_ISLNK(info.external_attr >> 16):
+            raise Problem("symbolic links are not allowed: %r" % info.filename)
+    names = z.namelist()
+    if "app.json" not in names or "ui/main.qml" not in names:
+        raise Problem("package needs app.json and ui/main.qml")
+    return z, check_manifest(z.read("app.json"))
+
+
+def desktop_file(ident):
+    return DATA / "applications" / ("capp.%s.desktop" % ident)
+
+
+def install(path):
+    z, m = open_package(path)
+    ident = m["id"]
+    APPS.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix=".new-", dir=APPS))
+    old = APPS / (".old-" + ident)
+    target = APPS / ident
+    try:
+        for info in z.infolist():
+            out = tmp / info.filename
+            if info.is_dir():
+                out.mkdir(parents=True, exist_ok=True)
+                continue
+            out.parent.mkdir(parents=True, exist_ok=True)
+            with z.open(info) as src, open(out, "wb") as dst:
+                shutil.copyfileobj(src, dst)
+            if info.filename.startswith("bin/"):
+                out.chmod(0o755)
+        tmp.chmod(0o755)
+        shutil.rmtree(old, ignore_errors=True)
+        if target.exists():
+            target.rename(old)
+        tmp.rename(target)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+        shutil.rmtree(old, ignore_errors=True)
+
+    icon = target / safe_name(m["icon"])
+    entry = desktop_file(ident)
+    entry.parent.mkdir(parents=True, exist_ok=True)
+    name = m["name"].replace("\\", "\\\\")
+    partial = entry.with_suffix(".part")
+    partial.write_text(
+        "[Desktop Entry]\nType=Application\nName=%s\nExec=caspian-run %s\n"
+        "Icon=%s\nStartupWMClass=capp.%s\nCategories=Utility;\n"
+        % (name, ident, icon if icon.is_file() else "application-x-executable", ident),
+        encoding="utf-8")
+    partial.replace(entry)
+    return m
+
+
+def remove(ident):
+    valid_id(ident)
+    if not (APPS / ident).is_dir():
+        raise Problem("not installed: %s" % ident)
+    desktop_file(ident).unlink(missing_ok=True)
+    shutil.rmtree(APPS / ident)
+    shutil.rmtree(DATA / "caspian-data" / ident, ignore_errors=True)
+
+
+def pack(folder, output):
+    folder = Path(folder).resolve()
+    if not (folder / "app.json").is_file() or not (folder / "ui/main.qml").is_file():
+        raise Problem("%s needs app.json and ui/main.qml" % folder)
+    m = check_manifest((folder / "app.json").read_bytes())
+    output = Path(output or "%s-%s.capp" % (m["id"], m["version"])).resolve()
+    skip = {"__pycache__", ".git", "build"}
+    with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as z:
+        for path in sorted(folder.rglob("*")):
+            rel = path.relative_to(folder)
+            if (path.is_file() and not path.is_symlink() and path != output
+                    and path.suffix != ".capp" and not skip & set(rel.parts)):
+                z.write(path, rel.as_posix())
+    return output
+
+
+def new(folder, kind):
+    target = Path(folder)
+    if target.exists():
+        raise Problem("%s already exists" % target)
+    ident = valid_id(re.sub(r"[^a-z0-9._-]+", "-", target.name.lower()).strip("-."))
+    shutil.copytree(SDK / "examples" / {"qml": "hello", "python": "cpu-temp",
+                                        "cpp": "cpp-backend"}[kind], target,
+                    ignore=shutil.ignore_patterns("__pycache__", "bin"))
+    manifest = json.loads((target / "app.json").read_text(encoding="utf-8"))
+    manifest.update(id=ident, name=target.name)
+    (target / "app.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+                                     encoding="utf-8")
+
+
+def build_native(folder):
+    folder = Path(folder).resolve()
+    source = folder / "native/backend.cpp"
+    if not source.is_file():
+        raise Problem("no native/backend.cpp in %s" % folder)
+    out = folder / "bin" / platform.machine() / "backend"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        flags = subprocess.check_output(["pkg-config", "--cflags", "--libs", "Qt6Core"],
+                                        text=True).split()
+        subprocess.check_call(["g++", "-std=c++17", "-O2", "-fPIC", str(source),
+                               "-I", str(SDK / "cpp"), "-o", str(out)] + flags)
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise Problem("build failed (%s). Alpine: doas apk add g++ pkgconf qt6-qtbase-dev" % error)
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="caspian", description=__doc__)
+    sub = ap.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("new", help="create a new app")
+    p.add_argument("folder")
+    p.add_argument("--python", action="store_const", const="python", dest="kind")
+    p.add_argument("--cpp", action="store_const", const="cpp", dest="kind")
+    p = sub.add_parser("run", help="run a project, reloading on every save")
+    p.add_argument("folder", nargs="?", default=".")
+    p = sub.add_parser("pack", help="make a .capp file")
+    p.add_argument("folder", nargs="?", default=".")
+    p.add_argument("-o", "--output")
+    p = sub.add_parser("install", help="install a .capp file")
+    p.add_argument("file")
+    p = sub.add_parser("info", help="show what a .capp file contains")
+    p.add_argument("file")
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("remove", help="uninstall an app and its data")
+    p.add_argument("id")
+    sub.add_parser("list", help="installed apps")
+    p = sub.add_parser("build-native", help="compile native/backend.cpp for this machine")
+    p.add_argument("folder", nargs="?", default=".")
+    a = ap.parse_args()
+
+    if a.command == "new":
+        new(a.folder, a.kind or "qml")
+        print("created %s - now run:  caspian run %s" % (a.folder, a.folder))
+    elif a.command == "run":
+        runner = HERE / "caspian-run"
+        runner = str(runner) if runner.exists() else "caspian-run"
+        os.execvp(runner, [runner, str(Path(a.folder).resolve()), "--watch"])
+    elif a.command == "pack":
+        print(pack(a.folder, a.output))
+    elif a.command == "install":
+        print("installed %s" % install(a.file)["name"])
+    elif a.command == "info":
+        m = open_package(a.file)[1]
+        print(json.dumps(m, ensure_ascii=False) if a.json
+              else "\n".join("%s: %s" % (k, v) for k, v in m.items()))
+    elif a.command == "remove":
+        remove(a.id)
+    elif a.command == "list":
+        for folder in sorted(APPS.glob("[!.]*")):
+            print(folder.name)
+    elif a.command == "build-native":
+        print(build_native(a.folder))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (Problem, OSError, zipfile.BadZipFile) as error:
+        sys.exit("caspian: %s" % error)

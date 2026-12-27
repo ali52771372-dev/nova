@@ -159,6 +159,12 @@ public:
     }
     // Playback without QtMultimedia: hand the file to an external player that a
     // lightweight install usually has. Returns the program used or "".
+    // a .capp package: show name and permissions, then install
+    Q_INVOKABLE bool installPackage(const QString &path) const
+    {
+        return QProcess::startDetached(QStringLiteral("caspian-run"),
+                                       { QStringLiteral("--install"), path });
+    }
     Q_INVOKABLE bool hasMpv() const
     {
         return !QStandardPaths::findExecutable(QStringLiteral("mpv")).isEmpty();

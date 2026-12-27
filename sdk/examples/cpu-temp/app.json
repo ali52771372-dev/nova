@@ -1,0 +1,7 @@
+{
+  "id": "cpu-temp",
+  "name": "دمای پردازنده",
+  "version": "1.0",
+  "rtl": true,
+  "permissions": ["backend"]
+}

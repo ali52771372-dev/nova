@@ -27,6 +27,17 @@ done
 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software timeout 10 caspian-terminal >/tmp/term.log 2>&1
 [ $? = 143 ] && echo "APP-OK terminal" || { echo "APP-FAIL terminal"; tail -3 /tmp/term.log; }
 timeout 60 mpv --hwdec=v4l2m2m-copy --profile=fast --vo=null --ao=null --input-conf=/usr/share/caspian/mpv-input.conf --length=2 "av://lavfi:testsrc=size=640x360" >/tmp/mpv.log 2>&1 && echo "MPV-OK" || { echo "MPV-FAIL"; tail -5 /tmp/mpv.log; }
+echo "== SDK"
+export XDG_DATA_HOME=/tmp/sdk-data
+for n in hello todo paddle cpu-temp; do
+  caspian pack /usr/share/caspian/sdk/examples/$n -o /tmp/$n.capp >/dev/null && caspian install /tmp/$n.capp >/dev/null &&
+  QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software timeout 60 caspian-run $n --screenshot /tmp/sdk-$n.png >/tmp/sdk-$n.log 2>&1
+  if [ -s /tmp/sdk-$n.png ] && ! grep -qE 'unavailable|TypeError|ReferenceError' /tmp/sdk-$n.log; then echo "SDK-OK $n"; else echo "SDK-FAIL $n"; tail -5 /tmp/sdk-$n.log; fi
+done
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software timeout 60 caspian-run --install /tmp/todo.capp --screenshot /tmp/sdk-inst.png >/tmp/inst.log 2>&1
+grep -qE 'unavailable|TypeError|ReferenceError' /tmp/inst.log && { echo "SDK-FAIL installer"; tail -5 /tmp/inst.log; } || echo "SDK-OK installer"
+caspian remove hello && [ "$(caspian list | grep -c hello)" = 0 ] && echo "SDK-OK remove" || echo "SDK-FAIL remove"
+unset XDG_DATA_HOME
 gtk4-broadwayd :5 >/dev/null 2>&1 & sleep 2
 export GDK_BACKEND=broadway BROADWAY_DISPLAY=:5
 dbus-run-session sh -c '

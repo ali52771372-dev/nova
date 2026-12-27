@@ -176,6 +176,8 @@ AppBase {
                 onClicked: {
                     if (modelData.isDir)
                         app.go(modelData.path)
+                    else if (modelData.path.toLowerCase().endsWith(".capp"))
+                        Helper.installPackage(modelData.path)
                     else
                         Helper.openPath(modelData.path)
                 }

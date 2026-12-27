@@ -1,0 +1,7 @@
+module Caspian
+CaspianApp 1.0 CaspianApp.qml
+Label 1.0 Label.qml
+Button 1.0 Button.qml
+TextField 1.0 TextField.qml
+ItemList 1.0 ItemList.qml
+Toggle 1.0 Toggle.qml
