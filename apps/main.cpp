@@ -165,6 +165,103 @@ public:
         return QProcess::startDetached(QStringLiteral("caspian-run"),
                                        { QStringLiteral("--install"), path });
     }
+
+    // ---- system packages (.apk) -------------------------------------
+    // Reads an .apk without installing it, so the Files app can show what
+    // the package will write to the system before anything happens.
+    Q_INVOKABLE QVariantMap inspectApk(const QString &path) const
+    {
+        QVariantMap r;
+        r.insert(QStringLiteral("ok"), false);
+        QProcess list;
+        list.start(QStringLiteral("tar"), { QStringLiteral("-tzf"), path });
+        if (!list.waitForFinished(15000) || list.exitCode() != 0)
+            return r;
+        const QStringList entries = QString::fromUtf8(list.readAllStandardOutput())
+                                        .split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+
+        static const QStringList systemDirs = { "usr", "etc", "lib", "bin", "sbin", "boot", "var" };
+        static const QStringList scriptNames = { ".pre-install", ".post-install", ".pre-upgrade",
+                                                 ".post-upgrade", ".pre-deinstall", ".post-deinstall",
+                                                 ".trigger" };
+        bool signedPkg = false;
+        QStringList scripts, systemSample;
+        int systemCount = 0;
+        for (const QString &raw : entries) {
+            const QString e = raw.startsWith(QStringLiteral("./")) ? raw.mid(2) : raw;
+            if (e.startsWith(QStringLiteral(".SIGN.")))
+                signedPkg = true;
+            else if (scriptNames.contains(e))
+                scripts << e;
+            else if (!e.startsWith(QLatin1Char('.'))) {
+                const QString top = e.section(QLatin1Char('/'), 0, 0);
+                if (systemDirs.contains(top) && !e.endsWith(QLatin1Char('/'))) {
+                    ++systemCount;
+                    if (systemSample.size() < 12)
+                        systemSample << e;
+                }
+            }
+        }
+
+        // Some packages store the metadata as ./.PKGINFO, others as .PKGINFO.
+        QByteArray meta;
+        for (const char *member : { ".PKGINFO", "./.PKGINFO" }) {
+            QProcess info;
+            info.start(QStringLiteral("tar"), { QStringLiteral("-xzOf"), path, QString::fromLatin1(member) });
+            if (info.waitForFinished(15000) && info.exitCode() == 0) {
+                meta = info.readAllStandardOutput();
+                break;
+            }
+        }
+        QString name, version, desc;
+        if (!meta.isEmpty()) {
+            const QStringList lines = QString::fromUtf8(meta).split(QLatin1Char('\n'));
+            for (const QString &line : lines) {
+                const int eq = line.indexOf(QLatin1Char('='));
+                if (eq < 0)
+                    continue;
+                const QString key = line.left(eq).trimmed();
+                const QString value = line.mid(eq + 1).trimmed();
+                if (key == QLatin1String("pkgname")) name = value;
+                else if (key == QLatin1String("pkgver")) version = value;
+                else if (key == QLatin1String("pkgdesc")) desc = value;
+            }
+        }
+        if (name.isEmpty())
+            return r;
+        r.insert(QStringLiteral("ok"), true);
+        r.insert(QStringLiteral("name"), name);
+        r.insert(QStringLiteral("version"), version);
+        r.insert(QStringLiteral("desc"), desc);
+        r.insert(QStringLiteral("signed"), signedPkg);
+        r.insert(QStringLiteral("scripts"), scripts);
+        r.insert(QStringLiteral("systemCount"), systemCount);
+        r.insert(QStringLiteral("systemSample"), systemSample);
+        return r;
+    }
+
+    // Installs through the root helper (doas, no password, only this command).
+    // The helper checks the path and reports back through apkFinished.
+    Q_INVOKABLE void installApk(const QString &path, bool untrusted)
+    {
+        QStringList args = { QStringLiteral("-n"), QStringLiteral("/usr/libexec/caspian-pkg-install"), path };
+        if (untrusted)
+            args << QStringLiteral("--untrusted");
+        QProcess *p = new QProcess(this);
+        connect(p, qOverload<int, QProcess::ExitStatus>(&QProcess::finished), this,
+                [this, p](int code, QProcess::ExitStatus) {
+                    const QString text = QString::fromUtf8(p->readAllStandardOutput()
+                                                           + p->readAllStandardError()).trimmed();
+                    emit apkFinished(code, text.isEmpty() ? QStringLiteral("done") : text);
+                    p->deleteLater();
+                });
+        connect(p, &QProcess::errorOccurred, this, [this, p](QProcess::ProcessError) {
+            emit apkFinished(1, QStringLiteral("could not start the installer"));
+            p->deleteLater();
+        });
+        p->start(QStringLiteral("doas"), args);
+    }
+
     Q_INVOKABLE bool hasMpv() const
     {
         return !QStandardPaths::findExecutable(QStringLiteral("mpv")).isEmpty();
@@ -305,6 +402,15 @@ public:
             m.insert(QStringLiteral("name"), QString::fromUtf8(p.name));
             m.insert(QStringLiteral("path"), QString::fromUtf8(p.path));
             m.insert(QStringLiteral("icon"), QString::fromUtf8(p.icon));
+            out << m;
+        }
+        // USB sticks mounted by the automount helper appear under /media/<user>.
+        const QString mediaDir = QStringLiteral("/media/") + QFileInfo(home).fileName();
+        for (const QString &drive : QDir(mediaDir).entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+            QVariantMap m;
+            m.insert(QStringLiteral("name"), QStringLiteral("USB: ") + drive);
+            m.insert(QStringLiteral("path"), mediaDir + QLatin1Char('/') + drive);
+            m.insert(QStringLiteral("icon"), QStringLiteral("drive-removable-media"));
             out << m;
         }
         return out;
@@ -753,6 +859,7 @@ public:
     }
 
 signals:
+    void apkFinished(int code, const QString &message);
     void themeChanged();
     void smsLoaded(const QVariantList &messages);
     void smsSent(bool ok, const QString &error);

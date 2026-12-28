@@ -1,0 +1,6 @@
+# CASPIAN: mount USB sticks and other removable partitions for the caspian user.
+# The SD card that holds the system (mmcblk0) is deliberately not matched.
+ACTION=="add", SUBSYSTEM=="block", KERNEL=="sd*", ENV{DEVTYPE}=="partition", RUN+="/usr/libexec/caspian-automount add %k $env{ID_FS_TYPE} $env{ID_FS_LABEL}"
+ACTION=="add", SUBSYSTEM=="block", KERNEL=="mmcblk[1-9]*", ENV{DEVTYPE}=="partition", RUN+="/usr/libexec/caspian-automount add %k $env{ID_FS_TYPE} $env{ID_FS_LABEL}"
+ACTION=="remove", SUBSYSTEM=="block", KERNEL=="sd*", RUN+="/usr/libexec/caspian-automount remove %k"
+ACTION=="remove", SUBSYSTEM=="block", KERNEL=="mmcblk[1-9]*", RUN+="/usr/libexec/caspian-automount remove %k"

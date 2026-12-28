@@ -122,6 +122,7 @@ permit persist :wheel
 permit nopass caspian cmd /sbin/reboot
 permit nopass caspian cmd /sbin/poweroff
 permit nopass caspian cmd /usr/bin/caspian-compress
+permit nopass caspian cmd /usr/libexec/caspian-pkg-install
 C
 chmod 600 "$R/etc/doas.d/caspian.conf"
 cat >"$R/usr/local/bin/loginctl" <<'C'

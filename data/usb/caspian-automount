@@ -1,0 +1,60 @@
+#!/bin/sh
+# CASPIAN USB automount. udev runs this as root for each removable partition:
+#   caspian-automount add   sdb1 vfat "LABEL"
+#   caspian-automount remove sdb1
+# Partitions are mounted under /media/caspian/<label>, owned by the caspian user,
+# so the Files and Music apps see them. The system SD card (mmcblk0) is never touched.
+set -u
+action=${1:-}
+name=${2:-}
+fs=${3:-}
+label=${4:-}
+user=caspian
+dev=/dev/$name
+base=/media/$user
+
+case "$name" in
+    ""|*/*|*..*) exit 0 ;;
+esac
+
+if [ "$action" = remove ]; then
+    awk -v d="$dev" '$1 == d { print $2 }' /proc/mounts | while read -r mp; do
+        case "$mp" in
+            "$base"/*) umount -l "$mp" 2>/dev/null; rmdir "$mp" 2>/dev/null ;;
+        esac
+    done
+    exit 0
+fi
+
+[ "$action" = add ] || exit 0
+[ -b "$dev" ] || exit 0
+[ -n "$fs" ] || exit 0           # empty or unknown filesystem: nothing to mount
+uid=$(id -u "$user" 2>/dev/null) || exit 0
+gid=$(id -g "$user")
+
+clean=$(printf '%s' "$label" | tr -c 'A-Za-z0-9._-' '_' | cut -c1-32)
+[ -n "$clean" ] || clean=$name
+mkdir -p "$base"
+chown "$uid:$gid" "$base"
+
+mp=$base/$clean
+n=2
+while grep -q " $mp " /proc/mounts; do
+    mp=$base/$clean-$n
+    n=$((n + 1))
+done
+mkdir -p "$mp"
+
+case "$fs" in
+    vfat|exfat|ntfs|ntfs3|fuseblk)
+        # FAT-like filesystems have no owners: give the user the files directly
+        opts="uid=$uid,gid=$gid,umask=022,noatime"
+        mount -t "$fs" -o "$opts" "$dev" "$mp" 2>/dev/null || { rmdir "$mp" 2>/dev/null; exit 1; }
+        ;;
+    *)
+        # ext2/3/4 and others: mount, then hand the top folder to the user
+        mount -o noatime "$dev" "$mp" 2>/dev/null || { rmdir "$mp" 2>/dev/null; exit 1; }
+        chown "$uid:$gid" "$mp" 2>/dev/null || true
+        ;;
+esac
+exit 0

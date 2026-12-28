@@ -178,6 +178,8 @@ AppBase {
                         app.go(modelData.path)
                     else if (modelData.path.toLowerCase().endsWith(".capp"))
                         Helper.installPackage(modelData.path)
+                    else if (modelData.path.toLowerCase().endsWith(".apk"))
+                        app.reviewApk(modelData.path)
                     else
                         Helper.openPath(modelData.path)
                 }
@@ -193,6 +195,189 @@ AppBase {
                                        : qsTr("This folder is empty")
             color: app.muted
             font.pixelSize: app.u * 0.9
+        }
+    }
+
+    // ---- system packages (.apk): show what they change, then ask ------
+    property var apkInfo: null            // from Helper.inspectApk, null when no sheet
+    property string apkPath: ""
+    property bool apkBusy: false
+    property bool apkNeedsUntrusted: false
+    property string apkResult: ""
+
+    function reviewApk(p) {
+        apkPath = p
+        apkResult = ""
+        apkNeedsUntrusted = false
+        apkInfo = Helper.inspectApk(p)
+    }
+    function closeApk() {
+        if (apkBusy)
+            return
+        apkInfo = null
+        apkPath = ""
+        apkNeedsUntrusted = false
+        apkResult = ""
+    }
+    function installApk(untrusted) {
+        apkBusy = true
+        apkResult = ""
+        Helper.installApk(apkPath, untrusted)
+    }
+
+    Connections {
+        target: Helper
+        function onApkFinished(code, message) {
+            app.apkBusy = false
+            if (code === 0) {
+                app.apkNeedsUntrusted = false
+                app.apkResult = qsTr("Installed. Restart the shell to see new system changes.")
+            } else if (code === 3) {
+                app.apkNeedsUntrusted = true
+                app.apkResult = qsTr("This package is not signed by a trusted key.")
+            } else {
+                app.apkResult = message
+            }
+        }
+    }
+
+    Rectangle {
+        id: apkSheet
+        anchors.fill: parent
+        visible: app.apkInfo !== null
+        color: Qt.rgba(0, 0, 0, 0.7)
+        z: 50
+        MouseArea { anchors.fill: parent }   // taps do not reach the list behind
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: Math.min(parent.width * 0.92, app.u * 40)
+            height: sheetCol.implicitHeight + app.u * 2
+            color: app.bg
+            border.color: app.muted
+            border.width: 1
+
+            Column {
+                id: sheetCol
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: app.u
+                spacing: app.u * 0.5
+
+                Text {
+                    width: parent.width
+                    text: qsTr("Install system package?")
+                    color: app.fg
+                    font.bold: true
+                    font.pixelSize: app.u * 1.0
+                    wrapMode: Text.WordWrap
+                }
+                Text {
+                    width: parent.width
+                    visible: app.apkInfo !== null && !app.apkInfo.ok
+                    text: qsTr("This file is not a valid package.")
+                    color: "#ff6b6b"
+                    font.pixelSize: app.u * 0.8
+                    wrapMode: Text.WordWrap
+                }
+                Text {
+                    width: parent.width
+                    visible: app.apkInfo !== null && app.apkInfo.ok
+                    text: app.apkInfo ? app.apkInfo.name + "  " + app.apkInfo.version : ""
+                    color: app.fg
+                    font.pixelSize: app.u * 0.85
+                    wrapMode: Text.WordWrap
+                }
+                Text {
+                    width: parent.width
+                    visible: app.apkInfo !== null && app.apkInfo.ok && app.apkInfo.desc !== ""
+                    text: app.apkInfo ? app.apkInfo.desc : ""
+                    color: app.muted
+                    font.pixelSize: app.u * 0.7
+                    wrapMode: Text.WordWrap
+                }
+                Text {
+                    width: parent.width
+                    visible: app.apkInfo !== null && app.apkInfo.ok
+                    text: app.apkInfo ? qsTr("Writes %1 files into system folders (/usr, /etc, /lib and similar).").arg(app.apkInfo.systemCount) : ""
+                    color: app.accent
+                    font.pixelSize: app.u * 0.75
+                    wrapMode: Text.WordWrap
+                }
+                Text {
+                    width: parent.width
+                    visible: app.apkInfo !== null && app.apkInfo.ok && app.apkInfo.systemSample.length > 0
+                    text: app.apkInfo ? app.apkInfo.systemSample.join("\n") : ""
+                    color: app.muted
+                    font.family: "monospace"
+                    font.pixelSize: app.u * 0.6
+                    wrapMode: Text.WrapAnywhere
+                }
+                Text {
+                    width: parent.width
+                    visible: app.apkInfo !== null && app.apkInfo.ok && app.apkInfo.scripts.length > 0
+                    text: qsTr("This package runs install scripts as root.")
+                    color: app.accent
+                    font.pixelSize: app.u * 0.75
+                    wrapMode: Text.WordWrap
+                }
+                Text {
+                    width: parent.width
+                    visible: app.apkInfo !== null && app.apkInfo.ok
+                    text: app.apkInfo && app.apkInfo.signed ? qsTr("Signed package.")
+                                                             : qsTr("NOT signed: it can change anything on this system.")
+                    color: app.apkInfo && app.apkInfo.signed ? app.muted : "#ff6b6b"
+                    font.pixelSize: app.u * 0.75
+                    wrapMode: Text.WordWrap
+                }
+                Text {
+                    width: parent.width
+                    visible: app.apkResult.length > 0
+                    text: app.apkResult
+                    color: app.fg
+                    font.pixelSize: app.u * 0.7
+                    wrapMode: Text.WordWrap
+                }
+                Row {
+                    spacing: app.u * 0.6
+                    Rectangle {
+                        width: app.u * 7
+                        height: app.u * 2.4
+                        color: app.panel
+                        Text { anchors.centerIn: parent; text: qsTr("Close"); color: app.fg; font.pixelSize: app.u * 0.8 }
+                        MouseArea { anchors.fill: parent; enabled: !app.apkBusy; onClicked: app.closeApk() }
+                    }
+                    Rectangle {
+                        width: app.u * 9
+                        height: app.u * 2.4
+                        visible: app.apkInfo !== null && app.apkInfo.ok && !app.apkNeedsUntrusted
+                        enabled: !app.apkBusy
+                        color: app.accent
+                        Text {
+                            anchors.centerIn: parent
+                            text: app.apkBusy ? qsTr("Installing…") : qsTr("Install")
+                            color: "#000000"
+                            font.pixelSize: app.u * 0.8
+                        }
+                        MouseArea { anchors.fill: parent; enabled: !app.apkBusy; onClicked: app.installApk(false) }
+                    }
+                    Rectangle {
+                        width: app.u * 14
+                        height: app.u * 2.4
+                        visible: app.apkNeedsUntrusted
+                        enabled: !app.apkBusy
+                        color: "#b33a3a"
+                        Text {
+                            anchors.centerIn: parent
+                            text: qsTr("Install anyway")
+                            color: "#ffffff"
+                            font.pixelSize: app.u * 0.8
+                        }
+                        MouseArea { anchors.fill: parent; enabled: !app.apkBusy; onClicked: app.installApk(true) }
+                    }
+                }
+            }
         }
     }
 }

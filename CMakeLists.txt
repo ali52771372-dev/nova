@@ -530,6 +530,17 @@ install(
     DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
+# USB sticks mount by themselves (udev runs the helper as root) and the Files app
+# can install .apk packages through a helper that only accepts files the user owns.
+install(
+    PROGRAMS data/usb/caspian-automount data/caspian-pkg-install
+    DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}
+)
+install(
+    FILES data/usb/90-caspian-usb.rules
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/udev/rules.d
+)
+
 install(
     FILES ${CMAKE_CURRENT_BINARY_DIR}/caspian-shell.service
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/systemd/user

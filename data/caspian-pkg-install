@@ -1,0 +1,45 @@
+#!/bin/sh
+# Installs one .apk for the CASPIAN shell. Runs as root, only through
+# "doas" (rule: permit nopass caspian cmd /usr/libexec/caspian-pkg-install).
+# Called by the Files app after the user confirmed the package details.
+#   caspian-pkg-install FILE.apk [--untrusted]
+# Exit codes: 0 installed, 2 refused, 3 signature not trusted, 1 other failure.
+set -u
+file=${1:-}
+mode=${2:-}
+
+case "$file" in
+    /*) ;;
+    *) echo "refused: give an absolute path" >&2; exit 2 ;;
+esac
+real=$(readlink -f -- "$file" 2>/dev/null) || { echo "refused: file not found" >&2; exit 2; }
+case "$real" in
+    /home/caspian/*|/media/caspian/*) ;;
+    *) echo "refused: the package must be in your home folder or on a USB drive" >&2; exit 2 ;;
+esac
+case "$real" in
+    *.apk) ;;
+    *) echo "refused: not an .apk file" >&2; exit 2 ;;
+esac
+[ -f "$real" ] || { echo "refused: not a regular file" >&2; exit 2; }
+case "$mode" in
+    ""|--untrusted) ;;
+    *) echo "refused: unknown option" >&2; exit 2 ;;
+esac
+
+out=$(mktemp)
+trap 'rm -f "$out"' EXIT
+if [ "$mode" = --untrusted ]; then
+    apk add --allow-untrusted "$real" >"$out" 2>&1
+else
+    apk add "$real" >"$out" 2>&1
+fi
+status=$?
+cat "$out"
+if [ "$status" -ne 0 ]; then
+    if [ "$mode" != --untrusted ] && grep -qi 'signature' "$out"; then
+        exit 3
+    fi
+    exit 1
+fi
+exit 0
