@@ -2,6 +2,7 @@
   "id": "todo",
   "name": "کارها",
   "version": "1.0",
+  "apiLevel": 1,
   "rtl": true,
   "permissions": []
 }

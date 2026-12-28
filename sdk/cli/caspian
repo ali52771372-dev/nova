@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""caspian - create, run, package and install Caspian apps."""
+"""caspian - create, check, sign, run, package and install Caspian apps."""
 import argparse
+import base64
+import hashlib
 import json
 import os
 import platform
@@ -10,23 +12,34 @@ import stat
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import zipfile
 from pathlib import Path
 
+VERSION = "1.1"
+API_LEVEL = 1          # increases only when an app could break on an older system
 ID_RE = re.compile(r"[a-z0-9][a-z0-9._-]{1,63}")
+NAME_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")   # key and publisher names
 PERMISSIONS = {"files", "network", "notifications", "backend"}
 MAX_BYTES = 200 * 1024 * 1024
 MAX_FILES = 5000
+SIGNATURE = "SIGNATURE"
 
 HERE = Path(__file__).resolve().parent
 SDK = Path(os.environ.get("CASPIAN_SDK") or HERE.parent / "share/caspian/sdk")
 DATA = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "caspian"
 APPS = DATA / "caspian-apps"
+KEYS = CONFIG / "keys"
+TRUSTED = CONFIG / "trusted"
+SYSTEM_TRUSTED = Path(os.environ.get("CASPIAN_SYSTEM_TRUSTED") or "/usr/share/caspian/trusted")
 
 
 class Problem(Exception):
     pass
 
+
+# ------------------------------------------------------------ manifest
 
 def valid_id(ident):
     if not isinstance(ident, str) or not ID_RE.fullmatch(ident) or ".." in ident:
@@ -45,8 +58,15 @@ def check_manifest(raw):
     for key, default in (("name", m["id"]), ("version", "1.0"), ("icon", "icon.png")):
         value = m.setdefault(key, default)
         # these end up in a .desktop file: no line breaks or control characters
-        if not isinstance(value, str) or not value or len(value) > 60 or not value.isprintable():
+        if not isinstance(value, str) or not value or len(value) > 60 \
+                or any(unicodedata.category(ch) == "Cc" for ch in value):
             raise Problem("bad \"%s\" in app.json" % key)
+    api = m.setdefault("apiLevel", 1)
+    if not isinstance(api, int) or isinstance(api, bool) or api < 1:
+        raise Problem("apiLevel must be a positive whole number")
+    if api > API_LEVEL:
+        raise Problem("this app needs Caspian API %d, this system has API %d: update Caspian"
+                      % (api, API_LEVEL))
     perms = m.setdefault("permissions", [])
     if not isinstance(perms, list) or not all(p in PERMISSIONS for p in perms):
         raise Problem("permissions may only contain: %s" % ", ".join(sorted(PERMISSIONS)))
@@ -60,13 +80,125 @@ def safe_name(name):
     return name
 
 
+# ------------------------------------------------------------ hashes and signatures
+
+def file_hash(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def manifest_text(hashes):
+    """Every file and its hash, one per line. This text is what gets signed."""
+    return "".join("%s  %s\n" % (hashes[p], p) for p in sorted(hashes))
+
+
+def openssl(*args):
+    try:
+        return subprocess.run(["openssl", *args], capture_output=True, check=True).stdout
+    except FileNotFoundError:
+        raise Problem("openssl is not installed (Alpine: doas apk add openssl)")
+    except subprocess.CalledProcessError as error:
+        raise Problem("openssl: %s" % error.stderr.decode(errors="replace").strip())
+
+
+def keygen(name):
+    if not NAME_RE.fullmatch(name):
+        raise Problem("key name: lowercase letters, digits, . _ -")
+    KEYS.mkdir(parents=True, exist_ok=True)
+    private = KEYS / (name + ".pem")
+    if private.exists():
+        raise Problem("key %s already exists" % name)
+    openssl("genpkey", "-algorithm", "ED25519", "-out", str(private))
+    os.chmod(private, 0o600)
+    public = KEYS / (name + ".pub.pem")
+    openssl("pkey", "-in", str(private), "-pubout", "-out", str(public))
+    return public
+
+
+def sign(manifest, name):
+    key = KEYS / (name + ".pem")
+    if not key.is_file():
+        raise Problem("no key named %s; create one with: caspian keygen %s" % (name, name))
+    with tempfile.TemporaryDirectory() as d:
+        msg = Path(d) / "manifest"
+        msg.write_bytes(manifest.encode())
+        return openssl("pkeyutl", "-sign", "-inkey", str(key), "-rawin", "-in", str(msg))
+
+
+def verify(manifest, signature, public_key):
+    with tempfile.TemporaryDirectory() as d:
+        msg, sig = Path(d) / "manifest", Path(d) / "signature"
+        msg.write_bytes(manifest.encode())
+        sig.write_bytes(signature)
+        try:
+            subprocess.run(["openssl", "pkeyutl", "-verify", "-pubin", "-inkey", str(public_key),
+                            "-rawin", "-in", str(msg), "-sigfile", str(sig)],
+                           capture_output=True, check=True)
+            return True
+        except (OSError, subprocess.CalledProcessError):
+            return False
+
+
+def zip_hashes(z, names):
+    out = {}
+    for n in names:
+        h = hashlib.sha256()
+        with z.open(n) as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        out[n] = h.hexdigest()
+    return out
+
+
+def signature_status(z):
+    """Returns (state, publisher). state: none | trusted | unknown | invalid."""
+    names = [i.filename for i in z.infolist() if not i.is_dir()]
+    if SIGNATURE not in names:
+        return "none", None
+    try:
+        s = json.loads(z.read(SIGNATURE))
+        manifest, publisher = s["manifest"], s["publisher"]
+        signature = base64.b64decode(s["signature"], validate=True)
+    except (ValueError, KeyError, TypeError):
+        return "invalid", None
+    if not isinstance(publisher, str) or not NAME_RE.fullmatch(publisher):
+        return "invalid", None
+    hashes = zip_hashes(z, [n for n in names if n != SIGNATURE])
+    if manifest != manifest_text(hashes):
+        return "invalid", publisher       # a file was changed after signing
+    for folder in (TRUSTED, SYSTEM_TRUSTED):
+        key = folder / (publisher + ".pub.pem")
+        if key.is_file():
+            return ("trusted" if verify(manifest, signature, key) else "invalid"), publisher
+    return "unknown", publisher           # valid-looking, but we do not know this publisher
+
+
+def trust(name, public_file):
+    if not NAME_RE.fullmatch(name):
+        raise Problem("publisher name: lowercase letters, digits, . _ -")
+    source = Path(public_file)
+    if not source.is_file():
+        raise Problem("no such file: %s" % source)
+    TRUSTED.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, TRUSTED / (name + ".pub.pem"))
+    return TRUSTED / (name + ".pub.pem")
+
+
+# ------------------------------------------------------------ packages
+
+MAX_TOTAL = MAX_BYTES
+
+
 def open_package(path):
     try:
         z = zipfile.ZipFile(path)
     except (OSError, zipfile.BadZipFile) as error:
         raise Problem("cannot open package: %s" % error)
     items = z.infolist()
-    if len(items) > MAX_FILES or sum(i.file_size for i in items) > MAX_BYTES:
+    if len(items) > MAX_FILES or sum(i.file_size for i in items) > MAX_TOTAL:
         raise Problem("package is too large")
     for info in items:
         safe_name(info.filename)
@@ -82,8 +214,15 @@ def desktop_file(ident):
     return DATA / "applications" / ("capp.%s.desktop" % ident)
 
 
-def install(path):
+def install(path, allow_unsigned=False):
     z, m = open_package(path)
+    state, publisher = signature_status(z)
+    if state == "invalid":
+        raise Problem("the signature is invalid or the package was changed: not installed")
+    if state != "trusted" and not allow_unsigned:
+        raise Problem("package is %s; install it only with --allow-unsigned"
+                      % ("not signed" if state == "none"
+                         else "signed by an unknown publisher (%s)" % publisher))
     ident = m["id"]
     APPS.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix=".new-", dir=APPS))
@@ -120,7 +259,7 @@ def install(path):
         % (name, ident, icon if icon.is_file() else "application-x-executable", ident),
         encoding="utf-8")
     partial.replace(entry)
-    return m
+    return m, state, publisher
 
 
 def remove(ident):
@@ -132,19 +271,28 @@ def remove(ident):
     shutil.rmtree(DATA / "caspian-data" / ident, ignore_errors=True)
 
 
-def pack(folder, output):
+def pack(folder, output=None, key=None):
     folder = Path(folder).resolve()
     if not (folder / "app.json").is_file() or not (folder / "ui/main.qml").is_file():
         raise Problem("%s needs app.json and ui/main.qml" % folder)
     m = check_manifest((folder / "app.json").read_bytes())
     output = Path(output or "%s-%s.capp" % (m["id"], m["version"])).resolve()
-    skip = {"__pycache__", ".git", "build"}
+    skip = {"__pycache__", ".git", "build", SIGNATURE}
+    files = []
+    for path in sorted(folder.rglob("*")):
+        rel = path.relative_to(folder)
+        if path.is_file() and not path.is_symlink() and path.resolve() != output \
+                and not path.suffix == ".capp" and not skip & set(rel.parts):
+            files.append((path, rel.as_posix()))
+    hashes = {rel: file_hash(path) for path, rel in files}
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as z:
-        for path in sorted(folder.rglob("*")):
-            rel = path.relative_to(folder)
-            if (path.is_file() and not path.is_symlink() and path != output
-                    and path.suffix != ".capp" and not skip & set(rel.parts)):
-                z.write(path, rel.as_posix())
+        for path, rel in files:
+            z.write(path, rel)
+        if key:
+            manifest = manifest_text(hashes)
+            signature = base64.b64encode(sign(manifest, key)).decode()
+            z.writestr(SIGNATURE, json.dumps({"publisher": key, "manifest": manifest,
+                                              "signature": signature}, indent=1))
     return output
 
 
@@ -157,7 +305,7 @@ def new(folder, kind):
                                         "cpp": "cpp-backend"}[kind], target,
                     ignore=shutil.ignore_patterns("__pycache__", "bin"))
     manifest = json.loads((target / "app.json").read_text(encoding="utf-8"))
-    manifest.update(id=ident, name=target.name)
+    manifest.update(id=ident, name=target.name, apiLevel=API_LEVEL)
     (target / "app.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
                                      encoding="utf-8")
 
@@ -179,8 +327,100 @@ def build_native(folder):
     return out
 
 
+# ------------------------------------------------------------ check and doctor
+
+# what QML and JavaScript use, and which permission each one needs
+NEEDS = {"Backend.": "backend", "XMLHttpRequest": "network", "Http.": "network",
+         "Notify.": "notifications"}
+
+
+def check(target):
+    """Returns a list of (level, text). level: error | warn | note."""
+    target = Path(target)
+    out = []
+    if target.is_file():
+        with tempfile.TemporaryDirectory() as d:
+            try:
+                z, _ = open_package(target)
+                z.extractall(d)
+            except zipfile.BadZipFile as error:
+                return [("error", "cannot read package: %s" % error)]
+            except Problem as error:
+                return [("error", str(error))]
+            return check(d)
+    try:
+        m = check_manifest((target / "app.json").read_bytes())
+    except (OSError, Problem) as error:
+        return [("error", "app.json: %s" % error)]
+    if not (target / "ui/main.qml").is_file():
+        out.append(("error", "ui/main.qml is missing"))
+    if not (target / m["icon"]).is_file():
+        out.append(("warn", "icon %s is missing" % m["icon"]))
+    sources = []
+    for path in target.rglob("*"):
+        if path.is_file() and path.suffix in (".qml", ".js", ".py", ".json") and "bin" not in path.parts:
+            sources.append(path)
+    text = {p: p.read_text(encoding="utf-8", errors="replace") for p in sources if p.suffix != ".json"}
+    used = set()
+    for path, body in text.items():
+        for marker, permission in NEEDS.items():
+            if marker in body:
+                used.add(permission)
+                if permission not in m["permissions"]:
+                    out.append(("error", "%s uses %s but app.json does not list %r"
+                                % (path.relative_to(target), marker.rstrip("."), permission)))
+        if path.suffix == ".py":
+            try:
+                compile(body, str(path), "exec")
+            except SyntaxError as error:
+                out.append(("error", "%s line %s: %s" % (path.relative_to(target),
+                                                        error.lineno, error.msg)))
+    for permission in m["permissions"]:
+        if permission not in used and permission != "files":
+            out.append(("note", "permission %r is declared but not used" % permission))
+    qmllint = shutil.which("qmllint")
+    if qmllint:
+        for path in target.rglob("*.qml"):
+            result = subprocess.run([qmllint, "-I", str(SDK / "qml"), str(path)],
+                                    capture_output=True, text=True)
+            if result.returncode != 0:
+                first = (result.stdout or result.stderr).strip().splitlines()[:2]
+                out.append(("warn", "qmllint %s: %s" % (path.relative_to(target), " | ".join(first))))
+    if not out:
+        out.append(("note", "everything looks good"))
+    return out
+
+
+def doctor():
+    rows = []
+
+    def row(ok, label, detail=""):
+        rows.append((ok, label, detail))
+
+    row(sys.version_info >= (3, 8), "python3 %d.%d" % sys.version_info[:2], "need 3.8 or newer")
+    openssl_path = shutil.which("openssl")
+    row(bool(openssl_path), "openssl", "needed for signing" if not openssl_path else "")
+    runner = shutil.which("caspian-run") or str(HERE / "caspian-run")
+    row(os.path.exists(runner), "caspian-run", runner)
+    row((SDK / "qml/Caspian/qmldir").is_file(), "SDK library", str(SDK))
+    row(shutil.which("mpv") is not None, "mpv (video)", "optional")
+    free = shutil.disk_usage(DATA if DATA.exists() else Path.home()).free // (1024 * 1024)
+    row(free >= 100, "free space", "%d MB" % free)
+    keys = len(list(KEYS.glob("*.pem"))) if KEYS.exists() else 0
+    trusted = len(list(TRUSTED.glob("*.pub.pem"))) if TRUSTED.exists() else 0
+    row(True, "signing keys", "%d own, %d trusted publishers" % (keys, trusted))
+    row(True, "installed apps", str(len(list(APPS.glob("[!.]*"))) if APPS.exists() else 0))
+    for ok, label, detail in rows:
+        print("%s %-16s %s" % ("✓" if ok else "✗", label, detail))
+    return all(ok for ok, _, _ in rows)
+
+
+# ------------------------------------------------------------ command line
+
 def main():
     ap = argparse.ArgumentParser(prog="caspian", description=__doc__)
+    ap.add_argument("--version", action="version",
+                    version="caspian %s (API level %d)" % (VERSION, API_LEVEL))
     sub = ap.add_subparsers(dest="command", required=True)
     p = sub.add_parser("new", help="create a new app")
     p.add_argument("folder")
@@ -188,11 +428,21 @@ def main():
     p.add_argument("--cpp", action="store_const", const="cpp", dest="kind")
     p = sub.add_parser("run", help="run a project, reloading on every save")
     p.add_argument("folder", nargs="?", default=".")
+    p = sub.add_parser("check", help="check an app folder or .capp file for mistakes")
+    p.add_argument("target", nargs="?", default=".")
     p = sub.add_parser("pack", help="make a .capp file")
     p.add_argument("folder", nargs="?", default=".")
     p.add_argument("-o", "--output")
+    p.add_argument("--key", help="sign with your key (see keygen)")
+    p = sub.add_parser("keygen", help="create a signing key for your publisher name")
+    p.add_argument("name")
+    p = sub.add_parser("trust", help="trust a publisher's public key")
+    p.add_argument("name")
+    p.add_argument("public_key_file")
     p = sub.add_parser("install", help="install a .capp file")
     p.add_argument("file")
+    p.add_argument("--allow-unsigned", action="store_true",
+                   help="install even if the package is not signed by a trusted publisher")
     p = sub.add_parser("info", help="show what a .capp file contains")
     p.add_argument("file")
     p.add_argument("--json", action="store_true")
@@ -201,21 +451,50 @@ def main():
     sub.add_parser("list", help="installed apps")
     p = sub.add_parser("build-native", help="compile native/backend.cpp for this machine")
     p.add_argument("folder", nargs="?", default=".")
+    sub.add_parser("doctor", help="check that this system is ready")
     a = ap.parse_args()
 
     if a.command == "new":
         new(a.folder, a.kind or "qml")
         print("created %s - now run:  caspian run %s" % (a.folder, a.folder))
     elif a.command == "run":
-        runner = HERE / "caspian-run"
-        runner = str(runner) if runner.exists() else "caspian-run"
+        runner = str(HERE / "caspian-run")
+        if not Path(runner).exists():
+            runner = "caspian-run"
         os.execvp(runner, [runner, str(Path(a.folder).resolve()), "--watch"])
+    elif a.command == "check":
+        problems = check(a.target)
+        for level, text in problems:
+            print("%-5s %s" % (level, text))
+        if any(level == "error" for level, _ in problems):
+            sys.exit(1)
     elif a.command == "pack":
-        print(pack(a.folder, a.output))
+        print(pack(a.folder, a.output, a.key))
+    elif a.command == "keygen":
+        print("created key %s; share only %s" % (a.name, keygen(a.name)))
+    elif a.command == "trust":
+        print("trusted publisher %s" % trust(a.name, a.public_key_file))
     elif a.command == "install":
-        print("installed %s" % install(a.file)["name"])
+        allow = a.allow_unsigned
+        if not allow and sys.stdin.isatty():
+            # interactive: show what the package is and ask, instead of refusing
+            z, _ = open_package(a.file)
+            state, publisher = signature_status(z)
+            if state in ("none", "unknown"):
+                who = "not signed" if state == "none" else "signed by unknown publisher %s" % publisher
+                answer = input("package is %s. Install anyway? [y/N] " % who)
+                allow = answer.strip().lower() in ("y", "yes")
+                if not allow:
+                    sys.exit("caspian: not installed")
+        m, state, publisher = install(a.file, allow)
+        note = {"trusted": "signed by trusted publisher %s" % publisher,
+                "unknown": "signed by unknown publisher %s" % publisher,
+                "none": "not signed"}[state]
+        print("installed %s (%s)" % (m["name"], note))
     elif a.command == "info":
-        m = open_package(a.file)[1]
+        z, m = open_package(a.file)
+        state, publisher = signature_status(z)
+        m.update(signature=state, publisher=publisher)
         print(json.dumps(m, ensure_ascii=False) if a.json
               else "\n".join("%s: %s" % (k, v) for k, v in m.items()))
     elif a.command == "remove":
@@ -225,6 +504,9 @@ def main():
             print(folder.name)
     elif a.command == "build-native":
         print(build_native(a.folder))
+    elif a.command == "doctor":
+        if not doctor():
+            sys.exit(1)
 
 
 if __name__ == "__main__":

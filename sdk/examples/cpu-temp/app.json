@@ -2,6 +2,9 @@
   "id": "cpu-temp",
   "name": "دمای پردازنده",
   "version": "1.0",
+  "apiLevel": 1,
   "rtl": true,
-  "permissions": ["backend"]
+  "permissions": [
+    "backend"
+  ]
 }

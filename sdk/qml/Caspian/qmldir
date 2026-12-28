@@ -5,3 +5,4 @@ Button 1.0 Button.qml
 TextField 1.0 TextField.qml
 ItemList 1.0 ItemList.qml
 Toggle 1.0 Toggle.qml
+singleton Http 1.0 Http.qml

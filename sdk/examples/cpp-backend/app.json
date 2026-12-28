@@ -2,5 +2,8 @@
   "id": "cpp-backend",
   "name": "C++ sample",
   "version": "1.0",
-  "permissions": ["backend"]
+  "apiLevel": 1,
+  "permissions": [
+    "backend"
+  ]
 }

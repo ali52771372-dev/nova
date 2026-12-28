@@ -9,7 +9,7 @@
 caspian new myapp          # پروژه‌ی آماده
 caspian run myapp          # اجرا؛ با هر ذخیره‌ی فایل دوباره بارگذاری می‌شود
 caspian pack myapp         # ساخت myapp-1.0.capp
-caspian install myapp-1.0.capp
+caspian install myapp-1.0.capp   # برای بسته‌ی امضانشده از شما تأیید می‌گیرد
 ```
 
 نام پوشه فقط از حروف انگلیسی کوچک، عدد، `.`، `_` و `-` باشد.
@@ -158,3 +158,98 @@ cmake -S sdk -B build-sdk && cmake --build build-sdk && sudo cmake --install bui
 بعد همان دستورهای `caspian new` و `caspian run` کار می‌کنند.
 
 نمونه‌ها: `/usr/share/caspian/sdk/examples` (hello، todo، paddle، cpu-temp، cpp-backend)
+
+## ۱۱. نسخه‌ی API (`apiLevel`)
+
+هر برنامه در `app.json` شماره‌ی نسخه‌ی API که به آن نیاز دارد را می‌گوید:
+
+```json
+{ "id": "myapp", "apiLevel": 1, ... }
+```
+
+این نسخه ۱ است. اگر برنامه‌ای `apiLevel` بالاتر از سیستم شما بخواهد، نصب نمی‌شود و
+پیام می‌دهد که پوسته را به‌روز کنید. نسخه‌ی API فقط وقتی بالا می‌رود که برنامه‌های
+قبلی ممکن است خراب شوند.
+
+## ۱۲. پایگاه داده (`Db`)
+
+برای داده‌ی بیشتر از چند کلید، از SQLite استفاده کنید. هر برنامه پایگاه داده‌ی
+خودش را دارد و به هیچ مجوزی نیاز ندارد.
+
+```qml
+Db.run("CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY, text TEXT)")
+Db.run("INSERT INTO notes (text) VALUES (?)", ["خرید نان"])
+const rows = Db.query("SELECT id, text FROM notes WHERE text LIKE ?", ["%نان%"])
+```
+
+- `Db.query(sql, [پارامترها])` ردیف‌ها را به‌صورت آرایه‌ای از شیء برمی‌گرداند.
+- `Db.run(sql, [پارامترها])` تعداد ردیف‌های تغییرکرده را برمی‌گرداند.
+- `Db.lastId()` شناسه‌ی آخرین ردیف درج‌شده است.
+- همیشه پارامترها را با `?` بفرستید، نه با چسباندن متن به SQL.
+- فراخوانی‌ها همزمان‌اند، پس کوتاه نگهشان دارید (چند میلی‌ثانیه). کار طولانی را به بک‌اند بدهید.
+
+نمونه: `examples/db-demo`.
+
+## ۱۳. درخواست HTTP (`Http`)
+
+به مجوز `network` نیاز دارد. خطاها یک شیء استاندارد هستند، نه استثنا:
+
+```qml
+Http.getJson("https://example.com/api/products", (data, error) => {
+    if (error) {
+        // error.code: "offline" | "http" | "parse"
+        // error.status و error.message هم هست
+        status.text = error.message
+        return
+    }
+    list.model = data
+})
+
+Http.postJson("https://example.com/api/orders", { items: cart }, (data, error) => { })
+```
+
+- اگر سرور جواب نداد، یک بار دوباره امتحان می‌کند (`Http.retries`).
+- زمان انتظار را با `Http.timeout` (میلی‌ثانیه) تنظیم کنید.
+- پاسخ‌ها خودکار JSON می‌شوند. اگر JSON نبود، خطای `parse` می‌گیرید.
+
+## ۱۴. امضای بسته
+
+امضا نشان می‌دهد بسته را چه کسی ساخته و بعد از امضا تغییر نکرده است.
+
+```sh
+caspian keygen ali              # یک بار: کلید خصوصی شما را می‌سازد
+caspian pack myapp --key ali    # بسته‌ی امضاشده
+```
+
+بسته‌ای که امضا نداشته باشد یا ناشرش ناشناخته باشد، با `caspian install` از شما
+تأیید می‌گیرد. در اسکریپت (بدون ترمینال تعاملی) فقط با `--allow-unsigned` نصب می‌شود.
+
+کلید خصوصی (`~/.config/caspian/keys/ali.pem`) را **هرگز** به کسی ندهید و جای امن
+نگه دارید. کلید عمومی (`ali.pub.pem`) را برای کاربرانتان بفرستید. آن‌ها با یک دستور
+به ناشر مورد اعتماد اضافه می‌کنند:
+
+```sh
+caspian trust ali ali.pub.pem
+```
+
+وضعیت امضا در صفحه‌ی نصب دیده می‌شود:
+
+| وضعیت | معنی | نصب |
+|---|---|---|
+| **trusted** | امضای ناشر مورد اعتماد شما درست است | بله |
+| **unknown** | امضا درست به نظر می‌رسد، ولی ناشر را نمی‌شناسید | فقط با تأیید شما |
+| **none** | امضا ندارد | فقط با تأیید شما |
+| **invalid** | امضا خراب است یا فایلی بعد از امضا تغییر کرده | خیر |
+
+## ۱۵. بررسی برنامه و سیستم
+
+```sh
+caspian check myapp              # خطاهای رایج را پیدا می‌کند
+caspian check myapp-1.0.capp
+caspian doctor                   # آماده بودن سیستم را نشان می‌دهد
+caspian --version
+```
+
+`check` مجوزهایی را که کد استفاده می‌کند ولی در `app.json` نیست گزارش می‌کند، و خطای
+کد Python را هم پیش از نصب پیدا می‌کند. اگر `qmllint` نصب باشد، QML را هم بررسی
+می‌کند.

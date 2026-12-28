@@ -3,6 +3,10 @@
 //   caspian-run --install file.capp
 #include <QtCore>
 #include <QColor>
+#include <QSqlDatabase>
+#include <QSqlError>
+#include <QSqlQuery>
+#include <QSqlRecord>
 #include <QGuiApplication>
 #include <QJSValue>
 #include <QNetworkAccessManager>
@@ -53,6 +57,10 @@ static bool loadManifest(const QString &dir, Manifest &m)
     m.name = o.value("name").toString(m.id);
     m.version = o.value("version").toString("1.0");
     m.rtl = o.value("rtl").toBool();
+    if (o.value("apiLevel").toInt(1) > 1) {
+        qWarning("caspian-run: %s needs a newer Caspian API", qPrintable(m.id));
+        return false;
+    }
     for (const QJsonValue &v : o.value("permissions").toArray())
         m.permissions << v.toString();
     m.dir = dir;
@@ -234,6 +242,83 @@ private:
     bool m_allowed;
 };
 
+// ---- Db: SQLite database of this app, free for every app --------------
+// Db.query("SELECT * FROM notes WHERE done = ?", [0])  -> [{id, text, ...}, ...]
+// Db.run("INSERT INTO notes(text) VALUES (?)", ["hi"]) -> rows changed
+// Calls are synchronous: keep them short (a few milliseconds).
+class Db : public QObject
+{
+    Q_OBJECT
+public:
+    explicit Db(const QString &file, QObject *parent = nullptr)
+        : QObject(parent), m_file(file)
+    {
+        m_name = QStringLiteral("caspian-db-") + QString::number(quintptr(this));
+    }
+    ~Db() override
+    {
+        if (QSqlDatabase::contains(m_name)) {
+            {
+                QSqlDatabase d = QSqlDatabase::database(m_name);
+                d.close();
+            }
+            QSqlDatabase::removeDatabase(m_name);
+        }
+    }
+    Q_INVOKABLE QVariantList query(const QString &sql, const QVariantList &params = {})
+    {
+        QVariantList rows;
+        QSqlQuery q(connection());
+        if (!prepare(q, sql, params))
+            return rows;
+        while (q.next()) {
+            QVariantMap row;
+            const QSqlRecord r = q.record();
+            for (int i = 0; i < r.count(); ++i)
+                row.insert(r.fieldName(i), r.value(i));
+            rows << row;
+        }
+        return rows;
+    }
+    Q_INVOKABLE int run(const QString &sql, const QVariantList &params = {})
+    {
+        QSqlQuery q(connection());
+        return prepare(q, sql, params) ? q.numRowsAffected() : -1;
+    }
+    Q_INVOKABLE qlonglong lastId()
+    {
+        QSqlQuery q(connection());
+        return q.exec("SELECT last_insert_rowid()") && q.next() ? q.value(0).toLongLong() : 0;
+    }
+private:
+    QSqlDatabase connection()
+    {
+        if (!QSqlDatabase::contains(m_name)) {
+            QDir().mkpath(QFileInfo(m_file).absolutePath());
+            QSqlDatabase d = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), m_name);
+            d.setDatabaseName(m_file);
+            if (!d.open())
+                qWarning("caspian db: %s", qPrintable(d.lastError().text()));
+        }
+        return QSqlDatabase::database(m_name);
+    }
+    bool prepare(QSqlQuery &q, const QString &sql, const QVariantList &params)
+    {
+        if (!q.prepare(sql)) {
+            qWarning("caspian db: %s", qPrintable(q.lastError().text()));
+            return false;
+        }
+        for (const QVariant &v : params)
+            q.addBindValue(plain(v));
+        if (!q.exec()) {
+            qWarning("caspian db: %s", qPrintable(q.lastError().text()));
+            return false;
+        }
+        return true;
+    }
+    QString m_file, m_name;
+};
+
 // ---- Backend: optional Python or C++ process, one JSON object per line -
 class Backend : public QObject
 {
@@ -396,7 +481,7 @@ public:
         if (m_info.isEmpty())
             m_error = QString::fromUtf8(p.readAllStandardError()).trimmed();
     }
-    Q_INVOKABLE void install()
+    Q_INVOKABLE void install(bool allowUnsigned)
     {
         auto *p = new QProcess(this);
         connect(p, &QProcess::finished, this, [this, p](int code, QProcess::ExitStatus st) {
@@ -404,7 +489,10 @@ public:
                           QString::fromUtf8(p->readAllStandardError()).trimmed());
             p->deleteLater();
         });
-        p->start("python3", {m_tool, "install", m_file});
+        QStringList args{m_tool, "install", m_file};
+        if (allowUnsigned)
+            args << "--allow-unsigned";
+        p->start("python3", args);
     }
 signals:
     void finished(bool ok, const QString &message);
@@ -454,6 +542,7 @@ int main(int argc, char *argv[])
     Files files(data, m.has("files"));
     Notify notify(m);
     Backend backend(m, sdk, data);
+    Db database(data + "/app.db");
     NamFactory nam(m.has("network"));
     std::unique_ptr<Installer> installer;
 
@@ -467,6 +556,7 @@ int main(int argc, char *argv[])
     ctx->setContextProperty("Files", &files);
     ctx->setContextProperty("Notify", &notify);
     ctx->setContextProperty("Backend", &backend);
+    ctx->setContextProperty("Db", &database);
 
     QUrl url;
     if (installing) {
