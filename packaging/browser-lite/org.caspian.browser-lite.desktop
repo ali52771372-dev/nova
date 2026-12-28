@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=مرورگر سبک
+Name[en]=Browser Lite
+Comment=مرورگر سبک CASPIAN
+Exec=/usr/bin/caspian-browser-lite %U
+Icon=web-browser
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;

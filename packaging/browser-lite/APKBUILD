@@ -1,0 +1,32 @@
+# Contributor: caspian
+pkgname=caspian-browser-lite
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="CASPIAN browser (litehtml engine, no WebKit)"
+url="https://localhost/caspian"
+arch="aarch64 x86_64"
+license="BSD-3-Clause AND OFL-1.1"
+depends="qt6-qtbase qt6-qtdeclarative freetype harfbuzz"
+makedepends="
+	cmake samurai pkgconf git
+	freetype-dev harfbuzz-dev
+	qt6-qtbase-dev qt6-qtdeclarative-dev
+	"
+options="!check"
+source="$pkgname-$pkgver.tar.gz"
+builddir="$srcdir/$pkgname-$pkgver"
+
+build() {
+	cmake -S app -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr
+	cmake --build build
+}
+
+package() {
+	install -Dm755 build/caspian-browser "$pkgdir"/usr/bin/caspian-browser-lite
+	install -Dm644 fonts/Selawik-Regular.ttf fonts/Selawik-Bold.ttf fonts/Selawik-OFL.txt \
+		-t "$pkgdir"/usr/share/caspian-browser-lite/fonts/
+	install -Dm644 org.caspian.browser-lite.desktop \
+		"$pkgdir"/usr/share/applications/org.caspian.browser-lite.desktop
+}
