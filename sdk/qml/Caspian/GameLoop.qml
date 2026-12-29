@@ -49,6 +49,8 @@ Item {
     readonly property bool button3: padButton3
 
     focus: true
+    // take the keyboard as soon as the game is shown
+    Component.onCompleted: forceActiveFocus()
     Keys.onPressed: function (event) { setKey(event.key, true); event.accepted = true }
     Keys.onReleased: function (event) { setKey(event.key, false); event.accepted = true }
 
