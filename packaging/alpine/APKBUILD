@@ -14,6 +14,7 @@ depends="
 	python3
 	openssl
 	qt6-qtbase-sqlite
+	bubblewrap
 	pipewire wireplumber pipewire-pulse pipewire-alsa alsa-utils
 	mesa-dri-gallium mesa-egl mesa-gles dbus eudev font-dejavu
 	"

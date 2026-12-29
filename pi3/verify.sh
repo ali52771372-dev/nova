@@ -31,7 +31,7 @@ echo "== SDK"
 caspian doctor >/tmp/doctor.txt 2>&1; echo "SDK-DOCTOR $?"
 caspian check /usr/share/caspian/sdk/examples/todo >/tmp/check.txt 2>&1 && echo "SDK-CHECK-OK" || { echo "SDK-CHECK-FAIL"; cat /tmp/check.txt; }
 export XDG_DATA_HOME=/tmp/sdk-data
-for n in hello todo paddle cpu-temp db-demo; do
+for n in hello todo paddle cpu-temp db-demo bounce; do
   caspian pack /usr/share/caspian/sdk/examples/$n -o /tmp/$n.capp >/dev/null && caspian install --allow-unsigned /tmp/$n.capp >/dev/null &&
   QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software timeout 60 caspian-run $n --screenshot /tmp/sdk-$n.png >/tmp/sdk-$n.log 2>&1
   if [ -s /tmp/sdk-$n.png ] && ! grep -qE 'unavailable|TypeError|ReferenceError' /tmp/sdk-$n.log; then echo "SDK-OK $n"; else echo "SDK-FAIL $n"; tail -5 /tmp/sdk-$n.log; fi
@@ -39,6 +39,14 @@ done
 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software timeout 60 caspian-run --install /tmp/todo.capp --screenshot /tmp/sdk-inst.png >/tmp/inst.log 2>&1
 grep -qE 'unavailable|TypeError|ReferenceError' /tmp/inst.log && { echo "SDK-FAIL installer"; tail -5 /tmp/inst.log; } || echo "SDK-OK installer"
 caspian remove hello && [ "$(caspian list | grep -c hello)" = 0 ] && echo "SDK-OK remove" || echo "SDK-FAIL remove"
+# sandbox: a backend without network must not reach localhost
+if command -v bwrap >/dev/null && bwrap --ro-bind / / --unshare-net --dev /dev --proc /proc python3 -c "import socket; socket.create_connection(('127.0.0.1', 9), timeout=1)" 2>/dev/null; then
+  echo "SANDBOX-FAIL network not isolated"
+elif command -v bwrap >/dev/null; then
+  echo "SANDBOX-OK network isolated"
+else
+  echo "SANDBOX-FAIL bubblewrap missing"
+fi
 unset XDG_DATA_HOME
 gtk4-broadwayd :5 >/dev/null 2>&1 & sleep 2
 export GDK_BACKEND=broadway BROADWAY_DISPLAY=:5

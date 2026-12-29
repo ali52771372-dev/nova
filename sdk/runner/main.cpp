@@ -16,6 +16,20 @@
 #include <QQmlContext>
 #include <QQmlNetworkAccessManagerFactory>
 #include <QQuickWindow>
+#include <QQmlEngine>
+#include <QSocketNotifier>
+#include <QTimer>
+#include <cerrno>
+#include <fcntl.h>
+#include <unistd.h>
+#ifdef __linux__
+#include <linux/joystick.h>
+#endif
+#ifdef CASPIAN_HAVE_AUDIO
+#include <QSoundEffect>
+#include <QMediaPlayer>
+#include <QAudioOutput>
+#endif
 #ifdef CASPIAN_HAVE_DBUS
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -320,6 +334,49 @@ private:
 };
 
 // ---- Backend: optional Python or C++ process, one JSON object per line -
+
+// ---- sandbox for backends (bubblewrap) ----------------------------------
+// Each Python/C++ backend runs in its own mount, process and network namespace.
+// It sees the system files read-only, its own app folder and its own data
+// folder. Without "files" it cannot see the home folder; without "network" it
+// has no network at all. If bubblewrap cannot run here, the backend runs
+// without the sandbox and Backend.sandboxed is false.
+static bool bwrapWorks()
+{
+    static const bool ok = [] {
+        const QString bwrap = QStandardPaths::findExecutable("bwrap");
+        if (bwrap.isEmpty())
+            return false;
+        if (qEnvironmentVariableIntValue("CASPIAN_NO_SANDBOX") == 1)
+            return false;
+        QProcess p;
+        p.start(bwrap, { "--ro-bind", "/", "/", "true" });
+        return p.waitForFinished(3000) && p.exitCode() == 0;
+    }();
+    return ok;
+}
+
+static QStringList sandboxArgs(const Manifest &m, const QString &sdk, const QString &data)
+{
+    QStringList a = { "--die-with-parent", "--new-session", "--unshare-pid", "--unshare-ipc",
+                      "--unshare-uts", "--unshare-cgroup-try", "--proc", "/proc", "--dev", "/dev",
+                      "--tmpfs", "/tmp" };
+    for (const char *d : { "/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc" })
+        a << "--ro-bind-try" << d << d;
+    a << "--ro-bind-try" << "/sys" << "/sys";
+    a << "--ro-bind" << m.dir << m.dir;
+    a << "--bind" << data << data;
+    a << "--ro-bind-try" << sdk << sdk;
+    if (m.has("files")) {
+        const QString home = QDir::homePath();
+        a << "--bind" << home << home;
+        a << "--bind-try" << "/media" << "/media";
+    }
+    if (!m.has("network"))
+        a << "--unshare-net";
+    return a;
+}
+
 class Backend : public QObject
 {
     Q_OBJECT
@@ -327,6 +384,9 @@ public:
     Backend(const Manifest &m, const QString &sdk, const QString &data)
         : m_app(m), m_sdk(sdk), m_data(data) {}
     ~Backend() override { stop(); }
+
+    Q_PROPERTY(bool sandboxed READ sandboxed CONSTANT)
+    bool sandboxed() const { return bwrapWorks(); }
 
     Q_INVOKABLE void call(const QString &method, const QVariant &args = {},
                           const QJSValue &callback = {})
@@ -385,6 +445,12 @@ private:
         m_proc = new QProcess(this);
         m_proc->setProcessEnvironment(env);
         m_proc->setWorkingDirectory(m_app.dir);
+        if (bwrapWorks()) {
+            // The backend program and its arguments run inside the sandbox.
+            argv = sandboxArgs(m_app, m_sdk, m_data) << "--chdir" << m_app.dir << "--"
+                                                    << program << argv;
+            program = QStandardPaths::findExecutable("bwrap");
+        }
         m_proc->setProcessChannelMode(QProcess::ForwardedErrorChannel);
         connect(m_proc, &QProcess::readyReadStandardOutput, this, &Backend::onOutput);
         connect(m_proc, &QProcess::finished, this, [this]() {
@@ -435,6 +501,184 @@ private:
     QProcess *m_proc = nullptr;
     QHash<int, QJSValue> m_pending;
     int m_next = 0;
+};
+
+// ---- Audio: sound effects (WAV) and music (any format Qt can play) ----
+// Files must live inside the app folder. Without Qt Multimedia, the calls do nothing
+// and Audio.available is false.
+class Audio : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(bool available READ available CONSTANT)
+public:
+    explicit Audio(const Manifest &m) : m_dir(QDir(m.dir).canonicalPath()) {}
+    ~Audio() override { stopAll(); }
+
+    bool available() const
+    {
+#ifdef CASPIAN_HAVE_AUDIO
+        return true;
+#else
+        return false;
+#endif
+    }
+
+    Q_INVOKABLE bool playSound(const QString &path, double volume = 1.0)
+    {
+#ifdef CASPIAN_HAVE_AUDIO
+        const QString file = resolve(path);
+        if (file.isEmpty())
+            return false;
+        auto &fx = m_sfx[file];
+        if (!fx) {
+            fx.reset(new QSoundEffect);
+            fx->setSource(QUrl::fromLocalFile(file));
+        }
+        fx->setVolume(qBound(0.0, volume, 1.0));
+        fx->play();
+        return true;
+#else
+        Q_UNUSED(path) Q_UNUSED(volume)
+        return false;
+#endif
+    }
+
+    Q_INVOKABLE bool playMusic(const QString &path, bool loop = true, double volume = 0.6)
+    {
+#ifdef CASPIAN_HAVE_AUDIO
+        const QString file = resolve(path);
+        if (file.isEmpty())
+            return false;
+        if (!m_music) {
+            m_out = new QAudioOutput(this);
+            m_music = new QMediaPlayer(this);
+            m_music->setAudioOutput(m_out);
+        }
+        m_out->setVolume(qBound(0.0, volume, 1.0));
+        m_music->setLoops(loop ? QMediaPlayer::Infinite : 1);
+        m_music->setSource(QUrl::fromLocalFile(file));
+        m_music->play();
+        return true;
+#else
+        Q_UNUSED(path) Q_UNUSED(loop) Q_UNUSED(volume)
+        return false;
+#endif
+    }
+
+    Q_INVOKABLE void stopMusic()
+    {
+#ifdef CASPIAN_HAVE_AUDIO
+        if (m_music)
+            m_music->stop();
+#endif
+    }
+
+    Q_INVOKABLE void stopAll()
+    {
+#ifdef CASPIAN_HAVE_AUDIO
+        for (auto &fx : m_sfx)
+            if (fx)
+                fx->stop();
+        stopMusic();
+#endif
+    }
+
+private:
+    // Only files inside the app folder; no ".." escapes, no links out.
+    QString resolve(const QString &rel) const
+    {
+        if (rel.isEmpty() || rel.startsWith(QLatin1Char('/')))
+            return {};
+        const QString file = QFileInfo(m_dir + QLatin1Char('/') + rel).canonicalFilePath();
+        if (file.isEmpty() || !file.startsWith(m_dir + QLatin1Char('/')))
+            return {};
+        return file;
+    }
+
+    QString m_dir;
+#ifdef CASPIAN_HAVE_AUDIO
+    QHash<QString, std::shared_ptr<QSoundEffect>> m_sfx;
+    QMediaPlayer *m_music = nullptr;
+    QAudioOutput *m_out = nullptr;
+#endif
+};
+
+// ---- Gamepad: Linux joystick devices (/dev/input/js0..3), read directly ----
+// Works with USB and Bluetooth pads that the kernel exposes as joysticks.
+// Hot-plugging is handled by retrying every two seconds.
+class Gamepad : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(bool connected READ connected NOTIFY connectedChanged)
+public:
+    Gamepad()
+    {
+        m_retry.setInterval(2000);
+        connect(&m_retry, &QTimer::timeout, this, &Gamepad::open);
+        m_retry.start();
+        open();
+    }
+    ~Gamepad() override { close(); }
+
+    bool connected() const { return m_fd >= 0; }
+
+signals:
+    void connectedChanged();
+    void button(int number, bool pressed);
+    void axis(int number, double value);   // -1.0 .. 1.0
+
+private:
+    void open()
+    {
+#ifdef __linux__
+        if (m_fd >= 0)
+            return;
+        for (int i = 0; i < 4; ++i) {
+            const QString path = QStringLiteral("/dev/input/js%1").arg(i);
+            const int fd = ::open(qPrintable(path), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+            if (fd < 0)
+                continue;
+            m_fd = fd;
+            m_notifier = new QSocketNotifier(fd, QSocketNotifier::Read, this);
+            connect(m_notifier, &QSocketNotifier::activated, this, &Gamepad::read);
+            emit connectedChanged();
+            return;
+        }
+#endif
+    }
+
+    void close()
+    {
+        if (m_fd < 0)
+            return;
+        delete m_notifier;
+        m_notifier = nullptr;
+        ::close(m_fd);
+        m_fd = -1;
+        emit connectedChanged();
+    }
+
+    void read()
+    {
+#ifdef __linux__
+        js_event e;
+        ssize_t n;
+        while ((n = ::read(m_fd, &e, sizeof e)) == static_cast<ssize_t>(sizeof e)) {
+            if (e.type & JS_EVENT_INIT)      // the state sent when the device opens
+                continue;
+            if (e.type & JS_EVENT_BUTTON)
+                emit button(e.number, e.value != 0);
+            else if (e.type & JS_EVENT_AXIS)
+                emit axis(e.number, e.value / 32767.0);
+        }
+        if (n < 0 && errno != EAGAIN)        // unplugged
+            close();
+#endif
+    }
+
+    int m_fd = -1;
+    QSocketNotifier *m_notifier = nullptr;
+    QTimer m_retry;
 };
 
 // ---- network only with the "network" permission ------------------------
@@ -557,6 +801,12 @@ int main(int argc, char *argv[])
     ctx->setContextProperty("Notify", &notify);
     ctx->setContextProperty("Backend", &backend);
     ctx->setContextProperty("Db", &database);
+    Audio audio(m);
+    Gamepad gamepad;
+    ctx->setContextProperty("Audio", &audio);
+    ctx->setContextProperty("Gamepad", &gamepad);
+    qmlRegisterSingletonInstance("Caspian", 1, 0, "Audio", &audio);
+    qmlRegisterSingletonInstance("Caspian", 1, 0, "Gamepad", &gamepad);
 
     QUrl url;
     if (installing) {

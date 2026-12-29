@@ -26,7 +26,11 @@ MAX_FILES = 5000
 SIGNATURE = "SIGNATURE"
 
 HERE = Path(__file__).resolve().parent
+# installed: <prefix>/bin/caspian -> <prefix>/share/caspian/sdk
+# unpacked or in a copied folder: the SDK folder is the parent of cli/
 SDK = Path(os.environ.get("CASPIAN_SDK") or HERE.parent / "share/caspian/sdk")
+if not os.environ.get("CASPIAN_SDK") and not SDK.exists():
+    SDK = HERE.parent
 DATA = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "caspian"
 APPS = DATA / "caspian-apps"
@@ -404,6 +408,9 @@ def doctor():
     row(os.path.exists(runner), "caspian-run", runner)
     row((SDK / "qml/Caspian/qmldir").is_file(), "SDK library", str(SDK))
     row(shutil.which("mpv") is not None, "mpv (video)", "optional")
+    row(shutil.which("bwrap") is not None, "bubblewrap (sandbox)",
+        "backends run isolated" if shutil.which("bwrap") else "optional: apk add bubblewrap")
+    row(True, "Audio / Gamepad", "built into caspian-run; audio needs Qt Multimedia")
     free = shutil.disk_usage(DATA if DATA.exists() else Path.home()).free // (1024 * 1024)
     row(free >= 100, "free space", "%d MB" % free)
     keys = len(list(KEYS.glob("*.pem"))) if KEYS.exists() else 0
