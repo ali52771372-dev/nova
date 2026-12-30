@@ -7,7 +7,7 @@ CaspianApp {
 
     function refresh() {
         Backend.call("cpu_temp", [], (value, error) => {
-            app.result = error ? "حسگر دما در دسترس نیست" : value + " °C"
+            app.result = error ? "Temperature sensor not available" : value + " °C"
         })
     }
     Component.onCompleted: refresh()
@@ -25,7 +25,7 @@ CaspianApp {
         Button {
             anchors.horizontalCenter: parent.horizontalCenter
             primary: true
-            text: "تازه‌سازی"
+            text: "Refresh"
             onClicked: app.refresh()
         }
     }

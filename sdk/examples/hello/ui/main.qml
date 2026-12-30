@@ -21,7 +21,7 @@ CaspianApp {
         Button {
             anchors.horizontalCenter: parent.horizontalCenter
             primary: true
-            text: "اضافه کن"
+            text: "Add"
             onClicked: app.add()
         }
     }

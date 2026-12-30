@@ -5,7 +5,7 @@ import Caspian
 
 CaspianApp {
     id: app
-    title: "مسابقه‌ی ۳بعدی"
+    title: "Racer 3D"
 
     property real carX: 0
     property real carZ: 0
@@ -75,6 +75,6 @@ CaspianApp {
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.topMargin: 16
-        text: "امتیاز " + app.score + "   برخورد " + app.crashes
+        text: "Score " + app.score + "   Crashes " + app.crashes
     }
 }

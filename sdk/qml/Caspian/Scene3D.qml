@@ -49,6 +49,6 @@ Item {
         anchors.centerIn: parent
         visible: scene.unavailable
         color: "#333"
-        text: "گرافیک سه‌بعدی روی این سیستم نصب نیست"
+        text: "3D graphics are not available on this system"
     }
 }

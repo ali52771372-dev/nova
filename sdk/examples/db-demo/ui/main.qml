@@ -1,10 +1,10 @@
 import QtQuick
 import Caspian
 
-// نمونه‌ی Db: جدول، درج، جستجو و به‌روزرسانی با SQLite
+// Db example: table, insert, search and update with SQLite
 CaspianApp {
     id: app
-    heading: "یادداشت‌ها در پایگاه داده"
+    heading: "Notes in the database"
     property var notes: []
 
     function load() {
@@ -24,14 +24,14 @@ CaspianApp {
     TextField {
         id: field
         anchors { left: parent.left; right: addButton.left; top: parent.top; rightMargin: app.u * 0.4 }
-        placeholder: "یادداشت تازه…"
+        placeholder: "New note…"
         onAccepted: app.add()
     }
     Button {
         id: addButton
         anchors { right: parent.right; top: parent.top }
         primary: true
-        text: "افزودن"
+        text: "Add"
         onClicked: app.add()
     }
     ItemList {

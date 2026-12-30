@@ -1,6 +1,6 @@
 {
   "id": "cpu-temp",
-  "name": "دمای پردازنده",
+  "name": "CPU temperature",
   "version": "1.0",
   "apiLevel": 1,
   "rtl": true,

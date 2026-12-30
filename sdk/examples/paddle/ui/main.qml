@@ -3,7 +3,7 @@ import Caspian
 
 CaspianApp {
     id: app
-    heading: "امتیاز: " + score + "   رکورد: " + best
+    heading: "Score: " + score + "   Best: " + best
     property int score: 0
     property int best: Storage.load("best", 0)
     property bool playing: false
@@ -83,7 +83,7 @@ CaspianApp {
             anchors.centerIn: parent
             visible: !app.playing
             primary: true
-            text: "شروع"
+            text: "Start"
             onClicked: app.start()
         }
     }

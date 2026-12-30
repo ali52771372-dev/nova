@@ -3,7 +3,7 @@ import Caspian
 
 CaspianApp {
     id: app
-    heading: "فهرست کارها"
+    heading: "To-do list"
     property var tasks: Storage.load("tasks", [])
 
     function update(list) {
@@ -21,14 +21,14 @@ CaspianApp {
     TextField {
         id: field
         anchors { left: parent.left; right: addButton.left; rightMargin: app.u * 0.4; leftMargin: 0 }
-        placeholder: "کار جدید…"
+        placeholder: "New task…"
         onAccepted: app.add()
     }
     Button {
         id: addButton
         anchors.right: parent.right
         primary: true
-        text: "افزودن"
+        text: "Add"
         onClicked: app.add()
     }
     ItemList {
@@ -46,6 +46,6 @@ CaspianApp {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         color: "#808080"
         font.pixelSize: app.u * 0.65
-        text: "لمس: انجام شد — نگه داشتن: حذف"
+        text: "Tap: done — hold: delete"
     }
 }

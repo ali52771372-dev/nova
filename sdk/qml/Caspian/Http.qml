@@ -33,11 +33,11 @@ QtObject {
                 if ((attempt || 0) < retries)
                     return request(method, url, body, headers, callback, (attempt || 0) + 1)
                 return callback(null, { code: "offline", status: 0,
-                                        message: "اینترنت در دسترس نیست" })
+                                        message: "No internet connection" })
             }
             if (xhr.status < 200 || xhr.status >= 300)
                 return callback(null, { code: "http", status: xhr.status,
-                                        message: "خطای سرور: " + xhr.status })
+                                        message: "Server error: " + xhr.status })
             let data = xhr.responseText
             if (data.length === 0)
                 return callback(null, null)
@@ -45,7 +45,7 @@ QtObject {
                 data = JSON.parse(data)
             } catch (e) {
                 return callback(null, { code: "parse", status: xhr.status,
-                                        message: "پاسخ سرور قابل خواندن نیست" })
+                                        message: "The server response cannot be read" })
             }
             callback(data, null)
         }
