@@ -138,6 +138,8 @@ void AppLauncher::rescan()
                 { QStringLiteral("desktopId"), id },
                 { QStringLiteral("name"), name },
                 { QStringLiteral("icon"), entry.icon() },
+                { QStringLiteral("widget"), entry.widgetFile() },
+                { QStringLiteral("widgetSize"), entry.widgetSize() },
                 // remember where it came from: launch() must not guess
                 { QStringLiteral("path"), path },
             });

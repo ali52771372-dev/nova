@@ -10,6 +10,10 @@ Rectangle {
     signal wallpaperRequested()
     signal lockRequested()
     signal wifiRequested()
+    // (appId, name, icon, tileType) -> bool; Shell sets it to add a tile to Start
+    property var addToStart: function (appId, name, icon, tileType) { return false }
+    // installed apps that ship a widget: [{ name, widget, widgetSize, desktopId }]
+    property var appWidgets: []
     signal toastRequested(string text)
 
     color: Theme.background
@@ -408,6 +412,13 @@ Rectangle {
             title: qsTr("Time & language"),
             subtitle: qsTr("Keyboard layouts (%1)").arg(ShellSettings.keyboardLayouts.join(", ").toUpperCase()),
             keywords: "keyboard language persian english farsi layout"
+        },
+        {
+            id: "widgets",
+            glyph: "▦",
+            title: qsTr("Widgets"),
+            subtitle: qsTr("Add live widgets to Start"),
+            keywords: "widget widgets start clock calendar system monitor note stopwatch quick actions"
         },
         {
             id: "power",
@@ -1038,6 +1049,80 @@ Rectangle {
                 // ======================================================
                 // 6. TIME & LANGUAGE (Keyboard Layouts)
                 // ======================================================
+                Column {
+                    visible: page.currentCategory === "widgets"
+                    width: parent.width
+                    spacing: Theme.largeSpacing
+
+                    SectionHeader { text: qsTr("WIDGETS") }
+
+                    Text {
+                        text: qsTr("Widgets appear in Start next to app icons. Press and hold one in Start to move or remove it.")
+                        color: Theme.textMuted
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSmall
+                        wrapMode: Text.WordWrap
+                        width: parent.width
+                    }
+
+                    SectionHeader { text: qsTr("APP WIDGETS") }
+
+                    Text {
+                        visible: page.appWidgets.length === 0
+                        text: qsTr("Installed apps that have a widget will appear here.")
+                        color: Theme.textMuted
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSmall
+                        wrapMode: Text.WordWrap
+                        width: parent.width
+                    }
+
+                    Repeater {
+                        model: page.appWidgets
+
+                        delegate: NavRow {
+                            required property var modelData
+                            width: parent ? parent.width : 0
+                            title: modelData.name
+                            detail: qsTr("App widget, %1").arg(modelData.widgetSize)
+                            onClicked: {
+                                const size = modelData.widgetSize === "small" ? 0
+                                           : (modelData.widgetSize === "wide" ? 2 : 1)
+                                const ok = page.addToStart("appwidget:" + modelData.desktopId,
+                                                           modelData.name, modelData.widget, size)
+                                page.toastRequested(ok ? qsTr("%1 added to Start").arg(modelData.name)
+                                                       : qsTr("%1 is already on Start").arg(modelData.name))
+                            }
+                        }
+                    }
+
+                    SectionHeader { text: qsTr("BUILT-IN WIDGETS") }
+
+                    Repeater {
+                        model: [
+                            { kind: "clock",        name: qsTr("Clock"),         size: 1, desc: qsTr("Time and date") },
+                            { kind: "calendar",     name: qsTr("Calendar"),      size: 2, desc: qsTr("Today and the next days") },
+                            { kind: "quickactions", name: qsTr("Quick actions"), size: 1, desc: qsTr("Settings, Wi-Fi, phone and lock") },
+                            { kind: "system",       name: qsTr("System status"), size: 2, desc: qsTr("CPU and memory use") },
+                            { kind: "note",         name: qsTr("Quick note"),    size: 1, desc: qsTr("A short note kept on this device") },
+                            { kind: "stopwatch",    name: qsTr("Stopwatch"),     size: 1, desc: qsTr("Start, pause and reset timing") }
+                        ]
+
+                        delegate: NavRow {
+                            required property var modelData
+                            width: parent ? parent.width : 0
+                            title: modelData.name
+                            detail: modelData.desc
+                            onClicked: {
+                                const ok = page.addToStart("widget:" + modelData.kind,
+                                                           modelData.name, "", modelData.size)
+                                page.toastRequested(ok ? qsTr("%1 added to Start").arg(modelData.name)
+                                                       : qsTr("%1 is already on Start").arg(modelData.name))
+                            }
+                        }
+                    }
+                }
+
                 Column {
                     visible: page.currentCategory === "language"
                     width: parent.width

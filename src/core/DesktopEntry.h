@@ -29,6 +29,10 @@ public:
     // launcher can key on when two entries describe the same program.
     QString startupWMClass() const;
     QString workingDir() const;
+    // App widget (optional): absolute path of the widget QML and its size
+    // ("small", "medium" or "wide"). Empty when the app has no widget.
+    QString widgetFile() const;
+    QString widgetSize() const;
     bool runsInTerminal() const { return m_terminal; }
 
     // Expands Exec %f/%F/%u/%U/%i/%c/%k field codes for the no-argument

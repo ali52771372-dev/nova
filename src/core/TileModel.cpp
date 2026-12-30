@@ -17,7 +17,6 @@ QColor legacyDefaultTileColor(const QString &appId, const QColor &stored)
     // The current shell has no per-tile colour editor yet, so built-in app
     // identities always use their defined brand colour on load.
     static const QHash<QString, QColor> palette = {
-        { QStringLiteral("caspian-calculator.desktop"), QColor("#F5A623") },
         { QStringLiteral("caspian-clock.desktop"), QColor("#0078D7") },
         { QStringLiteral("caspian-contacts.desktop"), QColor("#00A6A6") },
         { QStringLiteral("caspian-files.desktop"), QColor("#D6A500") },

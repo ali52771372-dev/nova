@@ -20,6 +20,8 @@ Flickable {
     property int entranceSerial: 0
     signal launchRequested(string desktopId)
     signal allAppsRequested()
+    // a button inside a widget was pressed: settings, network, phone, lock
+    signal widgetAction(string action)
 
     readonly property real headerHeight: Theme.smallSpacing
 
@@ -83,6 +85,11 @@ Flickable {
 
             accentColor: model.accent     // each pinned app keeps its own Caspian tile colour
             appId: model.appId
+            // "widget:<kind>" is a built-in widget, "appwidget:<desktop id>"
+            // is a widget declared by an app (its file is kept in model.icon).
+            widgetKind: model.appId.indexOf("widget:") === 0 ? model.appId.slice(7) : ""
+            widgetFile: model.appId.indexOf("appwidget:") === 0 ? model.icon : ""
+            onWidgetAction: (action) => gridRoot.widgetAction(action)
             entranceSerial: gridRoot.entranceSerial
             // A staggered entrance is pretty but it keeps every tile alive for
             // an extra ~600 ms; on low RAM they all arrive together.
@@ -106,9 +113,14 @@ Flickable {
             onUnpinClicked: gridRoot.model.removeTile(model.appId)
             onResizeSelected: (tileSize) => gridRoot.model.setTileType(index, tileSize)
 
-            // in edit mode a tap must not launch the app
+            // In edit mode a tap must not launch anything. A built-in widget
+            // only reacts to its own buttons; an app widget opens its app.
             onLiveClicked: {
-                if (!gridRoot.editMode)
+                if (gridRoot.editMode) return
+                if (tileDelegate.widgetKind !== "") return
+                if (model.appId.indexOf("appwidget:") === 0)
+                    gridRoot.launchRequested(model.appId.slice(10))
+                else
                     gridRoot.launchRequested(model.appId)
             }
 

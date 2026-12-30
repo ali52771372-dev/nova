@@ -59,9 +59,6 @@ QList<AppRegistrar::Entry> AppRegistrar::catalog()
 {
     // Brand colours in Shell.qml's appTileColor() must include every id here.
     return {
-        { QStringLiteral("caspian-calculator"), QStringLiteral("Calculator"), QStringLiteral("calc"),
-          QStringLiteral("caspian-apps"), QStringLiteral("caspian-calculator"),
-          QStringLiteral("Utility;Calculator;"), QStringLiteral("CASPIAN calculator") },
         { QStringLiteral("caspian-notes"), QStringLiteral("Notes"), QStringLiteral("notes"),
           QStringLiteral("caspian-apps"), QStringLiteral("caspian-notes"),
           QStringLiteral("Utility;TextEditor;"), QStringLiteral("CASPIAN notes") },

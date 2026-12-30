@@ -74,7 +74,6 @@ Item {
     // Third-party applications use the current system accent as a fallback.
     function appTileColor(appId) {
         const palette = {
-            "caspian-calculator.desktop": "#F5A623",
             "caspian-clock.desktop": "#0078D7",
             "caspian-contacts.desktop": "#00A6A6",
             "caspian-files.desktop": "#D6A500",
@@ -168,7 +167,12 @@ Item {
     readonly property bool wideLayout: ShellSettings.layoutMode === "desktop" ? true
         : ShellSettings.layoutMode === "phone" ? false
         : (width >= Theme.wideMinWidth && height >= Theme.wideMinHeight)
-    readonly property real tileAreaWidth: wideLayout ? Math.round(width / 2) : width
+    // Start uses the full width on every layout (the widget column is gone).
+    readonly property real tileAreaWidth: width
+    // Icon size reference: the half-width grid the icons always had on wide
+    // screens, so tiles keep exactly the same size and the grid just holds
+    // more of them across the full width.
+    readonly property real iconRefWidth: wideLayout ? Math.round(width / 2) : width
     // width of the side panels (settings, Wi-Fi, dialer, action centre):
     // full width on phones, a right-hand flyout on wide screens
     readonly property real flyoutWidth: wideLayout
@@ -180,13 +184,17 @@ Item {
     // wide layout the column count follows the width of the tile half.
     readonly property int wideColumns: {
         const target = Math.max(48, Theme.unit * 1.5)
-        const c = Math.floor((tileAreaWidth - Theme.largeSpacing * 2) / target)
+        const c = Math.floor((iconRefWidth - Theme.largeSpacing * 2) / target)
         return Math.max(6, Math.min(12, c - (c % 2)))
     }
-    readonly property int gridColumns: (wideLayout ? wideColumns : (width >= height ? 8 : 6))
+    readonly property int baseColumns: (wideLayout ? wideColumns : (width >= height ? 8 : 6))
                                        + (ShellSettings.moreTiles ? 2 : 0)
     readonly property int tileUnit: Math.max(24,
-        Math.floor((tileAreaWidth - Theme.largeSpacing * 2) / gridColumns))
+        Math.floor((iconRefWidth - Theme.largeSpacing * 2) / baseColumns))
+    // wide screens: as many columns as the full width holds at that icon size
+    readonly property int gridColumns: wideLayout
+        ? Math.max(baseColumns, Math.floor((tileAreaWidth - Theme.largeSpacing * 2) / tileUnit))
+        : baseColumns
 
     TileModel {
         id: tiles
@@ -247,7 +255,7 @@ Item {
         if (ShellSettings.appsOffered >= 1 || allApps.count === 0) return
         const ids = ["caspian:phone", "caspian-messages.desktop", "caspian-contacts.desktop",
                      "caspian-gallery.desktop", "caspian-music.desktop", "caspian-video.desktop",
-                     "caspian-calculator.desktop", "caspian-notes.desktop", "caspian-files.desktop",
+                     "caspian-notes.desktop", "caspian-files.desktop",
                      "caspian-clock.desktop", "caspian-calendar.desktop", "caspian-monitor.desktop"]
         const found = {}
         for (let i = 0; i < allApps.count; ++i) found[allApps.get(i).appId] = allApps.get(i)
@@ -263,7 +271,7 @@ Item {
     }
 
     function seedDefaultTiles() {
-        const wanted = ["caspian:phone", "caspian:settings", "caspian-messages.desktop", "caspian-contacts.desktop", "caspian-gallery.desktop", "caspian-music.desktop", "caspian-video.desktop", "caspian-calculator.desktop", "caspian-notes.desktop", "caspian-files.desktop", "caspian-clock.desktop", "caspian-calendar.desktop", "caspian-monitor.desktop", "foot.desktop", "konsole.desktop", "gnome-calculator.desktop",
+        const wanted = ["caspian:phone", "caspian:settings", "caspian-messages.desktop", "caspian-contacts.desktop", "caspian-gallery.desktop", "caspian-music.desktop", "caspian-video.desktop", "caspian-notes.desktop", "caspian-files.desktop", "caspian-clock.desktop", "caspian-calendar.desktop", "caspian-monitor.desktop", "foot.desktop", "konsole.desktop", "gnome-calculator.desktop",
                         "firefox.desktop", "kwrite.desktop", "io.elementary.files.desktop"]
         const found = {}
         for (let i = 0; i < allApps.count; ++i) {
@@ -354,6 +362,10 @@ Item {
     // ---------------------------------- settings + wallpaper picker
     SettingsPage {
         id: settingsPage
+        appWidgets: AppLauncher.apps.filter(function (a) { return a.widget && a.widget.length > 0 })
+        addToStart: function (appId, name, icon, tileType) {
+            return tiles.addTile(appId, name, icon, tileType, shellRoot.appTileColor(appId))
+        }
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom

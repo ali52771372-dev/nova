@@ -178,3 +178,14 @@ QStringList DesktopEntry::execArgv() const
     }
     return argv;
 }
+
+QString DesktopEntry::widgetFile() const
+{
+    return m_keys.value(QLatin1String("x-caspian-widget"));
+}
+
+QString DesktopEntry::widgetSize() const
+{
+    const QString v = m_keys.value(QLatin1String("x-caspian-widget-size"));
+    return v.isEmpty() ? QStringLiteral("medium") : v;
+}

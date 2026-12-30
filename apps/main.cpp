@@ -1,5 +1,5 @@
-// caspian-apps - four tiny Qt Quick apps for the shell: calc, notes, files, clock.
-//   caspian-apps calc|notes|files|clock
+// caspian-apps - small Qt Quick apps for the shell: notes, files, clock and more.
+//   caspian-apps notes|files|clock|...
 // Each one is a normal Wayland (or X11) client; the shell launches them
 // through the .desktop files in data/applications.
 #include <QDateTime>
@@ -973,10 +973,10 @@ private:
 
 int main(int argc, char *argv[])
 {
-    const QString which = argc > 1 ? QString::fromLocal8Bit(argv[1]) : QStringLiteral("calc");
+    const QString which = argc > 1 ? QString::fromLocal8Bit(argv[1]) : QStringLiteral("notes");
     struct App { const char *key, *qml, *desktop; };
     static const App apps[] = {
-        {"calc", "Calculator", "caspian-calculator"}, {"notes", "Notes", "caspian-notes"},
+        {"notes", "Notes", "caspian-notes"},
         {"files", "Files", "caspian-files"},           {"clock", "Clock", "caspian-clock"},
         {"sms", "Messages", "caspian-messages"},       {"contacts", "Contacts", "caspian-contacts"},
         {"gallery", "Gallery", "caspian-gallery"},     {"monitor", "Monitor", "caspian-monitor"},
@@ -987,7 +987,7 @@ int main(int argc, char *argv[])
     for (const App &a : apps)
         if (which == QLatin1String(a.key)) app = &a;
     if (!app) {
-        qWarning("usage: caspian-apps calc|notes|files|clock|sms|contacts|gallery|monitor|music|video|calendar [arg]");
+        qWarning("usage: caspian-apps notes|files|clock|sms|contacts|gallery|monitor|music|video|calendar [arg]");
         return 2;
     }
 

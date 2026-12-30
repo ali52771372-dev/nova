@@ -1,7 +1,8 @@
 // StartMenu.qml - the Start screen.
 //
-// Page 0: live tiles (no header, no search box - like CASPIAN) with the
-//         round "all apps" arrow under the last tile.
+// Page 0: live tiles and widgets, mixed in one grid like Android (no header,
+//         no search box - like CASPIAN) with the round "all apps" arrow under
+//         the last tile.
 // Page 1: alphabetical app list with a search box on top (swipe left or
 //         tap the arrow / the Search button).
 import QtQuick
@@ -11,9 +12,7 @@ import caspian.shell
 Item {
     id: startMenuRoot
 
-    // Desktop / tablet layout: the screen is split in two halves, tiles on
-    // the left and the widget panel on the right. Phones keep the single
-    // tile column.
+    // Tiles and widgets use the full width on every layout.
     property bool wide: false
     property real tileAreaWidth: width
     signal settingsRequested()
@@ -103,23 +102,15 @@ Item {
                 entranceSerial: startMenuRoot.entranceSerial
                 onLaunchRequested: (desktopId) => startMenuRoot.launchRequested(desktopId)
                 onAllAppsRequested: pivot.currentIndex = 1
-            }
-
-            // widgets: only built while the wide layout is active
-            Loader {
-                id: widgetLoader
-                active: startMenuRoot.wide
-                anchors.left: tileGrid.right
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                sourceComponent: WidgetPanel {
-                    onSettingsRequested: startMenuRoot.settingsRequested()
-                    onLockRequested: startMenuRoot.lockRequested()
-                    onNetworkRequested: startMenuRoot.networkRequested()
-                    onPhoneRequested: startMenuRoot.phoneRequested()
+                // buttons inside widgets (quick actions) use the Shell's signals
+                onWidgetAction: (action) => {
+                    if (action === "settings") startMenuRoot.settingsRequested()
+                    else if (action === "network") startMenuRoot.networkRequested()
+                    else if (action === "phone") startMenuRoot.phoneRequested()
+                    else if (action === "lock") startMenuRoot.lockRequested()
                 }
             }
+
         }
 
         Item {

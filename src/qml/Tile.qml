@@ -62,6 +62,21 @@ Item {
 
     property bool editMode: false
 
+    // Widget tiles. widgetKind names a built-in widget ("clock", "calendar",
+    // "quickactions", "system", "note", "stopwatch"); widgetFile is the QML
+    // file of an app's own widget. Both are empty for ordinary app tiles.
+    property string widgetKind: ""
+    property string widgetFile: ""
+    readonly property bool isWidget: widgetKind !== "" || widgetFile !== ""
+    readonly property string widgetSource: {
+        if (widgetFile !== "") return widgetFile.charAt(0) === "/" ? "file://" + widgetFile : widgetFile
+        const files = { clock: "ClockWidget", calendar: "CalendarWidget",
+                        quickactions: "QuickActionsWidget", system: "SystemWidget",
+                        note: "QuickNoteWidget", stopwatch: "StopwatchWidget" }
+        return files[widgetKind] ? "widgets/" + files[widgetKind] + ".qml" : ""
+    }
+    signal widgetAction(string action)
+
     signal liveClicked()
     signal editRequested()
     signal unpinClicked()
@@ -123,9 +138,11 @@ Item {
         id: body
         anchors.fill: parent
         readonly property real tileAlpha: ShellSettings.hasWallpaper && ShellSettings.transparentTiles ? 0.80 : 1.0
-        color: Qt.alpha(tileRoot.dragging ? Qt.lighter(tileRoot.accentColor, 1.2)
-             : tileRoot.showLive ? Qt.darker(tileRoot.accentColor, 1.25)
-                                 : tileRoot.accentColor, tileAlpha)
+        color: tileRoot.isWidget
+               ? Qt.alpha(tileRoot.dragging ? "#3a3a3a" : "#1e1e1e", tileAlpha)
+               : Qt.alpha(tileRoot.dragging ? Qt.lighter(tileRoot.accentColor, 1.2)
+               : tileRoot.showLive ? Qt.darker(tileRoot.accentColor, 1.25)
+                                   : tileRoot.accentColor, tileAlpha)
 
         transform: Rotation {
             id: flipRotation
@@ -143,6 +160,7 @@ Item {
 
             AppIcon {
                 id: glyph
+                visible: !tileRoot.isWidget
                 anchors.horizontalCenter: parent.horizontalCenter
                 readonly property real labelHeight: Theme.fontSmall * 2.2
                 y: tileRoot.tileType === 0
@@ -156,7 +174,7 @@ Item {
             }
 
             Text {
-                visible: tileRoot.tileType !== 0
+                visible: tileRoot.tileType !== 0 && !tileRoot.isWidget
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
                 anchors.leftMargin: 8
@@ -167,6 +185,32 @@ Item {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSmall
                 elide: Text.ElideRight
+            }
+
+            // A widget: built-in, or the QML file an app declared in app.json.
+            Loader {
+                id: widgetLoader
+                anchors.fill: parent
+                active: tileRoot.isWidget && tileRoot.tileType !== 0
+                source: tileRoot.widgetSource
+                asynchronous: true
+                Connections {
+                    target: widgetLoader.item
+                    ignoreUnknownSignals: true
+                    function onActionRequested(action) { tileRoot.widgetAction(action) }
+                }
+            }
+            // An app widget that fails to load must not break Start.
+            Text {
+                visible: widgetLoader.status === Loader.Error
+                anchors.centerIn: parent
+                width: parent.width - 16
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                text: qsTr("Widget unavailable")
+                color: "#ffffff"; opacity: 0.7
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSmall
             }
         }
 

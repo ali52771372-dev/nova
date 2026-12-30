@@ -54,7 +54,7 @@ void TestAppRegistrar::catalogHasOneEntryPerApp()
         QVERIFY(!e.binary.isEmpty());
     }
     // the eight originals plus music, video, calendar and the terminal
-    QVERIFY(ids.contains(QStringLiteral("caspian-calculator")));
+    QVERIFY(!ids.contains(QStringLiteral("caspian-calculator")));
     QVERIFY(ids.contains(QStringLiteral("caspian-music")));
     QVERIFY(ids.contains(QStringLiteral("caspian-video")));
     QVERIFY(ids.contains(QStringLiteral("caspian-calendar")));

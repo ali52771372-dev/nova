@@ -101,7 +101,7 @@ Kirigami as the adaptive UI base. Designed for a **512 MB RAM** device.
 - **Quick settings**: Quiet hours, Flashlight, Screenshot, Phone, in-app Networks.
 - Built-in Start entries (Phone, Settings, Wi-Fi) and pop-up banners for D-Bus notifications
   (suppressed by Quiet hours).
-- System apps in `caspian-apps`: Messages (SMS), Contacts, Gallery, System Monitor, plus Calculator, Notes, Files, Clock.
+- System apps in `caspian-apps`: Messages (SMS), Contacts, Gallery, System Monitor, plus Notes, Files, Clock.
 - `tools/selftest.sh` collects every warning in one log.
 - New unit tests: `tst_phoneservices` (nmcli / ModemManager parsers).
 

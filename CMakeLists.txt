@@ -62,7 +62,12 @@ set(CASPIAN_QML_FILES
     src/qml/StartMenu.qml
     src/qml/TileGrid.qml
     src/qml/Tile.qml
-    src/qml/WidgetPanel.qml
+    src/qml/widgets/ClockWidget.qml
+    src/qml/widgets/CalendarWidget.qml
+    src/qml/widgets/QuickActionsWidget.qml
+    src/qml/widgets/SystemWidget.qml
+    src/qml/widgets/QuickNoteWidget.qml
+    src/qml/widgets/StopwatchWidget.qml
     src/qml/AllAppsList.qml
     src/qml/ActionCenter.qml
     src/qml/AppIcon.qml
@@ -385,7 +390,7 @@ endif()
 include(GNUInstallDirs)
 
 # --------------------------------------------------
-# caspian-apps: calculator, notes, files, clock (small Qt Quick clients)
+# caspian-apps: notes, files, clock (small Qt Quick clients)
 # QtMultimedia is optional on purpose: the media apps are complete either way.
 # With it they play in-window; without it they browse the library and hand the
 # file to mpv/ffplay/xdg-open, and MediaPlayerCore.qml is not shipped at all
@@ -394,7 +399,6 @@ find_package(Qt6 6.4 QUIET COMPONENTS Multimedia)
 set(CASPIAN_APPS_QML
     apps/AppBase.qml
     apps/CapButton.qml
-    apps/Calculator.qml
     apps/Notes.qml
     apps/Files.qml
     apps/Clock.qml
@@ -453,7 +457,7 @@ install(TARGETS caspian-shell caspian-apps caspian-terminal
 # a device image without the Qt SVG image plugin (very common on minimal
 # builds) can still load it, and SVG is kept for crisp scaling where available.
 set(CASPIAN_ICON_PNGS
-    caspian-calculator caspian-calendar caspian-clock caspian-contacts caspian-files caspian-gallery
+    caspian-calendar caspian-clock caspian-contacts caspian-files caspian-gallery
     caspian-messages caspian-monitor caspian-music caspian-notes caspian-terminal caspian-video
     caspian-phone caspian-settings caspian-wifi
 )
@@ -481,7 +485,6 @@ install(
 
 install(
     FILES
-        data/applications/caspian-calculator.desktop
         data/applications/caspian-notes.desktop
         data/applications/caspian-files.desktop
         data/applications/caspian-clock.desktop

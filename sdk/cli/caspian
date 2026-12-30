@@ -257,10 +257,24 @@ def install(path, allow_unsigned=False):
     entry.parent.mkdir(parents=True, exist_ok=True)
     name = m["name"].replace("\\", "\\\\")
     partial = entry.with_suffix(".part")
+    extra = ""
+    widget = m.get("widget")
+    if widget is not None:
+        # app.json: "widget": {"file": "ui/widget.qml", "size": "small|medium|wide"}
+        if not isinstance(widget, dict) or not isinstance(widget.get("file"), str):
+            raise Problem("widget must be an object with a \"file\" path")
+        wfile = safe_name(widget["file"])
+        wsize = widget.get("size", "medium")
+        if wsize not in ("small", "medium", "wide"):
+            raise Problem("widget size must be small, medium or wide")
+        wpath = target / wfile
+        if not wpath.is_file() or "\n" in str(wpath):
+            raise Problem("widget file not found in package: %r" % wfile)
+        extra = "X-Caspian-Widget=%s\nX-Caspian-Widget-Size=%s\n" % (wpath, wsize)
     partial.write_text(
         "[Desktop Entry]\nType=Application\nName=%s\nExec=caspian-run %s\n"
-        "Icon=%s\nStartupWMClass=capp.%s\nCategories=Utility;\n"
-        % (name, ident, icon if icon.is_file() else "application-x-executable", ident),
+        "Icon=%s\nStartupWMClass=capp.%s\nCategories=Utility;\n%s"
+        % (name, ident, icon if icon.is_file() else "application-x-executable", ident, extra),
         encoding="utf-8")
     partial.replace(entry)
     return m, state, publisher
