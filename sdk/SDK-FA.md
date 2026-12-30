@@ -298,3 +298,22 @@ Audio.available                           // false یعنی Qt Multimedia نصب
 اگر `bwrap` نصب نباشد یا فضای کاربر فعال نباشد، بک‌اند بدون sandbox اجرا می‌شود و `Backend.sandboxed` مقدار `false` می‌دهد. برای نصب: `doas apk add bubblewrap`. `caspian doctor` وضعیت آن را نشان می‌دهد.
 
 **توجه:** sandbox فقط بک‌اند را جدا می‌کند. کد QML و JavaScript برنامه همچنان داخل پوسته اجرا می‌شود و APIهای آن با مجوزها (`Files`، `Notify`، `Http`) کنترل می‌شوند.
+
+## ۱۸. سه‌بعدی: کامپوننت Scene3D
+
+```qml
+Scene3D {
+    anchors.fill: parent
+    quality: "low"                     // "low" برای Pi 3، "high" برای گوشی
+    cameraPos: Qt.vector3d(0, 180, car.z + 420)
+    cameraLookAt: Qt.vector3d(0, 0, car.z)
+    models: [
+        { id: "road", x: 0, y: -10, z: -800, sx: 220, sy: 5, sz: 4000, color: "#444950" }
+    ]
+}
+```
+
+- اندازه‌ها (`sx`, `sy`, `sz`) به واحد جهان هستند؛ یک جعبه‌ی ۱۰۰ واحدی همان یک مکعب است.
+- `boxHit(a, b)` برای برخورد جعبه‌ای (AABB) است.
+- برای سه‌بعدی به بسته‌ی `qt6-qtquick3d` نیاز است. اگر نباشد، پیام کوتاهی نشان داده می‌شود و بقیه‌ی برنامه کار می‌کند.
+- نمونه: `sdk/examples/racer3d` (مسابقه‌ی ماشین با فلش چپ و راست).
