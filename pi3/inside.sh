@@ -88,7 +88,8 @@ fi
 : >"$out/skipped-packages.txt"
 for p in linux-firmware-brcm wireless-regdb networkmanager networkmanager-cli \
     networkmanager-wifi wpa_supplicant polkit bluez brightnessctl pulseaudio-utils \
-    chrony openssh doas ca-certificates rtkit cloud-utils-growpart e2fsprogs-extra sfdisk tzdata bubblewrap; do
+    chrony openssh doas ca-certificates rtkit cloud-utils-growpart e2fsprogs-extra sfdisk tzdata bubblewrap \
+    xwayland xkeyboard-config qt6-qtwayland qt6-qtquick3d; do
     add "$p" || retry add "$p" || { echo "$p" >>"$out/skipped-packages.txt"; log "skipped: $p"; }
 done
 

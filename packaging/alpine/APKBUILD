@@ -9,6 +9,7 @@ license="custom"
 # Runtime packages: apk installs all of these together with caspian-shell.
 depends="
 	qt6-qtbase-x11 qt6-qtdeclarative qt6-qtwayland qt6-qtsvg
+	xwayland xkeyboard-config
 	qt6-qtmultimedia qt6-qtmultimedia-ffmpeg
 	mpv
 	python3

@@ -10,6 +10,7 @@ echo "== boot files:"; ls "$m/boot" | grep -E 'boot|start|fixup|vmlinuz|initramf
 echo "== services:"; ls "$m/etc/runlevels/default" "$m/etc/runlevels/sysinit"
 echo "== run shell inside the image"
 mount -t proc proc "$m/proc"
+chroot "$m" sh -c 'command -v Xwayland >/dev/null && echo XWAYLAND-OK || echo XWAYLAND-FAIL'
 chroot "$m" su caspian -c 'cd; XDG_RUNTIME_DIR=/tmp QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software timeout 60 caspian-shell --demo --demo-size 480x854 --no-lock --screenshot /tmp/shot.png' 2>&1 | head -30
 [ -s "$m/tmp/shot.png" ] && { echo "SHELL-OK"; cp "$m/tmp/shot.png" shot.png; } || echo "SHELL-FAIL"
 echo "== apps, browser and memory compression (in a container)"
