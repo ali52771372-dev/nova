@@ -537,6 +537,10 @@ install(
     DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}
 )
 install(
+    PROGRAMS data/caspian-logs
+    DESTINATION ${CMAKE_INSTALL_BINDIR}
+)
+install(
     FILES data/usb/90-caspian-usb.rules
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/udev/rules.d)
 

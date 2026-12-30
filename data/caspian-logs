@@ -1,0 +1,21 @@
+#!/bin/sh
+# caspian-logs: collect the logs needed to debug USB, apps and the shell into
+# one text file in ~/Downloads, so it can be opened in Files and sent for review.
+out="${HOME:-/home/caspian}/Downloads/caspian-logs.txt"
+mkdir -p "$(dirname "$out")" 2>/dev/null
+{
+    echo "== caspian-logs $(date 2>/dev/null)"
+    echo; echo "== kernel: USB and storage messages (last 200)"
+    dmesg 2>/dev/null | grep -i 'usb\|sd[a-z]\|mmc\|vfat\|exfat\|ext4\|fat' | tail -n 200
+    echo; echo "== block devices"
+    lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINT 2>/dev/null || cat /proc/partitions
+    echo; echo "== USB automount log (/run/caspian-automount.log)"
+    tail -n 100 /run/caspian-automount.log 2>/dev/null || echo "(empty: no USB event yet)"
+    echo; echo "== mounts under /media/caspian"
+    grep ' /media/caspian/' /proc/mounts 2>/dev/null || echo "(none)"
+    echo; echo "== shell log (last 150 lines)"
+    tail -n 150 "${HOME:-/home/caspian}/.cache/caspian-shell.log" 2>/dev/null || echo "(no shell log)"
+    echo; echo "== udev rules present"
+    ls -l /etc/udev/rules.d/ /usr/lib/udev/rules.d/ 2>/dev/null | grep -i caspian || echo "(no caspian udev rule found)"
+} >"$out" 2>&1
+echo "Wrote $out"
