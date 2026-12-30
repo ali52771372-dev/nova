@@ -12,10 +12,25 @@ label=${4:-}
 user=caspian
 dev=/dev/$name
 base=/media/$user
+log=/run/caspian-automount.log
+
+log_line() {
+    printf '%s %s\n' "$(date '+%H:%M:%S' 2>/dev/null)" "$*" >>"$log" 2>/dev/null
+}
 
 case "$name" in
     ""|*/*|*..*) exit 0 ;;
 esac
+log_line "event: $action $name (udev gave fs='$fs' label='$label')"
+
+# udev does not always run its blkid step (it depends on the udev build),
+# so ask blkid directly when the filesystem type did not arrive.
+if [ "$action" = add ] && [ -z "$fs" ] && [ -b "$dev" ]; then
+    probe=$(blkid -s TYPE -s LABEL "$dev" 2>/dev/null || true)
+    fs=$(printf '%s\n' "$probe" | sed -n 's/.*TYPE="\([^"]*\)".*/\1/p')
+    [ -n "$label" ] || label=$(printf '%s\n' "$probe" | sed -n 's/.*LABEL="\([^"]*\)".*/\1/p')
+    log_line "probed $dev: fs='$fs' label='$label' raw='$probe'"
+fi
 
 if [ "$action" = remove ]; then
     awk -v d="$dev" '$1 == d { print $2 }' /proc/mounts | while read -r mp; do
@@ -28,7 +43,7 @@ fi
 
 [ "$action" = add ] || exit 0
 [ -b "$dev" ] || exit 0
-[ -n "$fs" ] || exit 0           # empty or unknown filesystem: nothing to mount
+[ -n "$fs" ] || { log_line "skip $dev: no filesystem found"; exit 0; }
 uid=$(id -u "$user" 2>/dev/null) || exit 0
 gid=$(id -g "$user")
 
@@ -49,11 +64,13 @@ case "$fs" in
     vfat|exfat|ntfs|ntfs3|fuseblk)
         # FAT-like filesystems have no owners: give the user the files directly
         opts="uid=$uid,gid=$gid,umask=022,noatime"
-        mount -t "$fs" -o "$opts" "$dev" "$mp" 2>/dev/null || { rmdir "$mp" 2>/dev/null; exit 1; }
+        mount -t "$fs" -o "$opts" "$dev" "$mp" 2>>"$log" || { log_line "mount $dev as $fs FAILED"; rmdir "$mp" 2>/dev/null; exit 1; }
+        log_line "mounted $dev ($fs) at $mp"
         ;;
     *)
         # ext2/3/4 and others: mount, then hand the top folder to the user
-        mount -o noatime "$dev" "$mp" 2>/dev/null || { rmdir "$mp" 2>/dev/null; exit 1; }
+        mount -o noatime "$dev" "$mp" 2>>"$log" || { log_line "mount $dev FAILED"; rmdir "$mp" 2>/dev/null; exit 1; }
+        log_line "mounted $dev at $mp"
         chown "$uid:$gid" "$mp" 2>/dev/null || true
         ;;
 esac

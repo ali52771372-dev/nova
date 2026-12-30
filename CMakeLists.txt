@@ -538,7 +538,12 @@ install(
 )
 install(
     FILES data/usb/90-caspian-usb.rules
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/udev/rules.d
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/udev/rules.d)
+
+# Also in /etc, which udev reads on every build
+install(
+    FILES data/usb/90-caspian-usb.rules
+    DESTINATION /etc/udev/rules.d
 )
 
 install(
