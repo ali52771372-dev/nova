@@ -59,6 +59,22 @@ class CliTest(unittest.TestCase):
         r = self.run_cli("check", str(folder), ok=False)
         self.assertIn("API", r.stdout)
 
+    def test_bad_budget_is_refused(self):
+        folder = self.app(extra={"budget": {"ram_mb": "lots"}})
+        r = self.run_cli("check", str(folder), ok=False)
+        self.assertIn("budget.ram_mb", r.stdout)
+
+    def test_large_budget_is_a_warning_not_an_error(self):
+        folder = self.app(extra={"budget": {"ram_mb": 300}})
+        r = self.run_cli("check", str(folder))
+        self.assertIn("warn", r.stdout)
+        self.assertIn("guideline", r.stdout)
+
+    def test_game_sprite_is_in_the_sdk(self):
+        qmldir = (SDK / "qml/Caspian/qmldir").read_text(encoding="utf-8")
+        self.assertIn("GameSprite 1.0 GameSprite.qml", qmldir)
+        self.assertTrue((SDK / "qml/Caspian/GameSprite.qml").is_file())
+
     def test_missing_permission_is_an_error(self):
         folder = self.app()
         (folder / "ui/main.qml").write_text("import Caspian\nCaspianApp { Component.onCompleted: Notify.show('a') }\n")

@@ -74,7 +74,20 @@ def check_manifest(raw):
     perms = m.setdefault("permissions", [])
     if not isinstance(perms, list) or not all(p in PERMISSIONS for p in perms):
         raise Problem("permissions may only contain: %s" % ", ".join(sorted(PERMISSIONS)))
+    # optional resource budget, e.g. {"ram_mb": 120, "fps": 30}
+    budget = m.setdefault("budget", {})
+    if not isinstance(budget, dict):
+        raise Problem("budget must be an object, e.g. {\"ram_mb\": 120, \"fps\": 30}")
+    for key, low, high in (("ram_mb", 16, 1024), ("fps", 10, 120)):
+        if key in budget:
+            value = budget[key]
+            if not isinstance(value, int) or isinstance(value, bool) or not low <= value <= high:
+                raise Problem("budget.%s must be a whole number from %d to %d" % (key, low, high))
     return m
+
+
+# guideline: an app above this RAM use is flagged by "caspian check" and "caspian perf"
+RAM_GUIDE_MB = 150
 
 
 def safe_name(name):
@@ -374,6 +387,10 @@ def check(target):
         out.append(("error", "ui/main.qml is missing"))
     if not (target / m["icon"]).is_file():
         out.append(("warn", "icon %s is missing" % m["icon"]))
+    ram = m["budget"].get("ram_mb")
+    if ram is not None and ram > RAM_GUIDE_MB:
+        out.append(("warn", "budget.ram_mb is %d; the guideline for one app is %d MB"
+                    % (ram, RAM_GUIDE_MB)))
     sources = []
     for path in target.rglob("*"):
         if path.is_file() and path.suffix in (".qml", ".js", ".py", ".json") and "bin" not in path.parts:
@@ -501,15 +518,29 @@ def perf(folder, seconds=10.0):
                 proc.kill()
     if not samples:
         raise Problem("the app did not start")
+    if proc.returncode not in (None, 0, -15):
+        raise Problem("the app stopped with code %s; run caspian run %s to see the error"
+                      % (proc.returncode, folder))
+    if time.monotonic() - t0 < 1.0:
+        raise Problem("the app stopped after less than a second; run caspian run %s to see the error"
+                      % folder)
     elapsed = max(time.monotonic() - t0, 0.001)
     rss_list = [r for r, _, _ in samples]
     cpu = ((samples[-1][1] - (start_ticks or 0)) / clk) / elapsed * 100
+    budget = {}
+    try:
+        budget = check_manifest((Path(target) / "app.json").read_bytes()).get("budget", {})
+    except (OSError, Problem):
+        pass
+    peak = round(max(rss_list) / 1024, 1)
     return {
+        "budget_ram_mb": budget.get("ram_mb"),
+        "budget_ok": None if "ram_mb" not in budget else peak <= budget["ram_mb"],
         "app": Path(target).name,
         "seconds": round(elapsed, 1),
         "samples": len(samples),
         "rss_avg_mb": round(sum(rss_list) / len(rss_list) / 1024, 1),
-        "rss_peak_mb": round(max(rss_list) / 1024, 1),
+        "rss_peak_mb": peak,
         "cpu_percent": round(cpu, 1),
         "processes": max(n for _, _, n in samples),
     }

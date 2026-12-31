@@ -76,6 +76,25 @@ add() { apk --root "$R" add "$@"; }
 retry apk add --root "$R" --initdb --update-cache alpine-base linux-rpi raspberrypi-bootloader mkinitfs eudev \
     udev-init-scripts udev-init-scripts-openrc dbus e2fsprogs || die "base system failed"
 retry add --allow-untrusted "$(apkfile)" || die "installing CASPIAN failed"
+# memory guard: when RAM runs out, end the biggest background app before the
+# whole system freezes. Optional: a missing package only logs a note.
+if retry apk add --root "$R" earlyoom; then
+    mkdir -p "$R/etc/conf.d"
+    cat >"$R/etc/conf.d/earlyoom" <<'C'
+# start killing at 5% free RAM and 10% free swap; never kill the shell
+EARLYOOM_ARGS="-m 5 -s 10 --avoid '(^|/)(caspian-shell|caspian-run|init|sshd)$'"
+C
+    chroot "$R" rc-update add earlyoom default >/dev/null 2>&1 || log "earlyoom: could not enable"
+else
+    log "earlyoom not installed; the memory guard is off"
+fi
+# kernel memory settings for a small device
+mkdir -p "$R/etc/sysctl.d"
+cat >"$R/etc/sysctl.d/50-caspian-memory.conf" <<'C'
+vm.swappiness = 100
+vm.vfs_cache_pressure = 50
+vm.min_free_kbytes = 16384
+C
 # the browser is a separate package built from the same sources
 browser=$(ls "$src"/packaging/alpine/out/caspian-shell-browser-*.apk 2>/dev/null | head -n1)
 if [ -n "$browser" ]; then
