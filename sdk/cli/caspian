@@ -438,6 +438,83 @@ def doctor():
 
 # ------------------------------------------------------------ command line
 
+def _proc_tree(root):
+    """pids of root and all its descendants (Linux /proc)."""
+    children = {}
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            stat = (entry / "stat").read_text().rsplit(")", 1)[1].split()
+        except OSError:
+            continue
+        children.setdefault(int(stat[1]), []).append(int(entry.name))
+    out, todo = [], [root]
+    while todo:
+        pid = todo.pop()
+        out.append(pid)
+        todo.extend(children.get(pid, []))
+    return out
+
+
+def _proc_sample(pids):
+    """(rss in kB, cpu ticks) summed over the pids that still exist."""
+    rss = ticks = 0
+    for pid in pids:
+        try:
+            for line in (Path("/proc/%d/status" % pid)).read_text().splitlines():
+                if line.startswith("VmRSS:"):
+                    rss += int(line.split()[1])
+            f = (Path("/proc/%d/stat" % pid)).read_text().rsplit(")", 1)[1].split()
+            ticks += int(f[11]) + int(f[12])  # utime + stime
+        except (OSError, ValueError, IndexError):
+            continue
+    return rss, ticks
+
+
+def perf(folder, seconds=10.0):
+    """Run an app for a while and report memory and CPU use of its whole process tree."""
+    import subprocess, time
+    target = str(Path(folder).resolve())
+    if not Path(target).is_dir():
+        raise Problem("no such app folder: %s" % folder)
+    runner = str(HERE / "caspian-run")
+    if not Path(runner).exists():
+        runner = "caspian-run"
+    proc = subprocess.Popen([runner, target], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    clk = os.sysconf("SC_CLK_TCK")
+    samples, start_ticks, t0 = [], None, time.monotonic()
+    try:
+        while time.monotonic() - t0 < seconds and proc.poll() is None:
+            pids = _proc_tree(proc.pid)
+            rss, ticks = _proc_sample(pids)
+            if start_ticks is None:
+                start_ticks = ticks
+            samples.append((rss, ticks, len(pids)))
+            time.sleep(0.5)
+    finally:
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+    if not samples:
+        raise Problem("the app did not start")
+    elapsed = max(time.monotonic() - t0, 0.001)
+    rss_list = [r for r, _, _ in samples]
+    cpu = ((samples[-1][1] - (start_ticks or 0)) / clk) / elapsed * 100
+    return {
+        "app": Path(target).name,
+        "seconds": round(elapsed, 1),
+        "samples": len(samples),
+        "rss_avg_mb": round(sum(rss_list) / len(rss_list) / 1024, 1),
+        "rss_peak_mb": round(max(rss_list) / 1024, 1),
+        "cpu_percent": round(cpu, 1),
+        "processes": max(n for _, _, n in samples),
+    }
+
+
 def main():
     ap = argparse.ArgumentParser(prog="caspian", description=__doc__)
     ap.add_argument("--version", action="version",
@@ -473,6 +550,10 @@ def main():
     p = sub.add_parser("build-native", help="compile native/backend.cpp for this machine")
     p.add_argument("folder", nargs="?", default=".")
     sub.add_parser("doctor", help="check that this system is ready")
+    p = sub.add_parser("perf", help="run an app for a while and report memory and CPU use")
+    p.add_argument("folder", nargs="?", default=".")
+    p.add_argument("--seconds", type=float, default=10.0)
+    p.add_argument("--json", action="store_true")
     a = ap.parse_args()
 
     if a.command == "new":
@@ -528,6 +609,10 @@ def main():
     elif a.command == "doctor":
         if not doctor():
             sys.exit(1)
+    elif a.command == "perf":
+        result = perf(a.folder, a.seconds)
+        print(json.dumps(result) if a.json
+              else "\n".join("%s: %s" % (k, v) for k, v in result.items()))
 
 
 if __name__ == "__main__":
