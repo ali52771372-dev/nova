@@ -67,6 +67,10 @@ CaspianApp {
         for (var i = 0; i < 9; i++)
             c.push({ x: Math.random() * 100, y: Math.random() * 150, s: 0.6 + Math.random() * 0.8 })
         clouds = c
+        // start the audio pipeline now, silently, so the first shot does not stall
+        sfx("sounds/shoot.wav", 0)
+        sfx("sounds/boom.wav", 0)
+        sfx("sounds/pickup.wav", 0)
     }
 
     function restart() {
@@ -371,10 +375,10 @@ CaspianApp {
         anchors.right: parent.right
         clip: true
 
-        Rectangle { anchors.fill: parent; gradient: Gradient {
-            GradientStop { position: 0; color: "#0b1d3a" }
-            GradientStop { position: 1; color: "#2a6f97" }
-        } }
+        // flat colours: a gradient needs its own shader, compiled on first draw
+        Rectangle { anchors.fill: parent; color: "#123a5e" }
+        Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+            height: parent.height * 0.5; color: "#1d5a85" }
 
         MouseArea {
             anchors.fill: parent
