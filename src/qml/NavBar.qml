@@ -107,19 +107,49 @@ Item {
                 visible: ShellSettings.customStartIcon.toString().length > 0
             }
 
-            // built-in default icon (bundled in src/qml/icons/). The white
-            // version is used on the dark theme, the dark one on the light
-            // theme. Replace these two files to change the default.
-            Image {
+            // Built-in icon: a rounded rectangle, twice the old icon size,
+            // holding a 2 x 2 grid of live-tile squares (accent colour, then
+            // white, then translucent). Drawn in code, so it is sharp at any
+            // size and follows the theme. A custom icon above still wins.
+            Rectangle {
                 id: defaultIcon
                 anchors.centerIn: parent
-                width: startBtn.iconSize; height: width
-                source: Theme.dark ? "icons/start-icon.png" : "icons/start-icon-dark.png"
-                sourceSize: Qt.size(width * 2, height * 2)
-                fillMode: Image.PreserveAspectFit
-                smooth: true
-                mipmap: true
+                width: Math.min(startBtn.iconSize * 2, startBtn.width - 8)
+                height: Math.min(startBtn.iconSize * 2, navBar.height - 8)
+                radius: Math.round(height * 0.22)
+                color: Theme.panel
                 visible: !customIcon.visible
+
+                readonly property real gap: Math.max(2, Math.round(height * 0.06))
+                readonly property real cell: (height - 3 * gap) / 2
+                readonly property real cellRadius: Math.round(cell * 0.18)
+
+                Rectangle {
+                    x: defaultIcon.gap; y: defaultIcon.gap
+                    width: defaultIcon.cell; height: defaultIcon.cell
+                    radius: defaultIcon.cellRadius
+                    color: Theme.accent
+                }
+                Rectangle {
+                    x: defaultIcon.gap * 2 + defaultIcon.cell; y: defaultIcon.gap
+                    width: defaultIcon.cell; height: defaultIcon.cell
+                    radius: defaultIcon.cellRadius
+                    color: Theme.dark ? "#ffffff" : "#000000"
+                }
+                Rectangle {
+                    x: defaultIcon.gap; y: defaultIcon.gap * 2 + defaultIcon.cell
+                    width: defaultIcon.cell; height: defaultIcon.cell
+                    radius: defaultIcon.cellRadius
+                    color: Theme.dark ? "#ffffff" : "#000000"
+                    opacity: 0.45
+                }
+                Rectangle {
+                    x: defaultIcon.gap * 2 + defaultIcon.cell; y: defaultIcon.gap * 2 + defaultIcon.cell
+                    width: defaultIcon.cell; height: defaultIcon.cell
+                    radius: defaultIcon.cellRadius
+                    color: Theme.accent
+                    opacity: 0.6
+                }
             }
             TapHandler { id: startTap; onTapped: navBar.startButtonClicked() }
         }
