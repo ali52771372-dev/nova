@@ -127,8 +127,8 @@ Item {
                 readonly property real cellW: (width - (cols + 1) * gap) / cols
                 readonly property real cellH: (height - (rows + 1) * gap) / rows
                 readonly property var cellColors: [
-                    Theme.accent, Theme.dark ? "#ffffff" : "#000000", Theme.accent,
-                    Theme.dark ? "#ffffff" : "#000000", Theme.accent, Theme.dark ? "#ffffff" : "#000000"
+                    Theme.accent, Theme.text, Theme.accent,
+                    Theme.text, Theme.accent, Theme.text
                 ]
                 readonly property var cellOpacity: [1.0, 1.0, 0.55, 0.45, 1.0, 0.8]
 

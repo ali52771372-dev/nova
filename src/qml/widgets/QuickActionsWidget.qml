@@ -26,7 +26,7 @@ Grid {
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
             text: act.label
-            color: "#ffffff"
+            color: Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSmall
         }

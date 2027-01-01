@@ -20,7 +20,7 @@ Item {
         spacing: 0
         Text {
             text: Qt.formatTime(root.now, "HH:mm")
-            color: "#ffffff"
+            color: Theme.text
             font.family: Theme.fontFamily
             font.weight: Font.Light
             font.pixelSize: Math.round(Theme.fontHuge * 1.05)
@@ -29,7 +29,7 @@ Item {
             width: parent.width
             elide: Text.ElideRight
             text: Qt.formatDate(root.now, "dddd, d MMM")
-            color: "#ffffff"
+            color: Theme.text
             opacity: 0.85
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSmall

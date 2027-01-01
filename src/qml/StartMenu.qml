@@ -167,7 +167,7 @@ Item {
                         onPaint: {
                             const c = getContext("2d")
                             c.reset()
-                            c.strokeStyle = Theme.dark ? "#ffffff" : "#000000"
+                            c.strokeStyle = Theme.text
                             c.lineWidth = 1.6
                             c.beginPath()
                             c.arc(width * 0.44, height * 0.42, width * 0.3, 0, Math.PI * 2)

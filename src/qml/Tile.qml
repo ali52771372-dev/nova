@@ -68,6 +68,11 @@ Item {
     property string widgetKind: ""
     property string widgetFile: ""
     readonly property bool isWidget: widgetKind !== "" || widgetFile !== ""
+    // Ink for labels on this tile: theme text on neutral widget tiles, and
+    // black or white on coloured app tiles depending on how light the colour is.
+    readonly property real tileLuma: 0.2126 * accentColor.r + 0.7152 * accentColor.g + 0.0722 * accentColor.b
+    readonly property color inkOnTile: isWidget ? Theme.text
+                                                 : (tileLuma > 0.6 ? "#000000" : Theme.textOnAccent)
     readonly property string widgetSource: {
         if (widgetFile !== "") return widgetFile.charAt(0) === "/" ? "file://" + widgetFile : widgetFile
         const files = { clock: "ClockWidget", calendar: "CalendarWidget",
@@ -182,7 +187,7 @@ Item {
                 anchors.bottomMargin: 6
                 width: parent.width - 16
                 text: tileRoot.tileName
-                color: "#ffffff"
+                color: tileRoot.inkOnTile
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSmall
                 elide: Text.ElideRight
@@ -209,7 +214,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 text: qsTr("Widget unavailable")
-                color: "#ffffff"; opacity: 0.7
+                color: tileRoot.inkOnTile; opacity: 0.7
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSmall
             }
@@ -230,7 +235,7 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: tileRoot.liveText
-                color: "#ffffff"
+                color: tileRoot.inkOnTile
                 font.family: Theme.fontFamily
                 font.weight: Font.Light
                 font.pixelSize: Math.min(Theme.fontLarge * 1.3, tileRoot.width * 0.28)
@@ -354,7 +359,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "✕"
-            color: "#ffffff"
+            color: tileRoot.inkOnTile
             font.pixelSize: Theme.fontSmall
         }
         MouseArea {

@@ -10,7 +10,7 @@ Item {
         visible: edit.text === "" && !edit.activeFocus
         x: Theme.smallSpacing * 1.5; y: Theme.smallSpacing * 1.5
         text: qsTr("Tap to write a note…")
-        color: "#ffffff"; opacity: 0.6
+        color: Theme.text; opacity: 0.6
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSmall
     }
@@ -27,7 +27,7 @@ Item {
             width: flick.width
             height: Math.max(implicitHeight, flick.height)
             wrapMode: TextEdit.Wrap
-            color: "#ffffff"
+            color: Theme.text
             selectionColor: Theme.accent
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSmall

@@ -16,7 +16,7 @@ Row {
         spacing: 4
         Text {
             text: label
-            color: "#ffffff"; opacity: 0.85
+            color: Theme.text; opacity: 0.85
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSmall
         }
@@ -24,7 +24,7 @@ Row {
             width: parent.width
             elide: Text.ElideRight
             text: detail
-            color: "#ffffff"
+            color: Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontMedium
         }
@@ -35,7 +35,7 @@ Row {
             Rectangle {
                 width: parent.width * Math.max(0, Math.min(100, pct)) / 100
                 height: parent.height
-                color: pct > 90 ? "#e51400" : "#ffffff"
+                color: pct > 90 ? "#e51400" : Theme.text
                 Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
             }
         }

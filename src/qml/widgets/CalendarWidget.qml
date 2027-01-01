@@ -21,7 +21,7 @@ Item {
             height: parent.height
             Text {
                 text: root.now.getDate()
-                color: "#ffffff"
+                color: Theme.text
                 font.family: Theme.fontFamily
                 font.weight: Font.Light
                 font.pixelSize: Math.round(Theme.fontHuge * 1.2)
@@ -30,7 +30,7 @@ Item {
                 width: parent.width
                 elide: Text.ElideRight
                 text: Qt.formatDate(root.now, "dddd MMMM yyyy")
-                color: "#ffffff"
+                color: Theme.text
                 opacity: 0.85
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSmall
@@ -54,14 +54,14 @@ Item {
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: Qt.locale().dayName(day.getDay(), Locale.ShortFormat)
-                            color: "#ffffff"; opacity: 0.8
+                            color: Theme.text; opacity: 0.8
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSmall
                         }
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: day.getDate()
-                            color: "#ffffff"
+                            color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontMedium
                         }

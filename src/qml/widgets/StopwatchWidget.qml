@@ -30,7 +30,7 @@ Item {
         spacing: Theme.smallSpacing
         Text {
             text: root.fmt(root.elapsed)
-            color: "#ffffff"
+            color: Theme.text
             font.family: Theme.fontFamily
             font.weight: Font.Light
             font.pixelSize: Math.round(Theme.fontLarge * 1.2)
@@ -43,10 +43,10 @@ Item {
                 Rectangle {
                     width: (parent.width - 4) / 2
                     height: Math.round(Theme.touchTarget * 0.8)
-                    color: keyTap.pressed ? "#ffffff" : (index === 0 ? Theme.accent : Qt.rgba(1, 1, 1, 0.12))
+                    color: keyTap.pressed ? Theme.text : (index === 0 ? Theme.accent : Qt.alpha(Theme.text, 0.12))
                     Text {
                         anchors.centerIn: parent
-                        color: keyTap.pressed ? "#000000" : "#ffffff"
+                        color: keyTap.pressed ? Theme.background : Theme.text
                         text: index === 0 ? (root.running ? qsTr("Pause") : qsTr("Start")) : qsTr("Reset")
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSmall

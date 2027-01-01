@@ -310,7 +310,7 @@ Rectangle {
                 width: 22
                 height: 22
 
-                property color ink: qtTile.tileActive ? "#ffffff" : Theme.text
+                property color ink: qtTile.tileActive ? Theme.textOnAccent : Theme.text
                 onInkChanged: requestPaint()
 
                 onPaint: {
@@ -350,7 +350,7 @@ Rectangle {
                     shot: "▢",
                     call: "✆"
                 })[qtTile.tileGlyph] || "■"
-                color: qtTile.tileActive ? "#ffffff" : Theme.text
+                color: qtTile.tileActive ? Theme.textOnAccent : Theme.text
                 font.family: "DejaVu Sans"
                 font.pixelSize: qtTile.wide ? 18 : 16
             }
@@ -380,7 +380,7 @@ Rectangle {
                     text: qtTile.tileName
                     elide: Text.ElideRight
                     maximumLineCount: 1
-                    color: qtTile.tileActive ? "#ffffff" : Theme.text
+                    color: qtTile.tileActive ? Theme.textOnAccent : Theme.text
                     font.family: Theme.fontFamily
                     font.weight: Font.DemiBold
                     font.pixelSize: Math.round(Theme.fontSmall * 0.92)
