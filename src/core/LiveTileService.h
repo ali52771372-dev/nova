@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QHash>
+#include <QSet>
 #include <QVariantMap>
 #include <QTimer>
 #include <QtQml/QQmlEngine>
@@ -72,6 +73,7 @@ private slots:
 
 private:
     void readBattery();
+    void readLiveDrops();
     void readSystem();
     void readStorage();   // only when a consumer needs disk stats (lazy)
     int m_cpuPercent = 0;
@@ -95,4 +97,5 @@ private:
     double m_memAvailKb = 0;
     // Per-app live content pushed via setLiveContent() (Phase 4).
     QHash<QString, QVariantMap> m_liveContent;
+    QSet<QString> m_dropApps;   // apps whose content came from a drop file
 };

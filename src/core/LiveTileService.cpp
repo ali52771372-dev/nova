@@ -8,6 +8,8 @@
 #include <QFileInfo>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QStandardPaths>
 #include <QStorageInfo>
 
@@ -217,10 +219,50 @@ bool LiveTileService::saveQuickNote(const QString &text) const
     return f.commit();
 }
 
+// Apps run in their own process, so they publish live content as small JSON
+// files in $XDG_RUNTIME_DIR/caspian/live/<appId>.json (tmpfs, no SD wear).
+// A file older than a minute belongs to an app that stopped: it is ignored.
+void LiveTileService::readLiveDrops()
+{
+    const QString base = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+    const QDir dir(base + QStringLiteral("/caspian/live"));
+    QSet<QString> seen;
+    const QDateTime now = QDateTime::currentDateTime();
+    for (const QFileInfo &fi : dir.entryInfoList({QStringLiteral("*.json")}, QDir::Files)) {
+        const QString appId = fi.completeBaseName();
+        if (fi.lastModified().secsTo(now) > 60) {
+            QFile::remove(fi.absoluteFilePath());
+            continue;
+        }
+        QFile f(fi.absoluteFilePath());
+        if (!f.open(QIODevice::ReadOnly))
+            continue;
+        const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
+        const QString value = o.value(QStringLiteral("value")).toString();
+        if (value.isEmpty())
+            continue;
+        seen.insert(appId);
+        m_dropApps.insert(appId);
+        m_liveContent.insert(appId, QVariantMap{
+            { QStringLiteral("value"), value },
+            { QStringLiteral("subtitle"), o.value(QStringLiteral("subtitle")).toString() },
+            { QStringLiteral("heading"), o.value(QStringLiteral("heading")).toString() },
+            { QStringLiteral("kind"), QStringLiteral("app") } });
+    }
+    // drop files that went away: the tile returns to its static face
+    for (const QString &id : m_dropApps) {
+        if (!seen.contains(id)) {
+            m_liveContent.remove(id);
+            m_dropApps.remove(id);
+        }
+    }
+}
+
 void LiveTileService::refresh()
 {
     readBattery();
     readSystem();
+    readLiveDrops();
     // Clock and date tiles need a periodic refresh even when battery state
     // has not changed.
     emit dataChanged();

@@ -33,6 +33,11 @@
 #include <QStandardPaths>
 #include <QUrl>
 #include <QColor>
+#include <QDir>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSaveFile>
+#include <QStandardPaths>
 
 class Helper : public QObject
 {
@@ -148,6 +153,28 @@ public:
     // GStreamer/FFmpeg install; in that case creating a MediaPlayer crashes the
     // app, so we browse the library and hand files to an external player
     // instead of pretending playback works.
+    // Live tile content for the shell. An empty value removes the drop file, so
+    // the tile goes back to its static face. Written on the runtime tmpfs.
+    Q_INVOKABLE void publishLive(const QString &appId, const QString &value,
+                                 const QString &subtitle, const QString &heading) const
+    {
+        const QString dir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation)
+                            + QStringLiteral("/caspian/live");
+        const QString path = dir + QLatin1Char('/') + appId + QStringLiteral(".json");
+        if (value.isEmpty()) {
+            QFile::remove(path);
+            return;
+        }
+        QDir().mkpath(dir);
+        QSaveFile f(path);
+        if (!f.open(QIODevice::WriteOnly))
+            return;
+        f.write(QJsonDocument(QJsonObject{ { QStringLiteral("value"), value },
+                                           { QStringLiteral("subtitle"), subtitle },
+                                           { QStringLiteral("heading"), heading } }).toJson(QJsonDocument::Compact));
+        f.commit();
+    }
+
     Q_INVOKABLE bool mediaAvailable() const
     {
 #ifdef CASPIAN_WITH_MULTIMEDIA

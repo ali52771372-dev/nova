@@ -298,4 +298,26 @@ AppBase {
             }
         }
     }
+
+    // Live tile: the shell shows the current track on this app's tile.
+    readonly property string liveId: "caspian-music.desktop"
+    function publishLive() {
+        const p = engine.item
+        const on = p !== null && p !== undefined && p.hasMedia && p.playing
+        Helper.publishLive(liveId, on ? p.title : "", on ? p.subtitle : "", "Now playing")
+    }
+    Connections {
+        target: engine.item
+        ignoreUnknownSignals: true
+        function onPlayingChanged() { app.publishLive() }
+        function onTitleChanged() { app.publishLive() }
+    }
+    Timer {                       // heartbeat while playing: keeps the drop file fresh
+        interval: 15000
+        repeat: true
+        running: app.publishedPlaying
+        onTriggered: app.publishLive()
+        Component.onDestruction: Helper.publishLive(app.liveId, "", "", "")
+    }
+    readonly property bool publishedPlaying: engine.item !== null && engine.item !== undefined && engine.item.playing
 }
