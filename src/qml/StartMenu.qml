@@ -149,7 +149,7 @@ Item {
                 // A grey field with a magnifier inside it - the Windows Phone
                 // search box, dark-theme variant.
                 background: Rectangle {
-                    radius: 2
+                    radius: Theme.radiusSmall
                     color: searchField.activeFocus
                            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.08))
                            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.05))

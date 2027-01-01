@@ -42,6 +42,9 @@ class ShellSettings : public QObject
     // widgets right)
     Q_PROPERTY(QString layoutMode READ layoutMode WRITE setLayoutMode
                NOTIFY layoutModeChanged FINAL)
+    // "rounded" (default) or "square": corner shape for tiles, cards and buttons
+    Q_PROPERTY(QString cornerStyle READ cornerStyle WRITE setCornerStyle
+               NOTIFY cornerStyleChanged FINAL)
     // ---- phone behaviour (v0.8)
     Q_PROPERTY(bool dnd READ dnd WRITE setDnd NOTIFY dndChanged FINAL)
     // seconds of inactivity until the screen turns off (0 = never)
@@ -86,6 +89,8 @@ public:
     void setMoreTiles(bool on);
     QString layoutMode() const { return m_layoutMode; }
     void setLayoutMode(const QString &mode);
+    QString cornerStyle() const { return m_cornerStyle; }
+    void setCornerStyle(const QString &style);
     bool transparentTiles() const { return m_transparentTiles; }
     void setTransparentTiles(bool on);
 
@@ -131,6 +136,7 @@ signals:
     void wallpaperDimChanged();
     void moreTilesChanged();
     void layoutModeChanged();
+    void cornerStyleChanged();
     void transparentTilesChanged();
     void dndChanged();
     void appsOfferedChanged();
@@ -151,6 +157,7 @@ private:
     qreal m_wallpaperDim = 0.25;
     bool m_moreTiles = false;
     QString m_layoutMode = QStringLiteral("auto");
+    QString m_cornerStyle = QStringLiteral("rounded");
     bool m_transparentTiles = true;
     int m_appsOffered = 0;
     bool m_dnd = false;

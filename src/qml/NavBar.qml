@@ -140,7 +140,7 @@ Item {
                         x: defaultIcon.gap + col * (defaultIcon.cellW + defaultIcon.gap)
                         y: defaultIcon.gap + row * (defaultIcon.cellH + defaultIcon.gap)
                         width: defaultIcon.cellW; height: defaultIcon.cellH
-                        radius: Math.max(1, Math.round(Math.min(width, height) * 0.16))
+                        radius: Theme.squareCorners ? 0 : Math.max(1, Math.round(Math.min(width, height) * 0.16))
                         color: defaultIcon.cellColors[index]
                         opacity: defaultIcon.cellOpacity[index]
                     }

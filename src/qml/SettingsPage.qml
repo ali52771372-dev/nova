@@ -996,6 +996,13 @@ Rectangle {
                         checked: ShellSettings.transparentTiles
                         onToggled: (v) => ShellSettings.transparentTiles = v
                     }
+
+                    ToggleSwitch {
+                        width: parent.width
+                        label: qsTr("Square corners")
+                        checked: ShellSettings.cornerStyle === "square"
+                        onToggled: (v) => ShellSettings.cornerStyle = v ? "square" : "rounded"
+                    }
                 }
 
                 // ======================================================

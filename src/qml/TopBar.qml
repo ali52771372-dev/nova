@@ -197,7 +197,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.max(7, badgeText.implicitWidth + 7)
             height: Math.max(7, Theme.fontSmall * 0.9)
-            radius: height / 2
+            radius: Theme.squareCorners ? 0 : height / 2
             color: Theme.accent
             Text {
                 id: badgeText

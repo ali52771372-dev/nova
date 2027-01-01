@@ -53,9 +53,11 @@ QtObject {
 
     // ---- shape and surfaces (one place for the whole look) -----------
     // Corner radii scale with the grid unit, so they match on every DPI.
-    readonly property int radiusSmall: Math.max(2, Math.round(Kirigami.Units.gridUnit * 0.25))
-    readonly property int radiusMedium: Math.max(4, Math.round(Kirigami.Units.gridUnit * 0.5))
-    readonly property int radiusLarge: Math.max(6, Math.round(Kirigami.Units.gridUnit * 0.9))
+    // The user can choose square corners in Settings > Personalization.
+    readonly property bool squareCorners: ShellSettings.cornerStyle === "square"
+    readonly property int radiusSmall: squareCorners ? 0 : Math.max(2, Math.round(Kirigami.Units.gridUnit * 0.25))
+    readonly property int radiusMedium: squareCorners ? 0 : Math.max(4, Math.round(Kirigami.Units.gridUnit * 0.5))
+    readonly property int radiusLarge: squareCorners ? 0 : Math.max(6, Math.round(Kirigami.Units.gridUnit * 0.9))
     readonly property color surface: panel
     readonly property color surfaceHover: dark ? "#2c2c2c" : "#dcdcdc"
     readonly property color textOnAccent: "#ffffff"

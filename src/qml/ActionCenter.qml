@@ -218,8 +218,8 @@ Rectangle {
     readonly property color cardEdge:   dk ? Qt.rgba(1, 1, 1, 0.09)
                                            : Qt.rgba(0, 0, 0, 0.08)
     readonly property color activeTile: Theme.accent
-    readonly property real  tileRadius: 4
-    readonly property real  cardRadius: 6
+    readonly property real  tileRadius: Theme.radiusSmall
+    readonly property real  cardRadius: Theme.radiusMedium
 
     component HybridSlider: Slider {
         id: hs

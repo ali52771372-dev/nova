@@ -75,6 +75,11 @@ void ShellSettings::load()
         if (lm == QLatin1String("phone") || lm == QLatin1String("desktop"))
             m_layoutMode = lm;
     }
+    {
+        const QString cs = o.value(QLatin1String("cornerStyle")).toString();
+        if (cs == QLatin1String("square"))
+            m_cornerStyle = cs;
+    }
     m_transparentTiles = o.value(QLatin1String("transparentTiles")).toBool(true);
     m_dnd = o.value(QLatin1String("dnd")).toBool(false);
     m_appsOffered = o.value(QLatin1String("appsOffered")).toInt(0);
@@ -106,6 +111,16 @@ void ShellSettings::setLayoutMode(const QString &mode)
     m_layoutMode = m;
     m_saveTimer.start();
     emit layoutModeChanged();
+}
+
+void ShellSettings::setCornerStyle(const QString &style)
+{
+    const QString c = style == QLatin1String("square") ? style : QStringLiteral("rounded");
+    if (c == m_cornerStyle)
+        return;
+    m_cornerStyle = c;
+    m_saveTimer.start();
+    emit cornerStyleChanged();
 }
 
 void ShellSettings::setMoreTiles(bool on)
@@ -155,6 +170,7 @@ void ShellSettings::saveNow()
     o.insert(QLatin1String("wallpaperDim"), m_wallpaperDim);
     o.insert(QLatin1String("moreTiles"), m_moreTiles);
     o.insert(QLatin1String("layoutMode"), m_layoutMode);
+    o.insert(QLatin1String("cornerStyle"), m_cornerStyle);
     o.insert(QLatin1String("transparentTiles"), m_transparentTiles);
     o.insert(QLatin1String("dnd"), m_dnd);
     o.insert(QLatin1String("appsOffered"), m_appsOffered);
