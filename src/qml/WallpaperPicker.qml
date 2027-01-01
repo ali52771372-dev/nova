@@ -79,7 +79,7 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     text: modelData.label
-                    color: active ? "#ffffff" : Theme.text
+                    color: active ? Theme.textOnAccent : Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSmall
                 }

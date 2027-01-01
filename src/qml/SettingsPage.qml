@@ -118,7 +118,7 @@ Rectangle {
                     width: parent.width - 4
                     horizontalAlignment: Text.AlignHCenter
                     text: modelData.label
-                    color: sel ? "#ffffff" : Theme.text
+                    color: sel ? Theme.textOnAccent : Theme.text
                     wrapMode: Text.WordWrap
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSmall

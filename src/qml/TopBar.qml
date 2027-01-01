@@ -203,7 +203,7 @@ Item {
                 id: badgeText
                 anchors.centerIn: parent
                 text: topBar.notificationCount > 9 ? "9+" : String(topBar.notificationCount)
-                color: "#ffffff"
+                color: Theme.textOnAccent
                 font.family: Theme.fontFamily
                 font.pixelSize: Math.max(7, Theme.fontSmall * 0.65)
             }
