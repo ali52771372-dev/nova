@@ -51,6 +51,19 @@ QtObject {
     readonly property int fontLarge: Math.round(Kirigami.Units.gridUnit * 1.7)
     readonly property int fontHuge: Math.round(Kirigami.Units.gridUnit * 3.6)
 
+    // ---- shape and surfaces (one place for the whole look) -----------
+    // Corner radii scale with the grid unit, so they match on every DPI.
+    readonly property int radiusSmall: Math.max(2, Math.round(Kirigami.Units.gridUnit * 0.25))
+    readonly property int radiusMedium: Math.max(4, Math.round(Kirigami.Units.gridUnit * 0.5))
+    readonly property int radiusLarge: Math.max(6, Math.round(Kirigami.Units.gridUnit * 0.9))
+    readonly property color surface: panel
+    readonly property color surfaceHover: dark ? "#2c2c2c" : "#dcdcdc"
+    readonly property color textOnAccent: "#ffffff"
+
+    // ---- motion (durations in ms; scale with animationScale) ----------
+    readonly property int durationFast: Math.round(120 * animationScale)
+    readonly property int durationNormal: Math.round(240 * animationScale)
+
     readonly property int smallSpacing: Kirigami.Units.smallSpacing
     readonly property int largeSpacing: Kirigami.Units.largeSpacing
     readonly property int touchTarget: Math.round(Kirigami.Units.gridUnit * 1.8)

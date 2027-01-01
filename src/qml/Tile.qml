@@ -137,9 +137,10 @@ Item {
     Rectangle {
         id: body
         anchors.fill: parent
+        radius: Theme.radiusMedium
         readonly property real tileAlpha: ShellSettings.hasWallpaper && ShellSettings.transparentTiles ? 0.80 : 1.0
         color: tileRoot.isWidget
-               ? Qt.alpha(tileRoot.dragging ? "#3a3a3a" : "#1e1e1e", tileAlpha)
+               ? Qt.alpha(tileRoot.dragging ? Theme.surfaceHover : Theme.surface, tileAlpha)
                : Qt.alpha(tileRoot.dragging ? Qt.lighter(tileRoot.accentColor, 1.2)
                : tileRoot.showLive ? Qt.darker(tileRoot.accentColor, 1.25)
                                    : tileRoot.accentColor, tileAlpha)

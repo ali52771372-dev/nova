@@ -114,41 +114,36 @@ Item {
             Rectangle {
                 id: defaultIcon
                 anchors.centerIn: parent
-                width: Math.min(startBtn.iconSize * 2, startBtn.width - 8)
+                width: Math.min(Math.round(startBtn.iconSize * 2.6), startBtn.width - 8)
                 height: Math.min(startBtn.iconSize * 2, navBar.height - 8)
-                radius: Math.round(height * 0.22)
-                color: Theme.panel
+                radius: Theme.radiusMedium
+                color: Theme.surface
                 visible: !customIcon.visible
 
-                readonly property real gap: Math.max(2, Math.round(height * 0.06))
-                readonly property real cell: (height - 3 * gap) / 2
-                readonly property real cellRadius: Math.round(cell * 0.18)
+                // 3 columns x 2 rows of live-tile squares
+                readonly property int cols: 3
+                readonly property int rows: 2
+                readonly property real gap: Math.max(2, Math.round(height * 0.07))
+                readonly property real cellW: (width - (cols + 1) * gap) / cols
+                readonly property real cellH: (height - (rows + 1) * gap) / rows
+                readonly property var cellColors: [
+                    Theme.accent, Theme.dark ? "#ffffff" : "#000000", Theme.accent,
+                    Theme.dark ? "#ffffff" : "#000000", Theme.accent, Theme.dark ? "#ffffff" : "#000000"
+                ]
+                readonly property var cellOpacity: [1.0, 1.0, 0.55, 0.45, 1.0, 0.8]
 
-                Rectangle {
-                    x: defaultIcon.gap; y: defaultIcon.gap
-                    width: defaultIcon.cell; height: defaultIcon.cell
-                    radius: defaultIcon.cellRadius
-                    color: Theme.accent
-                }
-                Rectangle {
-                    x: defaultIcon.gap * 2 + defaultIcon.cell; y: defaultIcon.gap
-                    width: defaultIcon.cell; height: defaultIcon.cell
-                    radius: defaultIcon.cellRadius
-                    color: Theme.dark ? "#ffffff" : "#000000"
-                }
-                Rectangle {
-                    x: defaultIcon.gap; y: defaultIcon.gap * 2 + defaultIcon.cell
-                    width: defaultIcon.cell; height: defaultIcon.cell
-                    radius: defaultIcon.cellRadius
-                    color: Theme.dark ? "#ffffff" : "#000000"
-                    opacity: 0.45
-                }
-                Rectangle {
-                    x: defaultIcon.gap * 2 + defaultIcon.cell; y: defaultIcon.gap * 2 + defaultIcon.cell
-                    width: defaultIcon.cell; height: defaultIcon.cell
-                    radius: defaultIcon.cellRadius
-                    color: Theme.accent
-                    opacity: 0.6
+                Repeater {
+                    model: defaultIcon.cols * defaultIcon.rows
+                    Rectangle {
+                        readonly property int col: index % defaultIcon.cols
+                        readonly property int row: Math.floor(index / defaultIcon.cols)
+                        x: defaultIcon.gap + col * (defaultIcon.cellW + defaultIcon.gap)
+                        y: defaultIcon.gap + row * (defaultIcon.cellH + defaultIcon.gap)
+                        width: defaultIcon.cellW; height: defaultIcon.cellH
+                        radius: Math.max(1, Math.round(Math.min(width, height) * 0.16))
+                        color: defaultIcon.cellColors[index]
+                        opacity: defaultIcon.cellOpacity[index]
+                    }
                 }
             }
             TapHandler { id: startTap; onTapped: navBar.startButtonClicked() }
