@@ -31,7 +31,7 @@ Row {
         Rectangle {
             width: parent.width
             height: Math.max(6, Theme.fontSmall * 0.55)
-            color: Qt.rgba(1, 1, 1, 0.20)
+            color: Qt.alpha(Theme.text, 0.20)
             Rectangle {
                 width: parent.width * Math.max(0, Math.min(100, pct)) / 100
                 height: parent.height

@@ -48,7 +48,7 @@ Item {
                     readonly property date day: new Date(root.now.getFullYear(), root.now.getMonth(), root.now.getDate() + index + 1)
                     width: (parent.width - parent.spacing * 2) / 3
                     height: parent.height
-                    color: Qt.rgba(1, 1, 1, 0.10)
+                    color: Qt.alpha(Theme.text, 0.10)
                     Column {
                         anchors.centerIn: parent
                         Text {

@@ -189,12 +189,17 @@ Item {
     }
     readonly property int baseColumns: (wideLayout ? wideColumns : (width >= height ? 8 : 6))
                                        + (ShellSettings.moreTiles ? 2 : 0)
-    readonly property int tileUnit: Math.max(24,
+    readonly property int tileUnitTarget: Math.max(24,
         Math.floor((iconRefWidth - Theme.largeSpacing * 2) / baseColumns))
-    // wide screens: as many columns as the full width holds at that icon size
-    readonly property int gridColumns: wideLayout
-        ? Math.max(baseColumns, Math.floor((tileAreaWidth - Theme.largeSpacing * 2) / tileUnit))
-        : baseColumns
+    // Columns fill the whole tile width (no empty strip on the right). The
+    // count is even so medium (2-unit) tiles always fit, and the unit is then
+    // sized so the columns span exactly the width between the side margins.
+    readonly property int gridColumns: {
+        const c = Math.max(4, Math.floor((tileAreaWidth - Theme.largeSpacing * 2) / tileUnitTarget))
+        return c - (c % 2)
+    }
+    readonly property int tileUnit: Math.max(24,
+        Math.floor((tileAreaWidth - Theme.largeSpacing * 2) / gridColumns))
 
     TileModel {
         id: tiles

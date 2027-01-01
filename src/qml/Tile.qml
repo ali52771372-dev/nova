@@ -146,7 +146,8 @@ Item {
         id: body
         anchors.fill: parent
         radius: Theme.radiusMedium
-        readonly property real tileAlpha: ShellSettings.hasWallpaper && ShellSettings.transparentTiles ? 0.80 : 1.0
+        // widgets stay opaque so their text is readable over any wallpaper
+        readonly property real tileAlpha: !tileRoot.isWidget && ShellSettings.hasWallpaper && ShellSettings.transparentTiles ? 0.80 : 1.0
         color: tileRoot.isWidget
                ? Qt.alpha(tileRoot.dragging ? Theme.surfaceHover : Theme.surface, tileAlpha)
                : Qt.alpha(tileRoot.dragging ? Qt.lighter(tileRoot.accentColor, 1.2)
@@ -264,7 +265,7 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: tileRoot.liveHeading
-                color: Qt.rgba(1, 1, 1, 0.82)
+                color: Qt.alpha(tileRoot.inkOnTile, 0.82)
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSmall
             }
@@ -281,7 +282,7 @@ Item {
                 width: tileRoot.width - 12
                 horizontalAlignment: Text.AlignHCenter
                 text: tileRoot.liveSub
-                color: Qt.rgba(1, 1, 1, 0.85)
+                color: Qt.alpha(tileRoot.inkOnTile, 0.85)
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSmall
                 elide: Text.ElideRight
@@ -388,8 +389,8 @@ Item {
         anchors.top: parent.top
         anchors.right: parent.right
         anchors.margins: 4
-        color: "#202020"
-        border.color: "#ffffff"
+        color: Theme.dark ? "#202020" : "#ffffff"
+        border.color: Theme.text
         border.width: 1
         z: 10
         Text {
@@ -434,8 +435,9 @@ Item {
             width: parent.width * 2
             height: parent.height
             radius: parent.width
-            color: arrowTap.pressed ? Qt.rgba(1, 1, 1, 0.35) : Qt.rgba(0, 0, 0, 0.55)
-            border.color: Qt.rgba(1, 1, 1, 0.85)
+            color: arrowTap.pressed ? Qt.alpha(Theme.text, 0.35)
+                                    : (Theme.dark ? Qt.rgba(0, 0, 0, 0.55) : Qt.rgba(1, 1, 1, 0.75))
+            border.color: Qt.alpha(Theme.text, 0.85)
             border.width: 1
             Behavior on color { ColorAnimation { duration: 90 } }
         }
@@ -451,7 +453,7 @@ Item {
             onPaint: {
                 const c = getContext("2d")
                 c.reset()
-                c.strokeStyle = "#ffffff"
+                c.strokeStyle = Theme.dark ? "#ffffff" : "#000000"
                 c.lineWidth = 2
                 c.lineCap = "round"
                 c.lineJoin = "round"

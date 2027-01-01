@@ -19,7 +19,7 @@ Grid {
         property string action: ""
         width: root.cellW
         height: root.cellH
-        color: tap.pressed ? Theme.accent : Qt.rgba(1, 1, 1, 0.12)
+        color: tap.pressed ? Theme.accent : Qt.alpha(Theme.text, 0.12)
         Text {
             anchors.centerIn: parent
             width: parent.width - 8
