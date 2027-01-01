@@ -141,6 +141,7 @@ void AppLauncher::rescan()
                 { QStringLiteral("icon"), entry.icon() },
                 { QStringLiteral("widget"), entry.widgetFile() },
                 { QStringLiteral("widgetSize"), entry.widgetSize() },
+                { QStringLiteral("live"), entry.liveFile() },
                 { QStringLiteral("version"), entry.caspianVersion() },
                 // remember where it came from: launch() must not guess
                 { QStringLiteral("path"), path },
@@ -155,6 +156,16 @@ void AppLauncher::rescan()
 // Update detection (see AppUpdates.h): a newer "<id>-<version>.capp" in a
 // package folder is offered in All Apps. Installing it still happens in Files,
 // with the usual confirmation.
+QString AppLauncher::liveFileFor(const QString &desktopId) const
+{
+    for (const QVariant &v : m_apps) {
+        const QVariantMap m = v.toMap();
+        if (m.value(QStringLiteral("appId")).toString() == desktopId)
+            return m.value(QStringLiteral("live")).toString();
+    }
+    return QString();
+}
+
 void AppLauncher::applyUpdates(QVariantList &apps) const
 {
     const QStringList dirs = packageSearchDirs();

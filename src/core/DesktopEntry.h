@@ -32,6 +32,7 @@ public:
     // App widget (optional): absolute path of the widget QML and its size
     // ("small", "medium" or "wide"). Empty when the app has no widget.
     QString widgetFile() const;
+    QString liveFile() const;
     QString widgetSize() const;
     // X-Caspian-Version written by `caspian install`; empty for older entries
     QString caspianVersion() const;

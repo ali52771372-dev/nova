@@ -284,6 +284,16 @@ def install(path, allow_unsigned=False):
         if not wpath.is_file() or "\n" in str(wpath):
             raise Problem("widget file not found in package: %r" % wfile)
         extra = "X-Caspian-Widget=%s\nX-Caspian-Widget-Size=%s\n" % (wpath, wsize)
+    # live face: a QML file the tile flips to (shown in the back of medium and wide tiles)
+    live = m.get("live")
+    if live is not None:
+        if not isinstance(live, str) or not live.endswith(".qml"):
+            raise Problem("live must be a .qml file path")
+        lfile = safe_name(live)
+        lpath = target / lfile
+        if not lpath.is_file() or "\n" in str(lpath):
+            raise Problem("live file not found in package: %r" % lfile)
+        extra += "X-Caspian-Live=%s\n" % lpath
     # the installed version lets the shell show "update available" later
     version = str(m.get("version", "0"))
     if "\n" in version or "\r" in version:

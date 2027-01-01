@@ -36,10 +36,13 @@ Item {
     // tile the glyph alone is the Caspian look (and it recolours with the theme).
     property bool monoIcon: String(tileIcon).indexOf("caspian-") === 0
 
-    // Live data is supplied by a small C++ service reading standard Linux
-    // procfs/sysfs interfaces. Unknown app tiles remain ordinary static tiles.
+    // App-provided live face (app.json "live"): the app's own QML.
+    property string liveFile: ""
+    // Built-in system tiles keep their data from LiveTiles (a small C++
+    // service reading procfs/sysfs). Every other tile is static unless the
+    // app supplies a live face. Only medium and wide tiles flip.
     readonly property bool liveCapable: tileType !== 0
-        && liveInfo && liveInfo.kind !== undefined && liveInfo.kind !== ""
+        && (liveFile !== "" || (liveInfo && liveInfo.kind !== undefined && liveInfo.kind !== ""))
 
     function refreshLiveData() {
         liveInfo = LiveTiles.tileInfo(tileRoot.appId, tileRoot.tileName)
@@ -257,10 +260,10 @@ Item {
             }
         }
 
-        // ---- back face: time + date
+        // ---- back face, system tiles: time, battery, memory and so on
         Column {
             anchors.centerIn: parent
-            visible: tileRoot.showLive
+            visible: tileRoot.showLive && tileRoot.liveFile === ""
             spacing: 0
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -287,6 +290,19 @@ Item {
                 font.pixelSize: Theme.fontSmall
                 elide: Text.ElideRight
             }
+        }
+
+        // ---- back face, app tiles: the app's own live QML (app.json "live")
+        Loader {
+            id: liveLoader
+            anchors.fill: parent
+            anchors.margins: Math.round(Theme.unit * 0.08)
+            visible: tileRoot.showLive
+            active: tileRoot.showLive && tileRoot.liveFile !== ""
+            source: tileRoot.liveFile !== ""
+                    ? (tileRoot.liveFile.charAt(0) === "/" ? "file://" + tileRoot.liveFile : tileRoot.liveFile)
+                    : ""
+            onStatusChanged: if (status === Loader.Error) tileRoot.liveFile = ""
         }
     }
 

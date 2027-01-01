@@ -184,6 +184,11 @@ QString DesktopEntry::widgetFile() const
     return m_keys.value(QLatin1String("x-caspian-widget"));
 }
 
+QString DesktopEntry::liveFile() const
+{
+    return m_keys.value(QLatin1String("x-caspian-live"));
+}
+
 QString DesktopEntry::caspianVersion() const
 {
     return m_keys.value(QLatin1String("x-caspian-version"));

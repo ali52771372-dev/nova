@@ -57,6 +57,8 @@ public:
     // Later directories in XDG_DATA_DIRS must not override earlier ones per
     // spec; we insert in order and drop duplicates by desktop file id.
     Q_INVOKABLE void rescan();
+    // absolute path of an app's live-face QML, or "" if it has none
+    Q_INVOKABLE QString liveFileFor(const QString &desktopId) const;
     void applyUpdates(QVariantList &apps) const;
     // Uninstall a Caspian SDK app (desktop id "capp.<id>.desktop").
     Q_INVOKABLE void removeSdkApp(const QString &desktopId);

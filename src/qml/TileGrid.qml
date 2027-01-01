@@ -91,6 +91,9 @@ Flickable {
             // is a widget declared by an app (its file is kept in model.icon).
             widgetKind: model.appId.indexOf("widget:") === 0 ? model.appId.slice(7) : ""
             widgetFile: model.appId.indexOf("appwidget:") === 0 ? model.icon : ""
+            // an app may supply its own live face (app.json "live"); widgets have none
+            liveFile: model.appId.indexOf("widget:") === 0 || model.appId.indexOf("appwidget:") === 0
+                      ? "" : AppLauncher.liveFileFor(model.appId)
             onWidgetAction: (action) => gridRoot.widgetAction(action)
             entranceSerial: gridRoot.entranceSerial
             // A staggered entrance is pretty but it keeps every tile alive for
