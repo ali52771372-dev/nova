@@ -102,6 +102,7 @@ Item {
                 entranceSerial: startMenuRoot.entranceSerial
                 onLaunchRequested: (desktopId) => startMenuRoot.launchRequested(desktopId)
                 onAllAppsRequested: pivot.currentIndex = 1
+                onFolderOpened: (row, name, apps) => folderPopup.open(row)
                 // buttons inside widgets (quick actions) use the Shell's signals
                 onWidgetAction: (action) => {
                     if (action === "settings") startMenuRoot.settingsRequested()
@@ -197,5 +198,19 @@ Item {
                 onLaunchRequested: (desktopId) => startMenuRoot.launchRequested(desktopId)
             }
         }
+    }
+
+    function openFolder(row) {
+        pivot.currentIndex = 0
+        folderPopup.open(row)
+    }
+
+    // Open folder: sits above the Start pages
+    FolderPopup {
+        id: folderPopup
+        anchors.fill: parent
+        z: 50
+        model: startMenuRoot.tilesModel
+        onLaunch: (desktopId) => startMenuRoot.launchRequested(desktopId)
     }
 }

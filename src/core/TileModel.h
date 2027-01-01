@@ -40,7 +40,7 @@ class TileModel : public QAbstractListModel
                NOTIFY columnUnitsChanged FINAL)
 
 public:
-    enum TileType { Small = 0, Medium = 1, Wide = 2 };
+    enum TileType { Small = 0, Medium = 1, Wide = 2, Folder = 3 };
     Q_ENUM(TileType)
 
     enum Roles {
@@ -54,6 +54,7 @@ public:
         WidthUnitsRole,
         HeightUnitsRole,
         GroupHeaderRole,   // group title shown above wide tiles / group starts
+        FolderAppsRole,    // folder: list of {appId, name, icon, accent}
     };
     Q_ENUM(Roles)
 
@@ -76,6 +77,13 @@ public:
     Q_INVOKABLE int tileCount() const { return m_tiles.size(); }
     Q_INVOKABLE bool isPinned(const QString &appId) const;
     Q_INVOKABLE bool setTileType(int row, int type); // resize, repacks
+    // Folders (Windows Phone style): dropping tile `srcRow` on `dstRow` groups
+    // them. Dropping on an existing folder adds the app to it. Folders hold up
+    // to kMaxFolderApps apps.
+    Q_INVOKABLE bool mergeTiles(int srcRow, int dstRow);
+    Q_INVOKABLE bool removeFromFolder(int folderRow, int childIndex);
+    Q_INVOKABLE bool renameFolder(int row, const QString &name);
+    static constexpr int kMaxFolderApps = 9;
     // Free placement: put tile `index` with its top-left cell at (row, col).
     // The first manual placement "freezes" every tile at its current cell, so
     // gaps stay where the user left them; tiles pinned later flow into the
@@ -104,6 +112,13 @@ signals:
     void modified();
 
 private:
+    struct Child {
+        QString appId;
+        QString name;
+        QString icon;
+        QColor accent;
+    };
+
     struct Tile {
         QString appId;
         QString name;
@@ -116,6 +131,7 @@ private:
         bool fixed = false;   // user-placed: reflow() keeps it at fixedRow/fixedCol
         int fixedRow = 0;
         int fixedCol = 0;
+        QList<Child> children;  // only for Folder tiles
     };
 
     struct Packed {
@@ -125,10 +141,12 @@ private:
 
     void reflow();
     void touch(bool persist = true);
-    static int widthUnits(int type) { return type == Small ? 1 : (type == Medium ? 2 : 4); }
+    static int widthUnits(int type) { return type == Small ? 1 : (type == Wide ? 4 : 2); }
     // Small tiles are 1x1 units (two of them stack into one medium slot,
     // exactly like CASPIAN); medium and wide are 2 units tall.
     static int heightUnits(int type) { return type == Small ? 1 : 2; }
+    // Apps inside a folder count as pinned so they never appear twice.
+    bool findChildApp(const QString &appId, int *row, int *child) const;
 
     QList<Tile> m_tiles;
     int m_columnUnits = 6;

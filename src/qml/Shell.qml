@@ -236,6 +236,7 @@ Item {
             else if (v === "lock") { lockScreen.lockNow() }
             else if (v === "actioncenter") { actionCenterVisible = true }
             else if (v === "widgets") { startVisible = true }
+            else if (v === "folder") { startVisible = true; startMenu.openFolder(0) }
         }
     }
     Component.onDestruction: tiles.save(ShellSettings.layoutPath)

@@ -19,6 +19,8 @@ Flickable {
     // Bump to replay the tile entrance animation (Start screen appearing).
     property int entranceSerial: 0
     signal launchRequested(string desktopId)
+    // A folder tile was tapped: which row, its name and its apps
+    signal folderOpened(int row, string name, var apps)
     signal allAppsRequested()
     // a button inside a widget was pressed: settings, network, phone, lock
     signal widgetAction(string action)
@@ -97,6 +99,7 @@ Flickable {
             tileName: model.name
             tileIcon: model.icon
             tileType: model.tileType
+            folderApps: model.folderApps ? model.folderApps : []
 
             z: dragging ? 100 : 1
             scale: dragging ? 1.05 : 1.0
@@ -117,6 +120,10 @@ Flickable {
             // only reacts to its own buttons; an app widget opens its app.
             onLiveClicked: {
                 if (gridRoot.editMode) return
+                if (tileDelegate.isFolder) {
+                    gridRoot.folderOpened(index, model.name, model.folderApps)
+                    return
+                }
                 if (tileDelegate.widgetKind !== "") return
                 if (model.appId.indexOf("appwidget:") === 0)
                     gridRoot.launchRequested(model.appId.slice(10))
@@ -152,8 +159,24 @@ Flickable {
                 const c = Math.max(0, Math.floor((cx - Theme.largeSpacing) / gridRoot.unit))
                 const r = Math.max(0, Math.floor((cy - gridRoot.headerHeight) / gridRoot.unit))
                 const target = gridRoot.model.indexForPosition(r, c)
-                if (target >= 0 && target !== index)
-                    gridRoot.model.moveTile(index, target)
+                if (target < 0 || target === index)
+                    return
+                // Dropping the centre of a tile onto another tile makes a
+                // folder; dropping near its edge only reorders.
+                const tx = gridRoot.model.data(gridRoot.model.index(target, 0), TileModel.ColumnRole)
+                const ty = gridRoot.model.data(gridRoot.model.index(target, 0), TileModel.RowRole)
+                const tw = gridRoot.model.data(gridRoot.model.index(target, 0), TileModel.WidthUnitsRole)
+                const th = gridRoot.model.data(gridRoot.model.index(target, 0), TileModel.HeightUnitsRole)
+                const left = Theme.largeSpacing + tx * gridRoot.unit
+                const top = gridRoot.headerHeight + ty * gridRoot.unit
+                const inner = 0.25
+                const centred = cx > left + tw * gridRoot.unit * inner
+                                && cx < left + tw * gridRoot.unit * (1 - inner)
+                                && cy > top + th * gridRoot.unit * inner
+                                && cy < top + th * gridRoot.unit * (1 - inner)
+                if (centred && gridRoot.model.mergeTiles(index, target))
+                    return
+                gridRoot.model.moveTile(index, target)
             }
         }
     }

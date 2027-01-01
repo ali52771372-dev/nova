@@ -20,6 +20,7 @@ QHash<int, QByteArray> AppListModel::roleNames() const
         { NameRole,   "name" },
         { IconRole,   "icon" },
         { SectionRole, "section" },
+        { UpdateRole, "updateVersion" },
     };
     return roles;
 }
@@ -34,6 +35,7 @@ QVariant AppListModel::data(const QModelIndex &index, int role) const
     case NameRole:  return a.name;
     case IconRole:  return a.icon;
     case SectionRole: return a.section;
+    case UpdateRole: return a.updateVersion;
     }
     return {};
 }
@@ -48,6 +50,7 @@ void AppListModel::setApps(const QVariantList &apps)
         a.appId = m.value(QStringLiteral("appId")).toString();
         a.name = m.value(QStringLiteral("name")).toString();
         a.icon = m.value(QStringLiteral("icon")).toString();
+        a.updateVersion = m.value(QStringLiteral("updateVersion")).toString();
         if (a.appId.isEmpty() || a.name.isEmpty())
             continue;
         // Group under the first letter; non-letters fall into "#".
@@ -72,5 +75,6 @@ QVariantMap AppListModel::get(int row) const
     m.insert(QStringLiteral("name"), a.name);
     m.insert(QStringLiteral("icon"), a.icon);
     m.insert(QStringLiteral("section"), a.section);
+    m.insert(QStringLiteral("updateVersion"), a.updateVersion);
     return m;
 }

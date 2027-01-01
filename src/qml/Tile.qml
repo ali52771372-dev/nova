@@ -18,6 +18,9 @@ Item {
     property string tileName: ""
     property string tileIcon: ""
     property int tileType: 1          // TileModel.TileType
+    // Apps inside a folder tile: [{appId, name, icon, accent}]
+    property var folderApps: []
+    readonly property bool isFolder: tileType === TileModel.Folder
     property bool dragging: false
     property bool showLive: false
     property string liveText: ""
@@ -166,7 +169,7 @@ Item {
 
             AppIcon {
                 id: glyph
-                visible: !tileRoot.isWidget
+                visible: !tileRoot.isWidget && !tileRoot.isFolder
                 anchors.horizontalCenter: parent.horizontalCenter
                 readonly property real labelHeight: Theme.fontSmall * 2.2
                 y: tileRoot.tileType === 0
@@ -177,6 +180,39 @@ Item {
                 iconName: tileRoot.tileIcon
                 fallbackText: tileRoot.tileName
                 mono: tileRoot.monoIcon
+            }
+
+            // Folder preview: a 3x3 grid of the first apps inside it
+            Grid {
+                id: folderPreview
+                visible: tileRoot.isFolder
+                anchors.top: parent.top
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.topMargin: parent.width * 0.1
+                columns: 3
+                spacing: Math.max(2, parent.width * 0.03)
+                readonly property real cell: (parent.width * 0.8 - spacing * 2) / 3
+                Repeater {
+                    model: Math.min(9, tileRoot.folderApps.length)
+                    Rectangle {
+                        required property int index
+                        readonly property var app: tileRoot.folderApps[index]
+                        readonly property color c: app.accent
+                        width: folderPreview.cell; height: folderPreview.cell
+                        radius: Theme.radiusSmall
+                        color: Qt.alpha(c, 1.0)
+                        border.width: 1
+                        border.color: Qt.alpha("#ffffff", 0.45)
+                        Text {
+                            anchors.centerIn: parent
+                            text: parent.app.name.length > 0 ? parent.app.name.charAt(0).toUpperCase() : "?"
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Math.max(8, parent.width * 0.45)
+                            color: (0.2126 * parent.c.r + 0.7152 * parent.c.g + 0.0722 * parent.c.b) > 0.6
+                                   ? "#000000" : "#ffffff"
+                        }
+                    }
+                }
             }
 
             Text {

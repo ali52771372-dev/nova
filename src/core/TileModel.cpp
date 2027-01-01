@@ -1,6 +1,7 @@
 // TileModel.cpp - see TileModel.h
 #include "TileModel.h"
 
+#include <QDateTime>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -54,6 +55,7 @@ QHash<int, QByteArray> TileModel::roleNames() const
         { WidthUnitsRole,  "widthUnits" },
         { HeightUnitsRole, "heightUnits" },
         { GroupHeaderRole, "groupHeader" },
+        { FolderAppsRole,  "folderApps" },
     };
     return roles;
 }
@@ -74,6 +76,18 @@ QVariant TileModel::data(const QModelIndex &index, int role) const
     case WidthUnitsRole:  return qMin(widthUnits(t.type), m_columnUnits);
     case HeightUnitsRole: return heightUnits(t.type);
     case GroupHeaderRole: return t.groupHeader;
+    case FolderAppsRole: {
+        QVariantList apps;
+        for (const Child &c : t.children) {
+            apps.append(QVariantMap{
+                { QStringLiteral("appId"), c.appId },
+                { QStringLiteral("name"), c.name },
+                { QStringLiteral("icon"), c.icon },
+                { QStringLiteral("accent"), c.accent },
+            });
+        }
+        return apps;
+    }
     }
     return {};
 }
@@ -109,8 +123,25 @@ void TileModel::touch(bool persist)
         emit modified();
 }
 
+bool TileModel::findChildApp(const QString &appId, int *row, int *child) const
+{
+    for (int i = 0; i < m_tiles.size(); ++i) {
+        const QList<Child> &kids = m_tiles.at(i).children;
+        for (int j = 0; j < kids.size(); ++j) {
+            if (kids.at(j).appId == appId) {
+                if (row) *row = i;
+                if (child) *child = j;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 bool TileModel::isPinned(const QString &appId) const
 {
+    if (findChildApp(appId, nullptr, nullptr))
+        return true;
     return std::any_of(m_tiles.cbegin(), m_tiles.cend(),
                        [&](const Tile &t) { return t.appId == appId; });
 }
@@ -119,6 +150,8 @@ bool TileModel::setTileType(int row, int type)
 {
     if (row < 0 || row >= m_tiles.size())
         return false;
+    if (m_tiles.at(row).type == Folder)
+        return false;   // folders change size only through their contents
     type = qBound(0, type, 2);
     if (m_tiles.at(row).type == type)
         return false;
@@ -272,8 +305,7 @@ bool TileModel::addTile(const QString &appId, const QString &name,
                         const QString &icon, int type,
                         const QColor &accent, const QString &groupHeader)
 {
-    if (std::any_of(m_tiles.cbegin(), m_tiles.cend(),
-                    [&](const Tile &t) { return t.appId == appId; }))
+    if (isPinned(appId))
         return false;
 
     Tile t;
@@ -295,6 +327,9 @@ bool TileModel::addTile(const QString &appId, const QString &name,
 
 bool TileModel::removeTile(const QString &appId)
 {
+    int folderRow = 0, childIndex = 0;
+    if (findChildApp(appId, &folderRow, &childIndex))
+        return removeFromFolder(folderRow, childIndex);
     for (int i = 0; i < m_tiles.size(); ++i) {
         if (m_tiles.at(i).appId == appId) {
             beginRemoveRows(QModelIndex(), i, i);
@@ -366,11 +401,125 @@ int TileModel::indexForPosition(int row, int col) const
     return -1;
 }
 
+bool TileModel::mergeTiles(int srcRow, int dstRow)
+{
+    if (srcRow == dstRow || srcRow < 0 || dstRow < 0
+        || srcRow >= m_tiles.size() || dstRow >= m_tiles.size())
+        return false;
+    const Tile src = m_tiles.at(srcRow);
+    if (src.type == Folder)
+        return false;   // folders do not nest
+
+    Child c{ src.appId, src.name, src.icon, src.accent };
+    Tile &dst = m_tiles[dstRow];
+    if (dst.type == Folder) {
+        if (dst.children.size() >= kMaxFolderApps)
+            return false;
+        dst.children.append(c);
+    } else {
+        Tile folder;
+        folder.type = Folder;
+        folder.appId = QStringLiteral("folder:%1").arg(QDateTime::currentMSecsSinceEpoch());
+        folder.name = tr("Folder");
+        folder.accent = dst.accent;
+        folder.row = dst.row;
+        folder.col = dst.col;
+        folder.fixed = dst.fixed;
+        folder.fixedRow = dst.fixedRow;
+        folder.fixedCol = dst.fixedCol;
+        folder.children = { Child{ dst.appId, dst.name, dst.icon, dst.accent }, c };
+        m_tiles[dstRow] = folder;
+    }
+    // the dragged tile is now inside the folder: drop its own slot
+    beginRemoveRows(QModelIndex(), srcRow, srcRow);
+    m_tiles.removeAt(srcRow);
+    endRemoveRows();
+    reflow();
+    const QModelIndex i = index(dstRow < srcRow ? dstRow : dstRow - 1, 0);
+    emit dataChanged(i, i, { AppIdRole, NameRole, FolderAppsRole, TileTypeRole,
+                             WidthUnitsRole, HeightUnitsRole });
+    touch();
+    return true;
+}
+
+bool TileModel::removeFromFolder(int folderRow, int childIndex)
+{
+    if (folderRow < 0 || folderRow >= m_tiles.size())
+        return false;
+    Tile &folder = m_tiles[folderRow];
+    if (folder.type != Folder || childIndex < 0 || childIndex >= folder.children.size())
+        return false;
+
+    const Child out = folder.children.takeAt(childIndex);
+    if (folder.children.size() >= 2) {
+        // still a folder: refresh its preview
+        const QModelIndex i = index(folderRow, 0);
+        emit dataChanged(i, i, { FolderAppsRole });
+    } else if (folder.children.size() == 1) {
+        // one app left: the folder turns back into a plain tile
+        const Child last = folder.children.first();
+        folder.type = Medium;
+        folder.appId = last.appId;
+        folder.name = last.name;
+        folder.icon = last.icon;
+        folder.accent = last.accent;
+        folder.children.clear();
+        const QModelIndex i = index(folderRow, 0);
+        emit dataChanged(i, i, { AppIdRole, NameRole, IconRole, TileTypeRole,
+                                 AccentRole, WidthUnitsRole, HeightUnitsRole,
+                                 FolderAppsRole });
+    } else {
+        // empty folder: remove it
+        beginRemoveRows(QModelIndex(), folderRow, folderRow);
+        m_tiles.removeAt(folderRow);
+        endRemoveRows();
+    }
+
+    // the app leaves the folder and gets its own tile at the end
+    Tile t;
+    t.appId = out.appId;
+    t.name = out.name;
+    t.icon = out.icon;
+    t.type = Medium;
+    t.accent = out.accent;
+    const int at = m_tiles.size();
+    beginInsertRows(QModelIndex(), at, at);
+    m_tiles.append(t);
+    endInsertRows();
+    reflow();
+    touch();
+    return true;
+}
+
+bool TileModel::renameFolder(int row, const QString &name)
+{
+    if (row < 0 || row >= m_tiles.size() || m_tiles.at(row).type != Folder)
+        return false;
+    const QString n = name.trimmed().left(40);
+    if (n.isEmpty() || n == m_tiles.at(row).name)
+        return false;
+    m_tiles[row].name = n;
+    const QModelIndex i = index(row, 0);
+    emit dataChanged(i, i, { NameRole });
+    touch();
+    return true;
+}
+
 bool TileModel::save(const QString &path) const
 {
     QJsonArray arr;
     for (const Tile &t : m_tiles) {
+        QJsonArray kids;
+        for (const Child &c : t.children) {
+            kids.append(QJsonObject{
+                { QLatin1String("appId"), c.appId },
+                { QLatin1String("name"), c.name },
+                { QLatin1String("icon"), c.icon },
+                { QLatin1String("accent"), c.accent.name(QColor::HexRgb) },
+            });
+        }
         arr.append(QJsonObject{
+            { QLatin1String("children"), kids },
             { QLatin1String("appId"), t.appId },
             { QLatin1String("name"), t.name },
             { QLatin1String("icon"), t.icon },
@@ -410,13 +559,24 @@ bool TileModel::load(const QString &path)
         t.appId = o.value(QLatin1String("appId")).toString();
         t.name = o.value(QLatin1String("name")).toString();
         t.icon = o.value(QLatin1String("icon")).toString();
-        t.type = qBound(0, o.value(QLatin1String("type")).toInt(Medium), 2);
+        t.type = qBound(0, o.value(QLatin1String("type")).toInt(Medium), 3);
         t.accent = QColor(o.value(QLatin1String("accent")).toString(
             QStringLiteral("#007ac1")));
         t.groupHeader = o.value(QLatin1String("group")).toString();
         t.fixed = o.value(QLatin1String("fixed")).toBool(false);
         t.fixedRow = qMax(0, o.value(QLatin1String("row")).toInt(0));
         t.fixedCol = qMax(0, o.value(QLatin1String("col")).toInt(0));
+        for (const QJsonValue &kv : o.value(QLatin1String("children")).toArray()) {
+            const QJsonObject ko = kv.toObject();
+            const QString kid = ko.value(QLatin1String("appId")).toString();
+            if (!kid.isEmpty() && t.children.size() < kMaxFolderApps)
+                t.children.append(Child{ kid,
+                    ko.value(QLatin1String("name")).toString(),
+                    ko.value(QLatin1String("icon")).toString(),
+                    QColor(ko.value(QLatin1String("accent")).toString(QStringLiteral("#007ac1"))) });
+        }
+        if (t.type == Folder && t.children.isEmpty())
+            continue;
         if (!t.appId.isEmpty())
             m_tiles.append(t);
     }

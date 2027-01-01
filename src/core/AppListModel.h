@@ -20,6 +20,7 @@ public:
         NameRole,
         IconRole,
         SectionRole,   // first letter, upper-cased, for ListView sections
+        UpdateRole,    // newer package version waiting in a package folder, or ""
     };
     Q_ENUM(Roles)
 
@@ -44,6 +45,7 @@ private:
         QString name;
         QString icon;
         QString section;
+        QString updateVersion;
     };
 
     QList<App> m_apps;

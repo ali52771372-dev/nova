@@ -284,6 +284,11 @@ def install(path, allow_unsigned=False):
         if not wpath.is_file() or "\n" in str(wpath):
             raise Problem("widget file not found in package: %r" % wfile)
         extra = "X-Caspian-Widget=%s\nX-Caspian-Widget-Size=%s\n" % (wpath, wsize)
+    # the installed version lets the shell show "update available" later
+    version = str(m.get("version", "0"))
+    if "\n" in version or "\r" in version:
+        raise Problem("version must be a single line")
+    extra += "X-Caspian-Version=%s\n" % version
     partial.write_text(
         "[Desktop Entry]\nType=Application\nName=%s\nExec=caspian-run %s\n"
         "Icon=%s\nStartupWMClass=capp.%s\nCategories=Utility;\n%s"

@@ -61,6 +61,7 @@ set(CASPIAN_QML_FILES
     src/qml/NavBar.qml
     src/qml/StartMenu.qml
     src/qml/TileGrid.qml
+    src/qml/FolderPopup.qml
     src/qml/Tile.qml
     src/qml/widgets/ClockWidget.qml
     src/qml/widgets/CalendarWidget.qml
@@ -117,7 +118,9 @@ qt_add_executable(caspian-shell
     src/core/AppListModel.cpp
 
     src/core/AppLauncher.h
+    src/core/AppUpdates.h
     src/core/AppLauncher.cpp
+    src/core/AppUpdates.cpp
 
     src/core/AppLifecycle.h
     src/core/AppLifecycle.cpp
@@ -347,6 +350,15 @@ if(CASPIAN_BUILD_TESTS)
     target_include_directories(tst_livetileservice PRIVATE src src/core)
     target_link_libraries(tst_livetileservice PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME tst_livetileservice COMMAND tst_livetileservice)
+
+    qt_add_executable(tst_appupdates
+        tests/tst_appupdates.cpp
+        src/core/AppUpdates.h
+        src/core/AppUpdates.cpp
+    )
+    target_include_directories(tst_appupdates PRIVATE src src/core)
+    target_link_libraries(tst_appupdates PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME tst_appupdates COMMAND tst_appupdates)
 
     qt_add_executable(tst_memoryprofile tests/tst_memoryprofile.cpp)
     target_include_directories(tst_memoryprofile PRIVATE src src/core)

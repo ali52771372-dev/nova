@@ -33,6 +33,8 @@ public:
     // ("small", "medium" or "wide"). Empty when the app has no widget.
     QString widgetFile() const;
     QString widgetSize() const;
+    // X-Caspian-Version written by `caspian install`; empty for older entries
+    QString caspianVersion() const;
     bool runsInTerminal() const { return m_terminal; }
 
     // Expands Exec %f/%F/%u/%U/%i/%c/%k field codes for the no-argument

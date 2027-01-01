@@ -1,6 +1,8 @@
 // tst_tilemodel.cpp - unit tests for the tile packer / model.
 // Build with CASPIAN_BUILD_TESTS=ON, run via ctest.
 #include <QtTest/QtTest>
+#include <QDir>
+#include <QFile>
 
 #include "TileModel.h"
 
@@ -21,6 +23,12 @@ private Q_SLOTS:
     void placeAnywhereKeepsGaps();
     void placeOnOccupiedCellFails();
     void fixedPositionsPersistAndAutoArrangeResets();
+    void dropOnTileCreatesFolder();
+    void dropOnFolderAddsApp();
+    void folderDissolvesWhenOneAppLeft();
+    void folderAppsStayPinnedAndSurviveRestart();
+    void folderCapacityAndNoNesting();
+    void loadsFolderFromLayoutFile();
 
 private:
     QVariantMap app(const QString &id, int type) const;
@@ -208,6 +216,104 @@ void TestTileModel::fixedPositionsPersistAndAutoArrangeResets()
     r.autoArrange();
     QVERIFY(!r.hasFixedTiles());
     QCOMPARE(r.indexForPosition(0, 2), 1);          // packed next to "a" again
+    QFile::remove(path);
+}
+
+
+void TestTileModel::dropOnTileCreatesFolder()
+{
+    TileModel m;
+    m.addTile(QStringLiteral("a"), QStringLiteral("A"), QString(), 1, QColor("#111111"));
+    m.addTile(QStringLiteral("b"), QStringLiteral("B"), QString(), 1, QColor("#222222"));
+    QVERIFY(m.mergeTiles(1, 0));
+    QCOMPARE(m.tileCount(), 1);
+    QCOMPARE(m.data(m.index(0, 0), TileModel::TileTypeRole).toInt(), int(TileModel::Folder));
+    QVERIFY(m.isPinned(QStringLiteral("a")));
+    QVERIFY(m.isPinned(QStringLiteral("b")));
+    QCOMPARE(m.data(m.index(0, 0), TileModel::FolderAppsRole).toList().size(), 2);
+    QVERIFY(!m.addTile(QStringLiteral("a"), QStringLiteral("A"), QString(), 1, QColor()));
+}
+
+void TestTileModel::dropOnFolderAddsApp()
+{
+    TileModel m;
+    m.addTile(QStringLiteral("a"), QStringLiteral("A"), QString(), 1, QColor());
+    m.addTile(QStringLiteral("b"), QStringLiteral("B"), QString(), 1, QColor());
+    m.addTile(QStringLiteral("c"), QStringLiteral("C"), QString(), 1, QColor());
+    QVERIFY(m.mergeTiles(1, 0));      // a + b -> folder at row 0, c at row 1
+    QVERIFY(m.mergeTiles(1, 0));      // c onto folder
+    QCOMPARE(m.tileCount(), 1);
+    QCOMPARE(m.data(m.index(0, 0), TileModel::FolderAppsRole).toList().size(), 3);
+}
+
+void TestTileModel::folderDissolvesWhenOneAppLeft()
+{
+    TileModel m;
+    m.addTile(QStringLiteral("a"), QStringLiteral("A"), QString(), 1, QColor());
+    m.addTile(QStringLiteral("b"), QStringLiteral("B"), QString(), 1, QColor());
+    QVERIFY(m.mergeTiles(1, 0));
+    QVERIFY(m.removeFromFolder(0, 0));         // take "a" out: folder gone, b remains
+    QCOMPARE(m.tileCount(), 2);
+    QCOMPARE(m.data(m.index(0, 0), TileModel::AppIdRole).toString(), QStringLiteral("b"));
+    QCOMPARE(m.data(m.index(0, 0), TileModel::TileTypeRole).toInt(), int(TileModel::Medium));
+    QCOMPARE(m.data(m.index(1, 0), TileModel::AppIdRole).toString(), QStringLiteral("a"));
+}
+
+void TestTileModel::folderAppsStayPinnedAndSurviveRestart()
+{
+    const QString path = QDir::temp().filePath(QStringLiteral("caspian-tiles-test.json"));
+    {
+        TileModel m;
+        m.addTile(QStringLiteral("a"), QStringLiteral("A"), QString(), 1, QColor());
+        m.addTile(QStringLiteral("b"), QStringLiteral("B"), QString(), 1, QColor());
+        m.mergeTiles(1, 0);
+        QVERIFY(m.renameFolder(0, QStringLiteral("Games")));
+        QVERIFY(m.save(path));
+    }
+    TileModel r;
+    QVERIFY(r.load(path));
+    QCOMPARE(r.tileCount(), 1);
+    QCOMPARE(r.data(r.index(0, 0), TileModel::NameRole).toString(), QStringLiteral("Games"));
+    QVERIFY(r.isPinned(QStringLiteral("b")));
+    QVERIFY(!r.addTile(QStringLiteral("b"), QStringLiteral("B"), QString(), 1, QColor()));
+    QFile::remove(path);
+}
+
+void TestTileModel::folderCapacityAndNoNesting()
+{
+    TileModel m;
+    for (int i = 0; i < TileModel::kMaxFolderApps + 2; ++i)
+        m.addTile(QStringLiteral("app%1").arg(i), QStringLiteral("x"), QString(), 1, QColor());
+    // build a folder from the first tile
+    // the first merge creates a folder with two apps, so eight merges fill it
+    for (int i = 1; i < TileModel::kMaxFolderApps; ++i)
+        QVERIFY(m.mergeTiles(1, 0));
+    QCOMPARE(m.data(m.index(0, 0), TileModel::FolderAppsRole).toList().size(), TileModel::kMaxFolderApps);
+    // one more app is refused, and a folder cannot be dropped into another
+    const int before = m.tileCount();
+    QVERIFY(!m.mergeTiles(1, 0));
+    QCOMPARE(m.tileCount(), before);
+    QVERIFY(!m.mergeTiles(0, 1));
+}
+
+
+void TestTileModel::loadsFolderFromLayoutFile()
+{
+    const QString path = QDir::temp().filePath(QStringLiteral("caspian-layout-fixture.json"));
+    QFile f(path);
+    QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    f.write(R"([{"appId":"folder:1","name":"Games","icon":"","type":3,"accent":"#0078d7",)"
+            R"("group":"","fixed":false,"row":0,"col":0,"children":[)"
+            R"({"appId":"caspian-notes.desktop","name":"Notes","icon":"","accent":"#498A45"},)"
+            R"({"appId":"caspian-files.desktop","name":"Files","icon":"","accent":"#D6A500"}]},)"
+            R"({"appId":"caspian-gallery.desktop","name":"Gallery","icon":"","type":1,"accent":"#8755B5",)"
+            R"("group":"","fixed":false,"row":0,"col":2,"children":[]}])");
+    f.close();
+    TileModel m;
+    QVERIFY(m.load(path));
+    QCOMPARE(m.tileCount(), 2);
+    QCOMPARE(m.data(m.index(0, 0), TileModel::TileTypeRole).toInt(), int(TileModel::Folder));
+    QCOMPARE(m.data(m.index(0, 0), TileModel::FolderAppsRole).toList().size(), 2);
     QFile::remove(path);
 }
 

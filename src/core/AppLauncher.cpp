@@ -10,6 +10,7 @@
 #include <QIcon>
 
 #include <QDir>
+#include "AppUpdates.h"
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
@@ -140,13 +141,34 @@ void AppLauncher::rescan()
                 { QStringLiteral("icon"), entry.icon() },
                 { QStringLiteral("widget"), entry.widgetFile() },
                 { QStringLiteral("widgetSize"), entry.widgetSize() },
+                { QStringLiteral("version"), entry.caspianVersion() },
                 // remember where it came from: launch() must not guess
                 { QStringLiteral("path"), path },
             });
         }
     }
+    applyUpdates(apps);
     m_apps = apps;
     emit appsChanged();
+}
+
+// Update detection (see AppUpdates.h): a newer "<id>-<version>.capp" in a
+// package folder is offered in All Apps. Installing it still happens in Files,
+// with the usual confirmation.
+void AppLauncher::applyUpdates(QVariantList &apps) const
+{
+    const QStringList dirs = packageSearchDirs();
+    for (int i = 0; i < apps.size(); ++i) {
+        QVariantMap app = apps.at(i).toMap();
+        const QString appId = app.value(QStringLiteral("appId")).toString();
+        if (!appId.startsWith(QLatin1String("capp.")) || !appId.endsWith(QLatin1String(".desktop")))
+            continue;
+        const QString ident = appId.mid(5, appId.size() - 5 - 8);
+        const AppUpdate u = findUpdate(ident, app.value(QStringLiteral("version")).toString(), dirs);
+        app.insert(QStringLiteral("updateVersion"), u.version);
+        app.insert(QStringLiteral("updatePath"), u.path);
+        apps[i] = app;
+    }
 }
 
 void AppLauncher::publishSessionEnv()

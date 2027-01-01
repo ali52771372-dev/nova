@@ -40,7 +40,8 @@ Item {
                 rows.push({ type: "header", section: item.section })
             }
             rows.push({ type: "app", appId: item.appId, name: item.name,
-                        icon: item.icon, section: item.section })
+                        icon: item.icon, section: item.section,
+                        updateVersion: item.updateVersion || "" })
         }
         return rows
     }
@@ -148,9 +149,9 @@ Item {
                     Text {
                         anchors.left: iconBox.right
                         anchors.leftMargin: Theme.largeSpacing * 0.9
-                        anchors.right: parent.right
-                        anchors.rightMargin: Theme.largeSpacing
                         anchors.verticalCenter: parent.verticalCenter
+                        anchors.right: updateBadge.visible ? updateBadge.left : parent.right
+                        anchors.rightMargin: updateBadge.visible ? Theme.smallSpacing : Theme.largeSpacing
                         text: modelData.name || ""
                         color: Theme.text
                         // keep Persian names next to their icon too
@@ -158,6 +159,31 @@ Item {
                         font.family: Theme.fontFamily
                         font.pixelSize: Math.round(Theme.fontMedium * 1.05)
                         elide: Text.ElideRight
+                    }
+
+                    // A newer package for this app is in a package folder.
+                    // Tapping it opens Files, where the install is confirmed.
+                    Rectangle {
+                        id: updateBadge
+                        visible: (modelData.updateVersion || "") !== ""
+                        anchors.right: parent.right
+                        anchors.rightMargin: Theme.largeSpacing
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: updateText.implicitHeight + Theme.smallSpacing
+                        width: updateText.implicitWidth + Theme.largeSpacing
+                        radius: Theme.radiusSmall
+                        color: Theme.accent
+                        Text {
+                            id: updateText
+                            anchors.centerIn: parent
+                            text: qsTr("Update %1").arg(modelData.updateVersion || "")
+                            color: Theme.textOnAccent
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSmall
+                        }
+                        TapHandler {
+                            onTapped: appsRoot.launchRequested("caspian-files.desktop")
+                        }
                     }
                 }
 

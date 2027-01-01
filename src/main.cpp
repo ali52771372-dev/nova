@@ -196,7 +196,7 @@ int main(int argc, char *argv[])
     // CI/screenshot helper: open a named surface on start (start, apps, settings,
     // lock, actioncenter, widgets). Screenshots of every screen, reproducibly.
     QCommandLineOption demoViewOption(QStringLiteral("demo-view"),
-        QStringLiteral("Open <view> on start (start|apps|settings|lock|actioncenter|widgets)"),
+        QStringLiteral("Open <view> on start (start|apps|settings|lock|actioncenter|widgets|folder)"),
         QStringLiteral("view"));
     parser.addOption(demoViewOption);
     QCommandLineOption wpOption(QStringLiteral("wallpaper"),
